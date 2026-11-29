@@ -1,9 +1,9 @@
 {
-  "generated_at": "2026-11-28T20:26:53.450840+00:00",
-  "status": "partial",
+  "generated_at": "2026-11-29T20:46:32.029814+00:00",
+  "status": "ok",
   "source_scope": "Google News RSS searches for Minnesota teams plus configured RSS feeds for tracked accounts.",
   "source_count": 8,
-  "articles_scanned": 117,
+  "articles_scanned": 114,
   "social_trend_coverage": {
     "Instagram": "not_connected",
     "Facebook": "not_connected",
@@ -12,125 +12,30 @@
     "note": "Current official public interfaces do not provide one free, automated cross-platform trending feed. TikTok Creative Center offers public trend discovery; no live social trend counts are claimed in this report."
   },
   "coverage_note": "News and RSS signals update automatically. Tracked-account coverage starts when RSS feeds are added to config/monitored_sources.json. Social-platform trends are not inferred from news volume.",
-  "source_failures": [
-    "Gophers: HTTPError"
-  ],
+  "source_failures": [],
   "opportunities": [
     {
-      "id": "5da40511c7677cf4",
-      "score": 82,
+      "id": "31a53435b0a42b2d",
+      "score": 85,
       "score_breakdown": {
         "relevance": 91,
         "timeliness": 94,
-        "virality_potential": 38,
+        "virality_potential": 54,
         "ease_of_execution": 93
       },
       "team": "Vikings",
-      "title": "(TODAY'S NFL) Atlanta Falcons vs Minnesota Vikings nfl Live Football Games On 28 November 2026",
-      "url": "https://news.google.com/rss/articles/CBMiVkFVX3lxTFBIWkU3SVBSZmM1SW9ydDkwRzM1Nm50ZERoczI0VkJYbWJGdjlncmstOGlnVlYxbHVrOEdWbGE5WFBxNXhNRkdGYy0ycml1NWpsNmZ1WUt3?oc=5",
-      "published_at": "2026-11-28T17:26:09+00:00",
-      "category": "Minnesota team news",
-      "source": "tallahatchienews.ms",
-      "source_kind": "news",
-      "tracked_account": null,
-      "corroborating_items": 1,
-      "trend_signal": "Single-source story",
-      "viral_cues": [],
-      "format": "Quick take + 3-point breakdown",
-      "hook_draft": "The key question behind this Vikings story: (TODAY'S NFL) Atlanta Falcons vs Minnesota Vikings nfl Live Football Games On 28 November 2026",
-      "platform_adaptations": {
-        "Instagram": "Reel: cold open with the question; use captions and a concise 3-point breakdown.",
-        "Facebook": "Native short video: lead with the fan impact and invite a specific, respectful debate.",
-        "TikTok": "Vertical reaction: put the hook on screen immediately, then explain the source-backed context.",
-        "X": "Post a concise take with one verified stat or quote and link to the source."
-      },
-      "own_performance_note": "190 recent owned posts with view counts are available for a later format-level benchmark.",
-      "editorial_safeguard": "Verify the latest facts and use the linked source before recording. Hook is a draft, not a factual claim."
-    },
-    {
-      "id": "60edf68ec18087b4",
-      "score": 82,
-      "score_breakdown": {
-        "relevance": 91,
-        "timeliness": 94,
-        "virality_potential": 38,
-        "ease_of_execution": 93
-      },
-      "team": "Timberwolves",
-      "title": "Timberwolves' newly added games from NBA Cup exit should be two easy wins",
-      "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxPQlZpX09QRXlmNDhMSy0wT1lYUUtBYnlwVG9XUWgzb2cxMFY2Z3JYVHI4VVlpV05BODFWdG9LaGtxZC1nOFhBUUFqdlpoZEF3dmlnTGFkN1k5cFI5Tm9qQXVXTVNsOUpqTHVhVFRMUFhTSnFzRU8waEU4OFFxWjJnZU1ZcTMzWFE3N05UZjQ1NTFwMkFoTU0wRlpaWmlGMmhTRnJWSA?oc=5",
-      "published_at": "2026-11-28T17:00:01+00:00",
-      "category": "Minnesota team news",
-      "source": "Dunking with Wolves",
-      "source_kind": "news",
-      "tracked_account": null,
-      "corroborating_items": 1,
-      "trend_signal": "Single-source story",
-      "viral_cues": [],
-      "format": "Quick take + 3-point breakdown",
-      "hook_draft": "The key question behind this Timberwolves story: Timberwolves' newly added games from NBA Cup exit should be two easy wins",
-      "platform_adaptations": {
-        "Instagram": "Reel: cold open with the question; use captions and a concise 3-point breakdown.",
-        "Facebook": "Native short video: lead with the fan impact and invite a specific, respectful debate.",
-        "TikTok": "Vertical reaction: put the hook on screen immediately, then explain the source-backed context.",
-        "X": "Post a concise take with one verified stat or quote and link to the source."
-      },
-      "own_performance_note": "190 recent owned posts with view counts are available for a later format-level benchmark.",
-      "editorial_safeguard": "Verify the latest facts and use the linked source before recording. Hook is a draft, not a factual claim."
-    },
-    {
-      "id": "4e28e288ba1d9212",
-      "score": 81,
-      "score_breakdown": {
-        "relevance": 91,
-        "timeliness": 88,
-        "virality_potential": 46,
-        "ease_of_execution": 93
-      },
-      "team": "Vikings",
-      "title": "Falcons vs. Vikings Score Prediction for NFL Week 12 (Minnesota Will Blow Out Atlanta)",
-      "url": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxPRmdLd1ZUZmZoUFBaaHdFNkdDcEZucHNpZHBrMTNvZzlOaVplNE5sT3c5cEhBYmRHaURXNkw0UDNNellNVGpkWnBmZ2s0SW5rVjJqY1JKUllFNUg3REZ1VHF3bGJpR3BFaEMtNnVYTE44clRiWV81R2tPSWVBRXEzZDZUNndGaVBrbDZ1RlI0Q2RJNVBOZEEtS2lTRTU1U1RVMVZ1S05Ya1dIQVJnZmtXLTFYcGp1dmRtTjFoRUFEb2Q?oc=5",
-      "published_at": "2026-11-28T14:00:04+00:00",
-      "category": "Minnesota team news",
-      "source": "Sports Illustrated",
-      "source_kind": "news",
-      "tracked_account": null,
-      "corroborating_items": 2,
-      "trend_signal": "Early signal",
-      "viral_cues": [],
-      "format": "Quick take + 3-point breakdown",
-      "hook_draft": "The key question behind this Vikings story: Falcons vs. Vikings Score Prediction for NFL Week 12 (Minnesota Will Blow Out Atlanta)",
-      "platform_adaptations": {
-        "Instagram": "Reel: cold open with the question; use captions and a concise 3-point breakdown.",
-        "Facebook": "Native short video: lead with the fan impact and invite a specific, respectful debate.",
-        "TikTok": "Vertical reaction: put the hook on screen immediately, then explain the source-backed context.",
-        "X": "Post a concise take with one verified stat or quote and link to the source."
-      },
-      "own_performance_note": "190 recent owned posts with view counts are available for a later format-level benchmark.",
-      "editorial_safeguard": "Verify the latest facts and use the linked source before recording. Hook is a draft, not a factual claim."
-    },
-    {
-      "id": "6b685d09298046ed",
-      "score": 81,
-      "score_breakdown": {
-        "relevance": 91,
-        "timeliness": 75,
-        "virality_potential": 62,
-        "ease_of_execution": 93
-      },
-      "team": "Vikings",
-      "title": "2026 NFL Week 12: Atlanta Falcons at Minnesota Vikings",
-      "url": "https://news.google.com/rss/articles/CBMivwFBVV95cUxQQmkzZnljQTNYTkdwcGRleG9aV0FmYW9aVHJlM3RwOVgyTm5MQ25EZ0lfekZxbkdOVDlQcEgwTEFMNFNyc0ZubHZpNE5haGUxemtBYTRFVDhIRklPRV9TNWZCMUV2OEVxOFBkaEhxOVdhbFVkOUJRYmc2bGVDTVJXS2VUZGhMNzlnUUN6azhwN3lCRFZaVEJLeWJ6VUd6Ym83OXJac1dHemhtRlpRbEFqbDJLaVJmYXliR1RUSzJ2NA?oc=5",
-      "published_at": "2026-11-28T05:44:00+00:00",
+      "title": "Atlanta Falcons at Minnesota Vikings: Week 12 NFL Discussion",
+      "url": "https://news.google.com/rss/articles/CBMi2AFBVV95cUxNV0w0MFljdWp0b29vb3QwellESDJ4aE9YbDI3MDhGVGlHUUZRckJjTGJCSzFSNzlPNlVLcGRjM01sQnZxOUFYakZiWHhnWEJSRkhuVWVDQ25pRGJYWFBOSm8xNlN0SnNDbV9DYjJqOVE0LW9YbUJFaHRUYVpvdWF2QjN4bjd0VUNHMUh0ejAwV01pWUdHUGhBTE4zc0Z2OFd1RkVtTjBGTXdtRXJxU3p2aDFWeFNQaXdCTkRaMlZKdzB4OVVYTmNyVzg1bFVEU00wSGpoZlJHU0U?oc=5",
+      "published_at": "2026-11-29T17:30:00+00:00",
       "category": "Minnesota team news",
       "source": "Daily Norseman",
       "source_kind": "news",
       "tracked_account": null,
-      "corroborating_items": 4,
+      "corroborating_items": 3,
       "trend_signal": "Multiple sources",
       "viral_cues": [],
       "format": "Quick take + 3-point breakdown",
-      "hook_draft": "The key question behind this Vikings story: 2026 NFL Week 12: Atlanta Falcons at Minnesota Vikings",
+      "hook_draft": "The key question behind this Vikings story: Atlanta Falcons at Minnesota Vikings: Week 12 NFL Discussion",
       "platform_adaptations": {
         "Instagram": "Reel: cold open with the question; use captions and a concise 3-point breakdown.",
         "Facebook": "Native short video: lead with the fan impact and invite a specific, respectful debate.",
@@ -141,186 +46,27 @@
       "editorial_safeguard": "Verify the latest facts and use the linked source before recording. Hook is a draft, not a factual claim."
     },
     {
-      "id": "26b7b6e13fa269e4",
-      "score": 79,
+      "id": "3f135e192fc080c5",
+      "score": 84,
       "score_breakdown": {
-        "relevance": 79,
-        "timeliness": 99,
-        "virality_potential": 38,
-        "ease_of_execution": 93
-      },
-      "team": "Timberwolves",
-      "title": "The Timberwolves have a glaring flaw and no obvious way to fix it",
-      "url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxNN1lPVVJLREw1UUo1STBPSmZjM24zc25aazJiSERkTERhcDJmLXJXeGNOOGUwVDJvTjJ6SFlQMHJ2ZmpWWm9GMUlyMjh6dkxzbWprUHhJbjFwa0ZhSnRaMXF0YS1uOWJ1RGlqSFU3Q1k2LTdENlQ5Z3U1TlNJNVVPUURpN1loV2tlZTZmZXVHMXFNMUtJUWhFSHZn?oc=5",
-      "published_at": "2026-11-28T19:41:14+00:00",
-      "category": "Minnesota team news",
-      "source": "Bring Me the Sports",
-      "source_kind": "news",
-      "tracked_account": null,
-      "corroborating_items": 1,
-      "trend_signal": "Single-source story",
-      "viral_cues": [],
-      "format": "Quick take + 3-point breakdown",
-      "hook_draft": "The key question behind this Timberwolves story: The Timberwolves have a glaring flaw and no obvious way to fix it",
-      "platform_adaptations": {
-        "Instagram": "Reel: cold open with the question; use captions and a concise 3-point breakdown.",
-        "Facebook": "Native short video: lead with the fan impact and invite a specific, respectful debate.",
-        "TikTok": "Vertical reaction: put the hook on screen immediately, then explain the source-backed context.",
-        "X": "Post a concise take with one verified stat or quote and link to the source."
-      },
-      "own_performance_note": "190 recent owned posts with view counts are available for a later format-level benchmark.",
-      "editorial_safeguard": "Verify the latest facts and use the linked source before recording. Hook is a draft, not a factual claim."
-    },
-    {
-      "id": "4fd608529828427d",
-      "score": 78,
-      "score_breakdown": {
-        "relevance": 79,
+        "relevance": 91,
         "timeliness": 95,
-        "virality_potential": 38,
-        "ease_of_execution": 93
-      },
-      "team": "Vikings",
-      "title": "Fan Favorite Ex-Vikings CB Gets Shot at Next NFL Gig",
-      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE9GQUMzLWJfSnY1c1lQaVpseVFGMFdPZFdLQXRlUmZCNGZQOVdqMXl0SDdpVWtzOHpzQllWQ25WemZMRHRBTWVUQTNEMjZBMmNHYWJ4ZkhnbC16YXRCM2RGc0swaS1ndDN3TXBPTjJlMDBXUmtxNmNQZkhxTFdMY00?oc=5",
-      "published_at": "2026-11-28T17:55:00+00:00",
-      "category": "Minnesota team news",
-      "source": "Vikings Territory",
-      "source_kind": "news",
-      "tracked_account": null,
-      "corroborating_items": 1,
-      "trend_signal": "Single-source story",
-      "viral_cues": [],
-      "format": "Quick take + 3-point breakdown",
-      "hook_draft": "The key question behind this Vikings story: Fan Favorite Ex-Vikings CB Gets Shot at Next NFL Gig",
-      "platform_adaptations": {
-        "Instagram": "Reel: cold open with the question; use captions and a concise 3-point breakdown.",
-        "Facebook": "Native short video: lead with the fan impact and invite a specific, respectful debate.",
-        "TikTok": "Vertical reaction: put the hook on screen immediately, then explain the source-backed context.",
-        "X": "Post a concise take with one verified stat or quote and link to the source."
-      },
-      "own_performance_note": "190 recent owned posts with view counts are available for a later format-level benchmark.",
-      "editorial_safeguard": "Verify the latest facts and use the linked source before recording. Hook is a draft, not a factual claim."
-    },
-    {
-      "id": "1388a0bf59a07571",
-      "score": 78,
-      "score_breakdown": {
-        "relevance": 67,
-        "timeliness": 96,
-        "virality_potential": 59,
-        "ease_of_execution": 93
-      },
-      "team": "Wild",
-      "title": "MN Wild Superstar Set to Return From Mysterious Injury",
-      "url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxPd0ZGMVhwdUM4ZTIyZ2lVbGZhd0x2a0NCU2dYRGV6cXI2bEo1U1c5ZkQtLUp0dHBtcTJjWHFTMXE2VXFldnQtRHJucklvV3VKZXlfLTd5c2tfQ3lnYnJrd3hNR3luZVhnQng4S3VjUVZncGZjZXhTdUlGNll0QVJJZWRmLXIwZlVJ?oc=5",
-      "published_at": "2026-11-28T18:30:15+00:00",
-      "category": "Minnesota team news",
-      "source": "Yahoo Sports",
-      "source_kind": "news",
-      "tracked_account": null,
-      "corroborating_items": 2,
-      "trend_signal": "Early signal",
-      "viral_cues": [
-        "injury"
-      ],
-      "format": "Fast explainer + reaction",
-      "hook_draft": "What Wild fans need to know about this: MN Wild Superstar Set to Return From Mysterious Injury",
-      "platform_adaptations": {
-        "Instagram": "Reel: cold open with the question; use captions and a concise 3-point breakdown.",
-        "Facebook": "Native short video: lead with the fan impact and invite a specific, respectful debate.",
-        "TikTok": "Vertical reaction: put the hook on screen immediately, then explain the source-backed context.",
-        "X": "Post a concise take with one verified stat or quote and link to the source."
-      },
-      "own_performance_note": "190 recent owned posts with view counts are available for a later format-level benchmark.",
-      "editorial_safeguard": "Verify the latest facts and use the linked source before recording. Hook is a draft, not a factual claim."
-    },
-    {
-      "id": "2414682ea806f1ec",
-      "score": 78,
-      "score_breakdown": {
-        "relevance": 79,
-        "timeliness": 95,
-        "virality_potential": 38,
-        "ease_of_execution": 93
-      },
-      "team": "Wild",
-      "title": "Minnesota Wild Foundation Gala to benefit pediatric health and wellness",
-      "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxPUHdfZ0JKNTFkYmJ2X0xaemF6ZVh1ZGhla1FhOGNFODBoc2x5N1lTakF0RmVjY0JENVFqTGJFa3MyMUJ4WG5QQjUyQWZvZEphS1NhQzZmM084THgzaWZXOUZENm9aRGpNV3BtTi1NYUZiNkk4Rm5iX25aeWN1Mjk0T2w1TnVZNFNlRlp6dmwzQVZ6S2oxQlNhZmlvVQ?oc=5",
-      "published_at": "2026-11-28T17:47:02+00:00",
-      "category": "Minnesota team news",
-      "source": "Yahoo Sports",
-      "source_kind": "news",
-      "tracked_account": null,
-      "corroborating_items": 1,
-      "trend_signal": "Single-source story",
-      "viral_cues": [],
-      "format": "Quick take + 3-point breakdown",
-      "hook_draft": "The key question behind this Wild story: Minnesota Wild Foundation Gala to benefit pediatric health and wellness",
-      "platform_adaptations": {
-        "Instagram": "Reel: cold open with the question; use captions and a concise 3-point breakdown.",
-        "Facebook": "Native short video: lead with the fan impact and invite a specific, respectful debate.",
-        "TikTok": "Vertical reaction: put the hook on screen immediately, then explain the source-backed context.",
-        "X": "Post a concise take with one verified stat or quote and link to the source."
-      },
-      "own_performance_note": "190 recent owned posts with view counts are available for a later format-level benchmark.",
-      "editorial_safeguard": "Verify the latest facts and use the linked source before recording. Hook is a draft, not a factual claim."
-    },
-    {
-      "id": "e750d0ff15260077",
-      "score": 78,
-      "score_breakdown": {
-        "relevance": 67,
-        "timeliness": 96,
-        "virality_potential": 59,
-        "ease_of_execution": 93
-      },
-      "team": "Wild",
-      "title": "MN Wild Superstar Set to Return From Mysterious Injury",
-      "url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxNbU9Zd3NUMUppZDlSODNqZ2dWZS1USzRRNWdoMXoxQUljaENQQmJoWG9sSEQwQmZZVTZfVlVDX3VETjFHRmN5cmVmUktKZjBncmtxbjhEWWpEWS1KdHl5ZnNCYXQ1a2dLNE1hVzRoUzNXRERoRE5NR0ZDRzhMRGp6cHp6QjlJRFZKQzhYSklCcw?oc=5",
-      "published_at": "2026-11-28T18:30:49+00:00",
-      "category": "Minnesota team news",
-      "source": "Minnesota Sports Fan",
-      "source_kind": "news",
-      "tracked_account": null,
-      "corroborating_items": 2,
-      "trend_signal": "Early signal",
-      "viral_cues": [
-        "injury"
-      ],
-      "format": "Fast explainer + reaction",
-      "hook_draft": "What Wild fans need to know about this: MN Wild Superstar Set to Return From Mysterious Injury",
-      "platform_adaptations": {
-        "Instagram": "Reel: cold open with the question; use captions and a concise 3-point breakdown.",
-        "Facebook": "Native short video: lead with the fan impact and invite a specific, respectful debate.",
-        "TikTok": "Vertical reaction: put the hook on screen immediately, then explain the source-backed context.",
-        "X": "Post a concise take with one verified stat or quote and link to the source."
-      },
-      "own_performance_note": "190 recent owned posts with view counts are available for a later format-level benchmark.",
-      "editorial_safeguard": "Verify the latest facts and use the linked source before recording. Hook is a draft, not a factual claim."
-    },
-    {
-      "id": "808019cd8f13f390",
-      "score": 77,
-      "score_breakdown": {
-        "relevance": 79,
-        "timeliness": 86,
         "virality_potential": 46,
         "ease_of_execution": 93
       },
       "team": "Vikings",
-      "title": "Falcons vs. Vikings Odds, How to Watch, Injuries for NFL Week 12",
-      "url": "https://news.google.com/rss/articles/CBMingFBVV95cUxQakNfUFdDdWVreE5rZ0hUQVAtT096cVY3OW9LWWJIM3gzc2ZISlppRXl3TFU1MkloZW5MeFlYVndSa2dVQk9wUU9wTmVBbWFtbGRmZmxZQ3VfQzlqbGpPekozdHVUdmJxM0htcTEyY1dDOTNfQUdPaWY3eHBoNWwzMlVfMWVtVnh1WlltUGl4TVNzRmFPU2FxUU5ldERXQQ?oc=5",
-      "published_at": "2026-11-28T12:30:00+00:00",
+      "title": "Atlanta Falcons at Minnesota Vikings - NFL Game Summary - Nov 29, 2026",
+      "url": "https://news.google.com/rss/articles/CBMi7gFBVV95cUxPNXJFNHpmbnBZTnFleXM3Z19LV2cybllCNmQyRnVOVEhoeDE4Y3VvWDdFSFZyNDRUa01sMzhsSXpTcUZBMEFiTUJ3cUs3ZnJndHF4Y09Xd0h5eXlfVWY2THViU2RrWEtRTmJJaW12TUhRT0k0SkEzQ195T3F3VEJsZFVQTjJla0U5YTY3MURhbGhwMDU2dFdSM0gwTVNsdEdGeHV6alV5NWc2Z0hWUV9fQ21FNURDcFFBQ2FKcG9KWGh3c1Y2c2pqQlZieWdCb3k1bDhMaXhFRXRjcVFTLXQ1YmVRR0tCbkxKRGltaUpR?oc=5",
+      "published_at": "2026-11-29T18:18:53+00:00",
       "category": "Minnesota team news",
-      "source": "Sports Illustrated",
+      "source": "USA Today",
       "source_kind": "news",
       "tracked_account": null,
       "corroborating_items": 2,
       "trend_signal": "Early signal",
       "viral_cues": [],
       "format": "Quick take + 3-point breakdown",
-      "hook_draft": "The key question behind this Vikings story: Falcons vs. Vikings Odds, How to Watch, Injuries for NFL Week 12",
+      "hook_draft": "The key question behind this Vikings story: Atlanta Falcons at Minnesota Vikings - NFL Game Summary - Nov 29, 2026",
       "platform_adaptations": {
         "Instagram": "Reel: cold open with the question; use captions and a concise 3-point breakdown.",
         "Facebook": "Native short video: lead with the fan impact and invite a specific, respectful debate.",
@@ -331,18 +77,18 @@
       "editorial_safeguard": "Verify the latest facts and use the linked source before recording. Hook is a draft, not a factual claim."
     },
     {
-      "id": "ceedd30eba1b0d79",
-      "score": 77,
+      "id": "3a7713f85369a24d",
+      "score": 81,
       "score_breakdown": {
-        "relevance": 79,
-        "timeliness": 94,
+        "relevance": 91,
+        "timeliness": 91,
         "virality_potential": 38,
         "ease_of_execution": 93
       },
-      "team": "Vikings",
-      "title": "NFL Week 12 Best Bets (Predictions for Falcons vs. Vikings, Commanders vs. Cardinals on Sunday)",
-      "url": "https://news.google.com/rss/articles/CBMivwFBVV95cUxNZENoTHZ5UnRELW5lZFRxUGRnb1NCaElvQTktNUx4RF9laktZZDR3ajFRcWtOYk02WHBYdkk2QkNuTTAwOE5rVGFORHBCTDZnOGxfY2RxMHZXV21zazZmaU8zMnplZkZnUnhqR0RhX291QjM2ZzFhMUo5YTZiQlBYMGplREQyYTdteGFGd0RxRXVZOXJnQ0pfeVVlWGRFOHZsWEF5UTVqQllhZnUxVWpTMUt6dUh0N1pLeExBVUNtUQ?oc=5",
-      "published_at": "2026-11-28T17:00:02+00:00",
+      "team": "Timberwolves",
+      "title": "Why Timberwolves’ NBA Cup Elimination Is Actually a Good Thing",
+      "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxOWFFnQTdMbXJQLURYNFMwNVB5cy1tamlYUThub1ZrbENCTzMzSlR5Y2JWTEtBZmJoY21UT3Rnc0VHVEpHSjU3dkJIZU4tTmpTdkxYbERMRHRlTjIwdm0yRXd0VXo3NzdZWmgzTUgyTG00OHJ0SXF4OV9UakNBcm5EUGNQZGNvQWpRbDFzSHE0LUtUblZJaEs0elhyZWFuTDRPNzVjOEVsR05wS2wwY0Nn?oc=5",
+      "published_at": "2026-11-29T16:01:44+00:00",
       "category": "Minnesota team news",
       "source": "Sports Illustrated",
       "source_kind": "news",
@@ -351,7 +97,7 @@
       "trend_signal": "Single-source story",
       "viral_cues": [],
       "format": "Quick take + 3-point breakdown",
-      "hook_draft": "The key question behind this Vikings story: NFL Week 12 Best Bets (Predictions for Falcons vs. Vikings, Commanders vs. Cardinals on Sunday)",
+      "hook_draft": "The key question behind this Timberwolves story: Why Timberwolves’ NBA Cup Elimination Is Actually a Good Thing",
       "platform_adaptations": {
         "Instagram": "Reel: cold open with the question; use captions and a concise 3-point breakdown.",
         "Facebook": "Native short video: lead with the fan impact and invite a specific, respectful debate.",
@@ -362,18 +108,173 @@
       "editorial_safeguard": "Verify the latest facts and use the linked source before recording. Hook is a draft, not a factual claim."
     },
     {
-      "id": "fc29f34ba6cd72da",
-      "score": 77,
+      "id": "9a8a8c4f3ede527e",
+      "score": 80,
       "score_breakdown": {
         "relevance": 79,
-        "timeliness": 92,
+        "timeliness": 97,
+        "virality_potential": 46,
+        "ease_of_execution": 93
+      },
+      "team": "Minnesota Frost",
+      "title": "MINNESOTA FROST SIGN VIIVI VAINIKKA AND MADDIE POSICK",
+      "url": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxQR3FBUlhXOUpZeXhfQWlzZ1k3UVE4UGF6TncyZ2hYMjZJaGYwTnl1YUQtcTRWSnZCWmN2bHdmVXk4NTVKT3NERFRoeHVuZE1UNnJtekJSRU9iSjNiRDNJQVB6UGF5N1RGTzViOTZlSF9RYUZzZjBsX015ejRielZBcUtSUnJlT0IwZnB2a19KWXh4Q09hSGFfTFRBdGMxclZGV08xc0VBTjRDR0I2a21zdnNOUE5kZWhFeGdxTUFnMEZwZw?oc=5",
+      "published_at": "2026-11-29T19:09:50+00:00",
+      "category": "Minnesota team news",
+      "source": "Professional Women's Hockey League (PWHL)",
+      "source_kind": "news",
+      "tracked_account": null,
+      "corroborating_items": 2,
+      "trend_signal": "Early signal",
+      "viral_cues": [],
+      "format": "Quick take + 3-point breakdown",
+      "hook_draft": "The key question behind this Minnesota Frost story: MINNESOTA FROST SIGN VIIVI VAINIKKA AND MADDIE POSICK",
+      "platform_adaptations": {
+        "Instagram": "Reel: cold open with the question; use captions and a concise 3-point breakdown.",
+        "Facebook": "Native short video: lead with the fan impact and invite a specific, respectful debate.",
+        "TikTok": "Vertical reaction: put the hook on screen immediately, then explain the source-backed context.",
+        "X": "Post a concise take with one verified stat or quote and link to the source."
+      },
+      "own_performance_note": "190 recent owned posts with view counts are available for a later format-level benchmark.",
+      "editorial_safeguard": "Verify the latest facts and use the linked source before recording. Hook is a draft, not a factual claim."
+    },
+    {
+      "id": "bb58a6e9d5355ebe",
+      "score": 79,
+      "score_breakdown": {
+        "relevance": 79,
+        "timeliness": 93,
+        "virality_potential": 46,
+        "ease_of_execution": 93
+      },
+      "team": "Vikings",
+      "title": "How to watch Falcons vs Vikings: NFL, live stream, TV channel, start time",
+      "url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxQRkZiZUJQeVpJRW9LdU9hOW5ySmEyUmRKbU9tdkN6Z1FBdWlRVWpCZk9nRWxBSGRPOXVIa1J5VlpXaGQ2ME1RY2U5ZzNlakxMdlRCbzhUMzBiNHJ6LTRtT0pnWXZWdUxyX1RLTFc4LUNoVGpXbTQwZ3RUZ1llMG01UDlKd2xlNk9U?oc=5",
+      "published_at": "2026-11-29T17:05:00+00:00",
+      "category": "Minnesota team news",
+      "source": "Yahoo Sports",
+      "source_kind": "news",
+      "tracked_account": null,
+      "corroborating_items": 2,
+      "trend_signal": "Early signal",
+      "viral_cues": [],
+      "format": "Quick take + 3-point breakdown",
+      "hook_draft": "The key question behind this Vikings story: How to watch Falcons vs Vikings: NFL, live stream, TV channel, start time",
+      "platform_adaptations": {
+        "Instagram": "Reel: cold open with the question; use captions and a concise 3-point breakdown.",
+        "Facebook": "Native short video: lead with the fan impact and invite a specific, respectful debate.",
+        "TikTok": "Vertical reaction: put the hook on screen immediately, then explain the source-backed context.",
+        "X": "Post a concise take with one verified stat or quote and link to the source."
+      },
+      "own_performance_note": "190 recent owned posts with view counts are available for a later format-level benchmark.",
+      "editorial_safeguard": "Verify the latest facts and use the linked source before recording. Hook is a draft, not a factual claim."
+    },
+    {
+      "id": "ca67a55ee312ba3c",
+      "score": 79,
+      "score_breakdown": {
+        "relevance": 79,
+        "timeliness": 98,
         "virality_potential": 38,
         "ease_of_execution": 93
       },
       "team": "Vikings",
-      "title": "NFL Week 12 best bets, last-minute picks: Can Aaron Glenn finally get a division win? Do Vikings bounce back?",
-      "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxOWEtXbTRRb0g4S1d3ZUIxanh4YVd3dlZ3ZWxMSF9iVG80OTlWOHZ3cU5OdERMV3hmWjNzQzk2bGZwVk1NM3ctd0VoRkdTR3ZETVhNZGljMFVQdk5fcENCWmlUMGRma3ZFWE5UUDRhSUo2LWt5SlBSVWZIbWxnNzNENkNhTzNsZ3hNbjFScUpQaGV4dDlTTnNUQzJjaw?oc=5",
-      "published_at": "2026-11-28T16:11:46+00:00",
+      "title": "Minnesota Vikings quarterback Kirk Cousins zips a play-action pass to wide receiver Justin Jefferson for 16 yards",
+      "url": "https://news.google.com/rss/articles/CBMijAFBVV95cUxNenRCZmRFRDZlNzFhQnlSdDl6Vnk2UUlpbGZVSWQ3WGk0V2FucXZLenFrMlFDbUUtUGUwc0NzSjNrZ01UV3ZvYmZLYld2TkFXbjRPQThqaFRlMktrWjg0WDZfanFWZndESFVoa0gxLWl4MHVlR2F3QTlhRDhfRHNFVnpPaWgxSDllZUk0Mw?oc=5",
+      "published_at": "2026-11-29T19:31:50+00:00",
+      "category": "Minnesota team news",
+      "source": "NFL.com",
+      "source_kind": "news",
+      "tracked_account": null,
+      "corroborating_items": 1,
+      "trend_signal": "Single-source story",
+      "viral_cues": [],
+      "format": "Quick take + 3-point breakdown",
+      "hook_draft": "The key question behind this Vikings story: Minnesota Vikings quarterback Kirk Cousins zips a play-action pass to wide receiver Justin Jefferson for 16 yards",
+      "platform_adaptations": {
+        "Instagram": "Reel: cold open with the question; use captions and a concise 3-point breakdown.",
+        "Facebook": "Native short video: lead with the fan impact and invite a specific, respectful debate.",
+        "TikTok": "Vertical reaction: put the hook on screen immediately, then explain the source-backed context.",
+        "X": "Post a concise take with one verified stat or quote and link to the source."
+      },
+      "own_performance_note": "190 recent owned posts with view counts are available for a later format-level benchmark.",
+      "editorial_safeguard": "Verify the latest facts and use the linked source before recording. Hook is a draft, not a factual claim."
+    },
+    {
+      "id": "541bd5473421227c",
+      "score": 79,
+      "score_breakdown": {
+        "relevance": 79,
+        "timeliness": 89,
+        "virality_potential": 54,
+        "ease_of_execution": 93
+      },
+      "team": "Wild",
+      "title": "Wild vs Blackhawks Prediction, Picks & Odds for Today’s NHL Game",
+      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE5LQ3hfLXBSWXgwU2RaS3ZuMkhjRFhncHMya1ZQVVpsbjB4ZGVCS05tMFhpRU9BZEN3LXMwS2tGYl9kQjVjc0tRS0dHbE9BLU9nVGNCLXFpOEtFUEtLU1ktTjBiWHY2TXM3Snd4eWdja0dLZTJRMk81WVFaazgwUzg?oc=5",
+      "published_at": "2026-11-29T14:40:00+00:00",
+      "category": "Minnesota team news",
+      "source": "Covers.com",
+      "source_kind": "news",
+      "tracked_account": null,
+      "corroborating_items": 3,
+      "trend_signal": "Multiple sources",
+      "viral_cues": [],
+      "format": "Quick take + 3-point breakdown",
+      "hook_draft": "The key question behind this Wild story: Wild vs Blackhawks Prediction, Picks & Odds for Today’s NHL Game",
+      "platform_adaptations": {
+        "Instagram": "Reel: cold open with the question; use captions and a concise 3-point breakdown.",
+        "Facebook": "Native short video: lead with the fan impact and invite a specific, respectful debate.",
+        "TikTok": "Vertical reaction: put the hook on screen immediately, then explain the source-backed context.",
+        "X": "Post a concise take with one verified stat or quote and link to the source."
+      },
+      "own_performance_note": "190 recent owned posts with view counts are available for a later format-level benchmark.",
+      "editorial_safeguard": "Verify the latest facts and use the linked source before recording. Hook is a draft, not a factual claim."
+    },
+    {
+      "id": "0001e277c8a9b62e",
+      "score": 78,
+      "score_breakdown": {
+        "relevance": 79,
+        "timeliness": 95,
+        "virality_potential": 38,
+        "ease_of_execution": 93
+      },
+      "team": "Vikings",
+      "title": "Vikings' Myles Price returns opening kickoff 99 yards for touchdown against Falcons | NFL Highlights",
+      "url": "https://news.google.com/rss/articles/CBMiYkFVX3lxTE9KLUlPMjQ1ZnEwWDVFc29ya0dFbkZveEpjTHRYeUlla19tbzF0dVBZTUppb0FaR0JISk1mNjBzTjFFNHNIX2JJbnQtMXktR2VpMllvVDlqNWEtNXdmWExHVzZB?oc=5",
+      "published_at": "2026-11-29T18:11:59+00:00",
+      "category": "Minnesota team news",
+      "source": "FOX Sports",
+      "source_kind": "news",
+      "tracked_account": null,
+      "corroborating_items": 1,
+      "trend_signal": "Single-source story",
+      "viral_cues": [],
+      "format": "Quick take + 3-point breakdown",
+      "hook_draft": "The key question behind this Vikings story: Vikings' Myles Price returns opening kickoff 99 yards for touchdown against Falcons | NFL Highlights",
+      "platform_adaptations": {
+        "Instagram": "Reel: cold open with the question; use captions and a concise 3-point breakdown.",
+        "Facebook": "Native short video: lead with the fan impact and invite a specific, respectful debate.",
+        "TikTok": "Vertical reaction: put the hook on screen immediately, then explain the source-backed context.",
+        "X": "Post a concise take with one verified stat or quote and link to the source."
+      },
+      "own_performance_note": "190 recent owned posts with view counts are available for a later format-level benchmark.",
+      "editorial_safeguard": "Verify the latest facts and use the linked source before recording. Hook is a draft, not a factual claim."
+    },
+    {
+      "id": "621126c907895448",
+      "score": 78,
+      "score_breakdown": {
+        "relevance": 79,
+        "timeliness": 97,
+        "virality_potential": 38,
+        "ease_of_execution": 93
+      },
+      "team": "Wild",
+      "title": "Minnesota Wild vs. Chicago Blackhawks Box Score & Stats - November 29, 2026",
+      "url": "https://news.google.com/rss/articles/CBMifEFVX3lxTE90XzFiVkJNMlR5b3pBTnhhejRrV3EyVi1lTTV3WU5xc3M4Ylo0ZWhtQ0FMQm5TcEw0WXNTZW5EWVBfNzR5a1VPQWNQb1M1SGV4OUExYnhwb1JTQWhGdVJOd1I0TGt5bFNPNFFzM041RVNOMXZBWEpKZXljZnU?oc=5",
+      "published_at": "2026-11-29T19:10:21+00:00",
       "category": "Minnesota team news",
       "source": "CBS Sports",
       "source_kind": "news",
@@ -382,7 +283,7 @@
       "trend_signal": "Single-source story",
       "viral_cues": [],
       "format": "Quick take + 3-point breakdown",
-      "hook_draft": "The key question behind this Vikings story: NFL Week 12 best bets, last-minute picks: Can Aaron Glenn finally get a division win? Do Vikings bounce back?",
+      "hook_draft": "The key question behind this Wild story: Minnesota Wild vs. Chicago Blackhawks Box Score & Stats - November 29, 2026",
       "platform_adaptations": {
         "Instagram": "Reel: cold open with the question; use captions and a concise 3-point breakdown.",
         "Facebook": "Native short video: lead with the fan impact and invite a specific, respectful debate.",
@@ -393,27 +294,27 @@
       "editorial_safeguard": "Verify the latest facts and use the linked source before recording. Hook is a draft, not a factual claim."
     },
     {
-      "id": "f6b028802babc648",
-      "score": 77,
+      "id": "e04694f03cb1f383",
+      "score": 78,
       "score_breakdown": {
-        "relevance": 67,
-        "timeliness": 100,
+        "relevance": 79,
+        "timeliness": 90,
         "virality_potential": 46,
         "ease_of_execution": 93
       },
-      "team": "Vikings",
-      "title": "NFL Picks and Predictions, Week 12",
-      "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxOZUVVdGpISzFJa1NISm9uYkZFenZkQ19WODB1UXNDU3ZTajlWRUIyaHJodU1FLWlGRlpZQlJPalN2RzNiNnFMQTl2MGF6QV9admZWajRVaERKZjUtdWlZdEVUelFnRGd0TXNhZWpLOVo5eFQwZTU2UVJlODJCOVNoVXFYTWM4UEJjSzZPSFFlOW5VZ2R6ZUxvbVNCVGRrd2JRbHJhaUZqbXI?oc=5",
-      "published_at": "2026-11-28T20:20:03+00:00",
+      "team": "Wild",
+      "title": "Wild vs Blackhawks Prediction, Pick, NHL Odds for Sunday, November 29",
+      "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxQanhCQ0pFVFh2blFDaVpLS20ySGZuRWp4Y3BIRXhWR3Vtdkt4dU9vOGV0dEVLVTB2T0w2UWV5V25HR0tvMDRkZWdyT2FVekg4dGJQUC1KdkFEU21BS3RCM1ByUXBPRFJFSUhCWHBHaUJfckd6aUs1Nmo1U2FSVDNSUmVwWWZtbHZSRmQyMlNQYmRodmxacGRQcFp4MVpSR1NfcnU0dUc1Z3BfNlZHU05LY2dqQTI?oc=5",
+      "published_at": "2026-11-29T15:11:00+00:00",
       "category": "Minnesota team news",
-      "source": "Daily Norseman",
+      "source": "Action Network",
       "source_kind": "news",
       "tracked_account": null,
       "corroborating_items": 2,
       "trend_signal": "Early signal",
       "viral_cues": [],
       "format": "Quick take + 3-point breakdown",
-      "hook_draft": "The key question behind this Vikings story: NFL Picks and Predictions, Week 12",
+      "hook_draft": "The key question behind this Wild story: Wild vs Blackhawks Prediction, Pick, NHL Odds for Sunday, November 29",
       "platform_adaptations": {
         "Instagram": "Reel: cold open with the question; use captions and a concise 3-point breakdown.",
         "Facebook": "Native short video: lead with the fan impact and invite a specific, respectful debate.",
@@ -424,62 +325,27 @@
       "editorial_safeguard": "Verify the latest facts and use the linked source before recording. Hook is a draft, not a factual claim."
     },
     {
-      "id": "e04cdbc4d77360b8",
-      "score": 77,
-      "score_breakdown": {
-        "relevance": 67,
-        "timeliness": 98,
-        "virality_potential": 51,
-        "ease_of_execution": 93
-      },
-      "team": "Twins",
-      "title": "Twins Make Major Decision on Dodgers Castoff After Royce Lewis Trade",
-      "url": "https://news.google.com/rss/articles/CBMikwFBVV95cUxPd0VycTFYbjVZcjVzeFJyaVJWRWZ2OXJnQ3VEa1ZEeUZETmVfbXc0bHJBd1RtUWFuajlYem5ubkM0QWwxdVRqc0hXWllRT0pLSE1QWjU4Qzc4UVY4eDIwVUFyNTVNMUxjd3hHUUxwVXBBUEZwcnd6YnNKX19GTmIzLXRUQWpnc0s0ZE1BLUtRZEM5WnM?oc=5",
-      "published_at": "2026-11-28T19:20:00+00:00",
-      "category": "Minnesota team news",
-      "source": "Yahoo Sports",
-      "source_kind": "news",
-      "tracked_account": null,
-      "corroborating_items": 1,
-      "trend_signal": "Single-source story",
-      "viral_cues": [
-        "trade"
-      ],
-      "format": "Fast explainer + reaction",
-      "hook_draft": "What Twins fans need to know about this: Twins Make Major Decision on Dodgers Castoff After Royce Lewis Trade",
-      "platform_adaptations": {
-        "Instagram": "Reel: cold open with the question; use captions and a concise 3-point breakdown.",
-        "Facebook": "Native short video: lead with the fan impact and invite a specific, respectful debate.",
-        "TikTok": "Vertical reaction: put the hook on screen immediately, then explain the source-backed context.",
-        "X": "Post a concise take with one verified stat or quote and link to the source."
-      },
-      "own_performance_note": "190 recent owned posts with view counts are available for a later format-level benchmark.",
-      "editorial_safeguard": "Verify the latest facts and use the linked source before recording. Hook is a draft, not a factual claim."
-    },
-    {
-      "id": "48e3c482c6a43358",
+      "id": "ee2fe71522052c4a",
       "score": 77,
       "score_breakdown": {
         "relevance": 79,
-        "timeliness": 85,
-        "virality_potential": 51,
+        "timeliness": 92,
+        "virality_potential": 38,
         "ease_of_execution": 93
       },
-      "team": "Twins",
-      "title": "Baseball America Calls 2022 MLB Draft a “Dud,” But Twins May Have Avoided It",
-      "url": "https://news.google.com/rss/articles/CBMi4wFBVV95cUxOTm5RLXVBTEl0Q0FvdW1lVDdpOUlxa0tIR3FFS1Q3bUxvQUxKR1F2RHpqVVlPQXRpeVhXZ1dOYUl3N2ljajhKdU5vWG5VVHRqT29yZFktUWcxV3lVbnFTZXo4SUNsRDI3b3UwVlN2Qkp6akdZbmM1ckF1bWg1RzlkUDlISENQZGREVklTbkNYR0Y2VlptdmhBSnlKUmhQM0dTZm51R0hDX3ZtZW5ocWJRU2lMRGJXYTh4dU5ZVEpmT3l1TkR1NERBbTlvakhrbk1vVUdMZGlqZUFtRjh2WFF4X08xUQ?oc=5",
-      "published_at": "2026-11-28T12:13:01+00:00",
+      "team": "Vikings",
+      "title": "Atlanta Falcons at Minnesota Vikings: Inactive Lists for Both Teams",
+      "url": "https://news.google.com/rss/articles/CBMivAFBVV95cUxNUzhlLW1fc1lsWHVxY3E1am5QZjBERDVJSDlkNXA4cGxlVXhhS28wamh6eWFNaU52VHFadDBtY2xFYVpWWnI5OHBzVDM4OEV5R3B0eVMxUWlQMWNsUWlGY3A4akV6Wk5zRXBuZjNPbFd2WThiQTlzbENLT2dNSUlDU1VUY0NkQXREQVFKM2NUMlJGUHJDNnRZeDRVWFlrRWY1MlJlVmZnTnAybWV2UkIzQ1NwMXc1WXN6bE1wVg?oc=5",
+      "published_at": "2026-11-29T16:36:45+00:00",
       "category": "Minnesota team news",
-      "source": "Twins Daily",
+      "source": "Daily Norseman",
       "source_kind": "news",
       "tracked_account": null,
       "corroborating_items": 1,
       "trend_signal": "Single-source story",
-      "viral_cues": [
-        "draft"
-      ],
-      "format": "Fast explainer + reaction",
-      "hook_draft": "What Twins fans need to know about this: Baseball America Calls 2022 MLB Draft a “Dud,” But Twins May Have Avoided It",
+      "viral_cues": [],
+      "format": "Quick take + 3-point breakdown",
+      "hook_draft": "The key question behind this Vikings story: Atlanta Falcons at Minnesota Vikings: Inactive Lists for Both Teams",
       "platform_adaptations": {
         "Instagram": "Reel: cold open with the question; use captions and a concise 3-point breakdown.",
         "Facebook": "Native short video: lead with the fan impact and invite a specific, respectful debate.",
@@ -490,7 +356,38 @@
       "editorial_safeguard": "Verify the latest facts and use the linked source before recording. Hook is a draft, not a factual claim."
     },
     {
-      "id": "60a131b906be9b1f",
+      "id": "d7c351c50bf2dc96",
+      "score": 77,
+      "score_breakdown": {
+        "relevance": 67,
+        "timeliness": 95,
+        "virality_potential": 54,
+        "ease_of_execution": 93
+      },
+      "team": "Twins",
+      "title": "Twins agree to 2-year, $17.5M contract with Sosa, sources say",
+      "url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxPc1M4cmExZS1LbjMxdlNrOTNFcUdkQVc2WEZ1RHNXZXlGTXNmR2tMXzBrMmxzbEVIMDdhZG93anVkaGtIZzBQUi1QS21kOVc4ak0wXzlrajlqV3JLU05ncHBPWi1DOHF5cmxwVUFFT0ZVYlNoMXA1ZFpxeHE1Q05jNFJtYm1NMU43eVJKTWNfYUhScC0yb1FSR1J3?oc=5",
+      "published_at": "2026-11-29T18:19:00+00:00",
+      "category": "Minnesota team news",
+      "source": "ESPN",
+      "source_kind": "news",
+      "tracked_account": null,
+      "corroborating_items": 3,
+      "trend_signal": "Multiple sources",
+      "viral_cues": [],
+      "format": "Quick take + 3-point breakdown",
+      "hook_draft": "The key question behind this Twins story: Twins agree to 2-year, $17.5M contract with Sosa, sources say",
+      "platform_adaptations": {
+        "Instagram": "Reel: cold open with the question; use captions and a concise 3-point breakdown.",
+        "Facebook": "Native short video: lead with the fan impact and invite a specific, respectful debate.",
+        "TikTok": "Vertical reaction: put the hook on screen immediately, then explain the source-backed context.",
+        "X": "Post a concise take with one verified stat or quote and link to the source."
+      },
+      "own_performance_note": "190 recent owned posts with view counts are available for a later format-level benchmark.",
+      "editorial_safeguard": "Verify the latest facts and use the linked source before recording. Hook is a draft, not a factual claim."
+    },
+    {
+      "id": "c6edda713e69b81b",
       "score": 77,
       "score_breakdown": {
         "relevance": 79,
@@ -499,18 +396,18 @@
         "ease_of_execution": 93
       },
       "team": "Timberwolves",
-      "title": "Wolves get two cupcakes added to schedule as silver lining for NBA Cup exit",
-      "url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxPX3M5Rm10SVAtc0FQSnB5WW9IWTdZVzJSLTRJc1piYWlZTHA4aFhxUllfVWxTVDljdXZkem1Fay1jdWJTUVh4djgzaFdfemV4emtOTDBDaXBCQnJ6UEdCNW9SMFBITVN5SjZ0YU5XeVY1cEZwZkROZ0Y3NDlWRWhKOWJsUXZod1hicVJBTlpYQ3h5ejYyTlNnSDhGaTRGMGUzTGlHLVZvTQ?oc=5",
-      "published_at": "2026-11-28T16:48:12+00:00",
+      "title": "The Timberwolves are balling without Edwards thanks in part to Kuminga",
+      "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxNeG5kNGVWM1c4VnBDbGMyVHpSSmg4Rk9HNU5kcjdnRUpmWHpaNlB1MXQ0OWt4eGQ5MGNPTWYxVENMTFNlRks4VVpBZU9XRHpIQXYyTWhsc0VOcnE3NkIwa09sTlVCTmhHSzRrSVFuTmM0d0ZVd2ZGa1ZMXzN4MERzY2l1ZUU3c0h0bnUySHVrZHN5Uzl1NUNsaTZwOS0?oc=5",
+      "published_at": "2026-11-29T16:51:37+00:00",
       "category": "Minnesota team news",
-      "source": "Bring Me the Sports",
+      "source": "Yahoo Sports",
       "source_kind": "news",
       "tracked_account": null,
       "corroborating_items": 1,
       "trend_signal": "Single-source story",
       "viral_cues": [],
       "format": "Quick take + 3-point breakdown",
-      "hook_draft": "The key question behind this Timberwolves story: Wolves get two cupcakes added to schedule as silver lining for NBA Cup exit",
+      "hook_draft": "The key question behind this Timberwolves story: The Timberwolves are balling without Edwards thanks in part to Kuminga",
       "platform_adaptations": {
         "Instagram": "Reel: cold open with the question; use captions and a concise 3-point breakdown.",
         "Facebook": "Native short video: lead with the fan impact and invite a specific, respectful debate.",
@@ -521,27 +418,93 @@
       "editorial_safeguard": "Verify the latest facts and use the linked source before recording. Hook is a draft, not a factual claim."
     },
     {
-      "id": "508939d8530e2821",
+      "id": "8f4512f0bed42bc1",
       "score": 77,
       "score_breakdown": {
-        "relevance": 91,
-        "timeliness": 68,
-        "virality_potential": 54,
+        "relevance": 67,
+        "timeliness": 97,
+        "virality_potential": 51,
         "ease_of_execution": 93
       },
       "team": "Wild",
-      "title": "Colorado Avalanche at Minnesota Wild - NHL Game Summary - Nov 27, 2026",
-      "url": "https://news.google.com/rss/articles/CBMi7wFBVV95cUxQSDJQVm9yRGlCZk9FMklFODRDQ19DaFd4d0ZLOWExRWtzZjlPNnd4RGR1XzlfQ0IyeV8zVDRmeU5YUTdrOU1vRmdYMXhCcTF6SXJSSmcwSVZNOEV1TktrUXJMaVFIM0dJTzNqSU4xTHhfWUFKTmtWQThTVmYtaGlzeF8ya0t2M0RQNGNMdW9wNm53cTBkb0tsblRTVVNMMERwT0J0Z25VSGp2Tms4dmlndzNLUEV1TWtQODYtNF9nSzdVXzFPZzJsUm5ZQmdiRXFTb2JRVVFxZEtnWXZ2emw4Z3U2WUpnamd6YTFwMFJTQQ?oc=5",
-      "published_at": "2026-11-28T00:28:11+00:00",
+      "title": "Wild's Danila Yurov Out Against Blackhawks With An Upper-Body Injury",
+      "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxNSTJtbWZyRHVZNng3MnVpeGs5SW1oa0haaG42Nlo2Mk5oY3RhWFdsSjZQVnFaY0JXVnpZaDh0b1FnV2NyWmFiUnFZOG5YWFp3NEUyajBJSmZBY3pMMDg5NVZ2Z1M3bjBBV3k5ZV9JdGNjU05zUFFWR3RWRl9nbVlDWjNmUWRWd1JUaF9PdllIN0RvMklseGdv?oc=5",
+      "published_at": "2026-11-29T19:20:37+00:00",
       "category": "Minnesota team news",
-      "source": "USA Today",
+      "source": "Yahoo Sports",
+      "source_kind": "news",
+      "tracked_account": null,
+      "corroborating_items": 1,
+      "trend_signal": "Single-source story",
+      "viral_cues": [
+        "injury"
+      ],
+      "format": "Fast explainer + reaction",
+      "hook_draft": "What Wild fans need to know about this: Wild's Danila Yurov Out Against Blackhawks With An Upper-Body Injury",
+      "platform_adaptations": {
+        "Instagram": "Reel: cold open with the question; use captions and a concise 3-point breakdown.",
+        "Facebook": "Native short video: lead with the fan impact and invite a specific, respectful debate.",
+        "TikTok": "Vertical reaction: put the hook on screen immediately, then explain the source-backed context.",
+        "X": "Post a concise take with one verified stat or quote and link to the source."
+      },
+      "own_performance_note": "190 recent owned posts with view counts are available for a later format-level benchmark.",
+      "editorial_safeguard": "Verify the latest facts and use the linked source before recording. Hook is a draft, not a factual claim."
+    },
+    {
+      "id": "c7d8add7fa22c24e",
+      "score": 77,
+      "score_breakdown": {
+        "relevance": 67,
+        "timeliness": 97,
+        "virality_potential": 51,
+        "ease_of_execution": 93
+      },
+      "team": "Wild",
+      "title": "Wild’s Quinn Hughes injury update emerges ahead of 3-game road trip",
+      "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxQMWxRalF4c0tPR2hqeHFiV1pLUXlIY0JiR3NSZXJTNDRjaEZPNks1eVFLRGRhUlFBQXJ1dnQtLWdjZXRGUWh5T0lNS1ZjQV9yOGhoSWNzZTkwTmM0V0Z6WEpCQVBvMUUxd1A1R1ZZNlZfTWxDcFFjWFlXanlTUU03b3BKRWZkYlJILWRZZlpB?oc=5",
+      "published_at": "2026-11-29T19:11:02+00:00",
+      "category": "Minnesota team news",
+      "source": "Yahoo Sports",
+      "source_kind": "news",
+      "tracked_account": null,
+      "corroborating_items": 1,
+      "trend_signal": "Single-source story",
+      "viral_cues": [
+        "injury"
+      ],
+      "format": "Fast explainer + reaction",
+      "hook_draft": "What Wild fans need to know about this: Wild’s Quinn Hughes injury update emerges ahead of 3-game road trip",
+      "platform_adaptations": {
+        "Instagram": "Reel: cold open with the question; use captions and a concise 3-point breakdown.",
+        "Facebook": "Native short video: lead with the fan impact and invite a specific, respectful debate.",
+        "TikTok": "Vertical reaction: put the hook on screen immediately, then explain the source-backed context.",
+        "X": "Post a concise take with one verified stat or quote and link to the source."
+      },
+      "own_performance_note": "190 recent owned posts with view counts are available for a later format-level benchmark.",
+      "editorial_safeguard": "Verify the latest facts and use the linked source before recording. Hook is a draft, not a factual claim."
+    },
+    {
+      "id": "d308c3d19e6143f6",
+      "score": 76,
+      "score_breakdown": {
+        "relevance": 67,
+        "timeliness": 94,
+        "virality_potential": 54,
+        "ease_of_execution": 93
+      },
+      "team": "Vikings",
+      "title": "Falcons – Vikings Week 12 discussion",
+      "url": "https://news.google.com/rss/articles/CBMikAFBVV95cUxOVDl2VW9SR0NnQWd2aXFrbTM3LVhNczhtSGRLRmk0Q0Mwa011d0ZPaDJkNTRtWlMwdjh5X3FrdF9aM2JNRkNmWE1vQTJyWkZzaVZVLUZzak1kRTAtWVgwTEtjSU4yRVVvWUFBOGM5UHZCZEpCTWVGLUgtb2lvMHBTSkNuWjdOdnBwVTN5c2dNdVo?oc=5",
+      "published_at": "2026-11-29T17:30:00+00:00",
+      "category": "Minnesota team news",
+      "source": "Yahoo Sports",
       "source_kind": "news",
       "tracked_account": null,
       "corroborating_items": 3,
       "trend_signal": "Multiple sources",
       "viral_cues": [],
       "format": "Quick take + 3-point breakdown",
-      "hook_draft": "The key question behind this Wild story: Colorado Avalanche at Minnesota Wild - NHL Game Summary - Nov 27, 2026",
+      "hook_draft": "The key question behind this Vikings story: Falcons – Vikings Week 12 discussion",
       "platform_adaptations": {
         "Instagram": "Reel: cold open with the question; use captions and a concise 3-point breakdown.",
         "Facebook": "Native short video: lead with the fan impact and invite a specific, respectful debate.",
@@ -552,58 +515,27 @@
       "editorial_safeguard": "Verify the latest facts and use the linked source before recording. Hook is a draft, not a factual claim."
     },
     {
-      "id": "2332be958614cb0e",
-      "score": 77,
-      "score_breakdown": {
-        "relevance": 79,
-        "timeliness": 77,
-        "virality_potential": 62,
-        "ease_of_execution": 93
-      },
-      "team": "Wild",
-      "title": "Colorado Avalanche - Minnesota Wild - Nov 27, 2026",
-      "url": "https://news.google.com/rss/articles/CBMifEFVX3lxTE5wM29XNXRBYVkyNk91M0dhQXJBUjBLX2w2elVMWHVua2VNTlU5OUNtWl9hMjlhVkxGNTBBRTU0TG5DMkdTTVQzR2x5Y0J2djgyU1hkRXBSY2RfZTgzcEhNaXY3dlh5REozb1lXQjF3YUd4RzJrQ1FVOE55Vlo?oc=5",
-      "published_at": "2026-11-28T06:35:29+00:00",
-      "category": "Minnesota team news",
-      "source": "NHL.com",
-      "source_kind": "news",
-      "tracked_account": null,
-      "corroborating_items": 4,
-      "trend_signal": "Multiple sources",
-      "viral_cues": [],
-      "format": "Quick take + 3-point breakdown",
-      "hook_draft": "The key question behind this Wild story: Colorado Avalanche - Minnesota Wild - Nov 27, 2026",
-      "platform_adaptations": {
-        "Instagram": "Reel: cold open with the question; use captions and a concise 3-point breakdown.",
-        "Facebook": "Native short video: lead with the fan impact and invite a specific, respectful debate.",
-        "TikTok": "Vertical reaction: put the hook on screen immediately, then explain the source-backed context.",
-        "X": "Post a concise take with one verified stat or quote and link to the source."
-      },
-      "own_performance_note": "190 recent owned posts with view counts are available for a later format-level benchmark.",
-      "editorial_safeguard": "Verify the latest facts and use the linked source before recording. Hook is a draft, not a factual claim."
-    },
-    {
-      "id": "8efba102bf3d74df",
+      "id": "9db8726d83f2ecd0",
       "score": 76,
       "score_breakdown": {
-        "relevance": 91,
-        "timeliness": 74,
+        "relevance": 79,
+        "timeliness": 89,
         "virality_potential": 38,
         "ease_of_execution": 93
       },
-      "team": "Timberwolves",
-      "title": "Minnesota Timberwolves Fight To The End But Lose To The Memphis Grizzlies 114-109 | 11.27.26",
-      "url": "https://news.google.com/rss/articles/CBMiwgFBVV95cUxPbXFPVTRiWndOMTlLNTU3SHk1bllyb2V1NkNhdDNaV2FSZko5bHU5VTlKNmRBVHV1ZURpRmJqY25OSXk0R3U2VGJocEtOUUpLc3Z0LVItd0JIRTNnUkplUGlaV0JBNUowaG9jaEEzUlhxM0xZZ1ItODlNN1VCcURzZnBzV1BBdFlVeHpMOHpHdWR4OFRuTkhQTjBHTUEya3BOeWluN21fLTgzZnh5UmUzckNtZHpLY0lQb3Azc04xWXZkQQ?oc=5",
-      "published_at": "2026-11-28T04:43:51+00:00",
+      "team": "Twins",
+      "title": "Phillies fan-favorite Edmundo Sosa signs with the Minnesota Twins",
+      "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxQY19BbF9oeEkwc1o4a2Q3bVJIZm9WY2Z4dk1rMmNpQUUzNFVTcHk3eHVlRVpEbnZKQ01kVjdkc2JiRkRnMFhlQmlyNzZyRXRobHd6dGw1cE54WE1xaVJwM3NNcDUzV0ZiU09GV09lT2V6WnlvQzJWOVp3WWJfT2xuMExn?oc=5",
+      "published_at": "2026-11-29T14:50:00+00:00",
       "category": "Minnesota team news",
-      "source": "BVM Sports",
+      "source": "Metro Philadelphia",
       "source_kind": "news",
       "tracked_account": null,
       "corroborating_items": 1,
       "trend_signal": "Single-source story",
       "viral_cues": [],
       "format": "Quick take + 3-point breakdown",
-      "hook_draft": "The key question behind this Timberwolves story: Minnesota Timberwolves Fight To The End But Lose To The Memphis Grizzlies 114-109 | 11.27.26",
+      "hook_draft": "The key question behind this Twins story: Phillies fan-favorite Edmundo Sosa signs with the Minnesota Twins",
       "platform_adaptations": {
         "Instagram": "Reel: cold open with the question; use captions and a concise 3-point breakdown.",
         "Facebook": "Native short video: lead with the fan impact and invite a specific, respectful debate.",
@@ -614,29 +546,89 @@
       "editorial_safeguard": "Verify the latest facts and use the linked source before recording. Hook is a draft, not a factual claim."
     },
     {
-      "id": "00fcf80f91061935",
+      "id": "2d78928eee445aa5",
       "score": 76,
       "score_breakdown": {
-        "relevance": 67,
-        "timeliness": 94,
-        "virality_potential": 51,
+        "relevance": 79,
+        "timeliness": 88,
+        "virality_potential": 38,
         "ease_of_execution": 93
       },
-      "team": "Wild",
-      "title": "What I Loved and Hated About the Avalanche's Stunning Comeback Against Wild",
-      "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxPaGx0TFlHa1A0c0FOVWFKd2FVejlhLXJkV0FlcmtBRUJMb0Z4STF2Z05ic3MtREt5NEpINVBINGhrTk1aYXY1cUNZYjBwTGRoLWJjT3Z1QzFlMnJrZFFZYUp5ekhOYUZ1M193eWdPZmJVMy1tZndVVmcxRW1HdzFqTGEyajM1aS1hWnBGT0N4TGpfR2loRDhhdkc1S3UzZlcwUUdRZ1k0SlhGSThS?oc=5",
-      "published_at": "2026-11-28T16:59:08+00:00",
+      "team": "Twins",
+      "title": "Twins, Edmundo Sosa Agree to Deal, Minnesota Finds Much-Needed Utility Player",
+      "url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxQelRqNWoxTmsyeU51SnBKbUFTdHNLdTROMHhvb0FCZTFUdml3ZWtRc2dUU3hmNkNBQjFBbjVtdWtnQU9GQ1Awc0k2cmFVaGlhYjJoTnlyZWFVODhqdUJaS0dfUm1LeUVZNzFjNGtPVlNoSy1iN2hsNjhCcVNCNTJla1RlUUFlazFNWkFEc0wxcFBFWU1ocTNHYW5DSUpjR3V0QW1XaXBEOTZJQQ?oc=5",
+      "published_at": "2026-11-29T14:07:45+00:00",
       "category": "Minnesota team news",
       "source": "Sports Illustrated",
       "source_kind": "news",
       "tracked_account": null,
       "corroborating_items": 1,
       "trend_signal": "Single-source story",
-      "viral_cues": [
-        "comeback"
-      ],
-      "format": "Big-moment replay + fan reaction",
-      "hook_draft": "This Wild moment deserves a second look: What I Loved and Hated About the Avalanche's Stunning Comeback Against Wild",
+      "viral_cues": [],
+      "format": "Quick take + 3-point breakdown",
+      "hook_draft": "The key question behind this Twins story: Twins, Edmundo Sosa Agree to Deal, Minnesota Finds Much-Needed Utility Player",
+      "platform_adaptations": {
+        "Instagram": "Reel: cold open with the question; use captions and a concise 3-point breakdown.",
+        "Facebook": "Native short video: lead with the fan impact and invite a specific, respectful debate.",
+        "TikTok": "Vertical reaction: put the hook on screen immediately, then explain the source-backed context.",
+        "X": "Post a concise take with one verified stat or quote and link to the source."
+      },
+      "own_performance_note": "190 recent owned posts with view counts are available for a later format-level benchmark.",
+      "editorial_safeguard": "Verify the latest facts and use the linked source before recording. Hook is a draft, not a factual claim."
+    },
+    {
+      "id": "d12ddf313e330379",
+      "score": 76,
+      "score_breakdown": {
+        "relevance": 79,
+        "timeliness": 88,
+        "virality_potential": 38,
+        "ease_of_execution": 93
+      },
+      "team": "Wild",
+      "title": "Blake Coleman Finding His Offensive Confidence With Minnesota Wild",
+      "url": "https://news.google.com/rss/articles/CBMimwFBVV95cUxPT3Z5VVRyS1RvbHNvSnQ1Skw4d185czlWRFVIT2JvbWhsUFFKeTZiVTNIQWtTLVF5bW1VeVdZVnZ3Um1XdUFHMnlrVXcwdnllMklqN0NraDZ1QXM5UThnTEZsY2s2amtvLVpURV96WC1xSzM4YW9KRG9tT0I2VXBWcU1KX2R3R3lfaFhQSzFNdjZWVzhoX0NqOXlMdw?oc=5",
+      "published_at": "2026-11-29T14:08:39+00:00",
+      "category": "Minnesota team news",
+      "source": "Yahoo Sports",
+      "source_kind": "news",
+      "tracked_account": null,
+      "corroborating_items": 1,
+      "trend_signal": "Single-source story",
+      "viral_cues": [],
+      "format": "Quick take + 3-point breakdown",
+      "hook_draft": "The key question behind this Wild story: Blake Coleman Finding His Offensive Confidence With Minnesota Wild",
+      "platform_adaptations": {
+        "Instagram": "Reel: cold open with the question; use captions and a concise 3-point breakdown.",
+        "Facebook": "Native short video: lead with the fan impact and invite a specific, respectful debate.",
+        "TikTok": "Vertical reaction: put the hook on screen immediately, then explain the source-backed context.",
+        "X": "Post a concise take with one verified stat or quote and link to the source."
+      },
+      "own_performance_note": "190 recent owned posts with view counts are available for a later format-level benchmark.",
+      "editorial_safeguard": "Verify the latest facts and use the linked source before recording. Hook is a draft, not a factual claim."
+    },
+    {
+      "id": "5b104c19cfcbf693",
+      "score": 76,
+      "score_breakdown": {
+        "relevance": 67,
+        "timeliness": 97,
+        "virality_potential": 46,
+        "ease_of_execution": 93
+      },
+      "team": "Minnesota Frost",
+      "title": "Frost sign Viivi Vainikka, Maddie Posick to contracts",
+      "url": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxPMHdHRFlfaDVpd3pEaHJ3SUJ0cGdVVEpwWWVjRlhDSVRMcnVsaTRzSFhKZ0hPc2MtYXUyOUp6S1VNc2Nya05RNEMzOFVlSG5SdUFFWFptT2NNQTFBRl9YS01zZ1V6a3dEcHFYVmNXRnU1bWZPOUJzY1JfLWdfZE1kb085YjVnMVc5aUp1NEFRLUlXay10M1NlUzc0WXNVOVpxVno2Um1CbndYdDBXeEc5emtCVEJ5RE85dVU0ckczalg?oc=5",
+      "published_at": "2026-11-29T19:21:00+00:00",
+      "category": "Minnesota team news",
+      "source": "Daily Faceoff",
+      "source_kind": "news",
+      "tracked_account": null,
+      "corroborating_items": 2,
+      "trend_signal": "Early signal",
+      "viral_cues": [],
+      "format": "Quick take + 3-point breakdown",
+      "hook_draft": "The key question behind this Minnesota Frost story: Frost sign Viivi Vainikka, Maddie Posick to contracts",
       "platform_adaptations": {
         "Instagram": "Reel: cold open with the question; use captions and a concise 3-point breakdown.",
         "Facebook": "Native short video: lead with the fan impact and invite a specific, respectful debate.",
