@@ -108,6 +108,34 @@ def latest_follower_date(report_day):
     return latest if (report_day - latest).days <= 1 else None
 
 
+def latest_x_follower_snapshots(report_day):
+    """Return each account's latest saved X count, with its capture date.
+
+    Current audience counts remain useful when a weekly baseline is missing.
+    Keep the capture date visible so an older value is never presented as live.
+    """
+    path = ROOT / "followers.csv"
+    latest = {}
+    if not path.exists():
+        return latest
+    with path.open(newline="", encoding="utf-8-sig") as stream:
+        for row in csv.DictReader(stream):
+            if row.get("platform", "").strip() != "X/Twitter":
+                continue
+            account = row.get("account", "").strip()
+            count = as_int(row.get("followers"))
+            try:
+                captured = date.fromisoformat(row.get("date", ""))
+            except ValueError:
+                continue
+            if not account or count is None or captured > report_day:
+                continue
+            existing = latest.get(account)
+            if existing is None or captured.isoformat() > existing["date"]:
+                latest[account] = {"followers": count, "date": captured.isoformat()}
+    return latest
+
+
 def follower_deltas(start_day, end_day):
     path = ROOT / "followers.csv"
     if not path.exists():
@@ -264,6 +292,7 @@ def build_report(end_day):
     follower_end = latest_follower_date(end_day)
     follower_start = follower_end - timedelta(days=7) if follower_end else None
     current_followers = follower_deltas(follower_start, follower_end) if follower_start else {}
+    latest_x_followers = latest_x_follower_snapshots(end_day)
 
     def audience_section(accounts, platforms):
         by_platform = {}
@@ -305,6 +334,7 @@ def build_report(end_day):
                                 "end": follower_end.isoformat() if follower_end else None},
             "main_followers": main, "subsidiary_followers": subsidiaries,
             "subsidiaries_by_account": subsidiaries_by_account,
+            "latest_x_followers": latest_x_followers,
             "impressions": impressions,
             "top_posts": top_posts_for_week(start, end_day)}
 
@@ -446,6 +476,24 @@ def render_pdf(report, path):
         date.fromisoformat(report["follower_window"]["start"]).strftime("%b %-d"),
         date.fromisoformat(report["follower_window"]["end"]).strftime("%b %-d, %Y")) if report["follower_window"]["start"] else "Follower count readings for a 7-day comparison are unavailable."
     story += [Paragraph(follower_range, s["small"]), follower_table("main", MAIN_PLATFORMS, follower_main)]
+    x_counts = report.get("latest_x_followers", {})
+    if x_counts:
+        story.extend(section_rule())
+        story.append(Paragraph("Latest X/Twitter Follower Counts", s["section"]))
+        story.append(Paragraph(
+            "These are the latest saved audience counts for each account. Capture dates are shown because a missing weekly baseline prevents a reliable net-change calculation.",
+            s["small"]))
+        x_rows = [[Paragraph("Account", s["tablehead"]),
+                   Paragraph("Followers", s["tablehead"]),
+                   Paragraph("Captured", s["tablehead"])]]
+        for account in (MAIN,) + SUBSIDIARIES:
+            item = x_counts.get(account)
+            x_rows.append([
+                Paragraph(account, s["cell"]),
+                Paragraph(fmt(item["followers"] if item else None), s["cellright"]),
+                Paragraph(date.fromisoformat(item["date"]).strftime("%b %-d, %Y") if item else "Unavailable", s["cellright"]),
+            ])
+        story.append(make_table(x_rows, [doc.width*.5, doc.width*.25, doc.width*.25]))
     story.extend(section_rule())
     story.append(Paragraph("Subsidiary Followers Gained By Account", s["section"]))
     account_rows = [[Paragraph("Account", s["tablehead"]), Paragraph("Total", s["tablehead"])] +
