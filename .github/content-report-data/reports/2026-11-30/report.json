@@ -1,7 +1,7 @@
 {
   "reporting_date": "2026-11-30",
   "performance_date": "2026-11-29",
-  "generated_at": "2026-11-30T10:09:27.666702-06:00",
+  "generated_at": "2026-11-30T10:17:51.002492-06:00",
   "timezone": "America/Chicago",
   "window": {
     "reporting_start": "2026-11-29T00:00:00-06:00",
@@ -323,7 +323,7 @@
   "opportunity_brief": {
     "status": "ok",
     "generated_at": "2026-11-29T14:46:32.029814-06:00",
-    "editorial_focus": "Editorial lead: Vikings · Finding the Vikings Game Broadcast. Use the creative route below. Keep the Minnesota Frost story as a distinct alternate.",
+    "editorial_focus": "Editorial lead: Vikings · Finding the Vikings Game Setup. Use the creative route below. Keep the Minnesota Frost story as a distinct alternate.",
     "opportunities": [
       {
         "id": "bb58a6e9d5355ebe",
@@ -366,8 +366,8 @@
         "corroborating_items": 1,
         "trend_signal": "Early signal",
         "viral_cues": [],
-        "format": "POV Short-form Video",
-        "hook_draft": "POV: It is 11:58 AM on Sunday and you just need to know what channel the Vikings are actually on.",
+        "format": "POV Short-Form Video Skit",
+        "hook_draft": "Text on screen: 'POV: Kickoff is in 2 minutes and you have no idea what channel the Vikings are on'",
         "platform_adaptations": {
           "Instagram": "Reel: cold open with the question; use captions and a concise 3-point breakdown.",
           "Facebook": "Native short video: lead with the fan impact and invite a specific, respectful debate.",
@@ -386,13 +386,12 @@
         "priority": "If time allows",
         "score_evidence_coverage": 90,
         "score_confidence": "Moderate",
-        "short_title": "Finding the Vikings Game Broadcast",
-        "concept": "A point-of-view comedy sketch portraying a Minnesota Vikings fan frantically trying to figure out which streaming app, secondary channel, or rabbit-ear antenna setup is required to watch the Falcons vs. Vikings game before kickoff. (Note: verify broadcast network specifics, blackout rules, and confirmed kickoff detail…",
-        "resonance_reason": "Minnesota sports fans constantly bond over the shared frustration of fractured streaming platforms and hunt-and-peck game broadcasts.",
+        "short_title": "Finding the Vikings Game Setup",
+        "concept": "A POV skit showing a Minnesota fan trying to navigate five different streaming services, cables, and TV inputs just to locate the Vikings-Falcons broadcast before kickoff.",
+        "resonance_reason": "Minnesota fans constantly experience broadcast roulette and the frustration of modern streaming confusion on game day.",
         "recommended_platforms": [
           "TikTok",
-          "Instagram",
-          "YouTube"
+          "Instagram"
         ],
         "generation_method": "Gemini API / gemini-3.8-flash",
         "production_effort": "15–25 min",
@@ -440,8 +439,8 @@
         "corroborating_items": 2,
         "trend_signal": "Early signal",
         "viral_cues": [],
-        "format": "Player Welcome Graphic & Discussion Prompt",
-        "hook_draft": "The Frost just added two new names to the squad.",
+        "format": "Graphic Carousel / Satirical Guide",
+        "hook_draft": "Slide 1: 'Official Minnesota Frost Orientation: Welcome Viivi & Maddie'",
         "platform_adaptations": {
           "Instagram": "Reel: cold open with the question; use captions and a concise 3-point breakdown.",
           "Facebook": "Native short video: lead with the fan impact and invite a specific, respectful debate.",
@@ -465,13 +464,12 @@
         "priority": "If time allows",
         "score_evidence_coverage": 90,
         "score_confidence": "Moderate",
-        "short_title": "Frost Roster Reinforcements Welcome",
-        "concept": "A celebratory welcome graphic and roster spotlight introducing Viivi Vainikka and Maddie Posick joining the Minnesota Frost, prompting fans to react to the new signings. (Note: verify contract lengths and player positions prior to final graphics release).",
-        "resonance_reason": "PWHL Minnesota Frost support is fiercely loyal locally, and roster moves offer strong organic engagement across the State of Hockey.",
+        "short_title": "Frost Roster Welcome Committee",
+        "concept": "A satirical welcoming guide for newly signed Frost players Viivi Vainikka and Maddie Posick, teaching them essential Minnesota winter surviving tips and locker room hotdish etiquette. Note: verify official contract terms and roster roles upon release.",
+        "resonance_reason": "State of Hockey fans love welcoming PWHL talent with hyperlocal cultural humor.",
         "recommended_platforms": [
           "Instagram",
-          "X/Twitter",
-          "Facebook"
+          "X/Twitter"
         ],
         "generation_method": "Gemini API / gemini-3.8-flash",
         "production_effort": "10–15 min",
@@ -790,18 +788,18 @@
       "input_token_limit": 20000,
       "output_token_limit": 4000,
       "input_tokens": 3913,
-      "output_tokens": 617,
+      "output_tokens": 554,
       "thinking_tokens": null,
-      "total_tokens": 4530,
-      "estimated_cost_usd": 0.005248,
+      "total_tokens": 4467,
+      "estimated_cost_usd": 0.005012,
       "status": "ai_generated",
       "diagnostics": {
         "http_status": 200,
-        "request_duration_ms": 8715,
+        "request_duration_ms": 7793,
         "candidate_count": 1,
         "finish_reason": "STOP",
         "model_version": "gemini-3.8-flash",
-        "response_id": "t58Na_nUL9DM2OMP3OG7-Ag",
+        "response_id": "r6ENa_3aCqes5NoPke6fgQU",
         "blocked": false,
         "response_text_present": true,
         "json_parsed": true,
