@@ -25,6 +25,42 @@ COLLECT_SPEC.loader.exec_module(post_collector)
 
 
 class DailyContentIntelligenceTests(unittest.TestCase):
+    def test_fully_populated_opportunity_cards_keep_report_at_two_pages(self):
+        value = report.sample_report(date(2026, 11, 30))
+        value["opportunity_brief"]["opportunities"] = [
+            {
+                "team": "Minnesota",
+                "title": "Synthetic long opportunity headline " * 5,
+                "score": 90 - index,
+                "url": "https://example.com/story/{}".format(index),
+                "source": "Synthetic Sports Desk",
+                "corroborating_items": 3,
+                "format": "Fan reaction and debate",
+                "hook_draft": "Synthetic hook text that is intentionally long. " * 12,
+                "concept": "Synthetic creative concept with enough detail to exercise card truncation. " * 12,
+                "why_it_fits": "Synthetic fit rationale with enough detail to exercise card truncation. " * 12,
+                "recommended_platforms": ["TikTok", "Instagram", "X"],
+                "sources": [{"name": "Synthetic source one"}, {"name": "Synthetic source two"},
+                            {"name": "Synthetic source three"}],
+                "context_status": "Verified synthetic context",
+                "priority": "High priority",
+                "effort": "Medium",
+                "urgency": "Today",
+                "score_evidence_coverage": 100,
+                "score_confidence": "High",
+            }
+            for index in range(5)
+        ]
+        value["collection_audit"] = {
+            "warning": "Synthetic coverage warning",
+            "incomplete_platforms": ["Facebook", "X/Twitter", "Threads"],
+            "stale_platforms": ["Facebook", "Threads"],
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp) / "report.pdf"
+            report.render_pdf(value, output)
+            self.assertTrue(output.exists())
+
     def test_optional_collector_status_records_times_and_redacts_credentials(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "status.json"

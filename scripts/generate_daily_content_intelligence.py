@@ -1332,13 +1332,17 @@ def render_pdf(report, output):
         score_confidence = "Evidence {}% · {} confidence".format(item.get("score_evidence_coverage", 100), item.get("score_confidence", "Moderate").lower())
         lines = [[paragraph("{:02d}  ·  {}".format(index, str(item.get("team", "Minnesota sports")).upper()), kicker)],
                  [title_link],
-                 [Paragraph("<b>Creative:</b> {}".format(html.escape(display_text(item.get("concept", "Build a fan-first creative around the sourced story."), 300))), card_meta)],
-                 [Paragraph("<b>Why it fits:</b> {}".format(html.escape(display_text(why, 190))), card_meta)],
-                 [Paragraph("<b>Opening hook:</b> {}".format(html.escape(display_text(item.get("hook_draft", ""), 135))), card_meta)],
+                 [Paragraph("<b>Creative:</b> {}".format(html.escape(display_text(item.get("concept", "Build a fan-first creative around the sourced story."), 150))), card_meta)],
+                 [Paragraph("<b>Why it fits:</b> {}  <b>Hook:</b> {}".format(
+                     html.escape(display_text(why, 95)),
+                     html.escape(display_text(item.get("hook_draft", ""), 70))), card_meta)],
                  [Paragraph("<b>Format:</b> {}   <b>Platforms:</b> {}".format(html.escape(item.get("format", "Fan debate")), html.escape(", ".join(platforms[:3]))), card_meta)],
-                 [Paragraph("<b>Sources:</b> {}".format(html.escape(source_names)), small)],
-                 [Paragraph("<b>Context:</b> {}".format(html.escape(item.get("context_status", "Verify source framing"))), small)],
+                 [Paragraph("<b>Sources:</b> {}  <b>Context:</b> {}".format(
+                     html.escape(display_text(source_names, 110)),
+                     html.escape(display_text(item.get("context_status", "Verify source framing"), 55))), small)],
                  [Paragraph("<b>{}</b> · Effort {} · {} · {}".format(html.escape(item.get("priority", "Worth testing")), html.escape(effort), html.escape(urgency), html.escape(score_confidence)), small)]]
+        # Bound the first-page card height so five fully populated live stories
+        # cannot push the explicit performance-page break onto a third page.
         content = Table(lines, colWidths=[doc.width*.75])
         content.setStyle(TableStyle([("LEFTPADDING",(0,0),(-1,-1),0),("RIGHTPADDING",(0,0),(-1,-1),0),("TOPPADDING",(0,0),(-1,-1),0),("BOTTOMPADDING",(0,0),(-1,-1),1)]))
         score_cell = [Paragraph(str(score), ParagraphStyle("OpportunityScore{}".format(index), parent=score_style, textColor=score_color)),
@@ -1382,9 +1386,11 @@ def render_pdf(report, output):
             len(collector_ok), len(collector_states),
             ("; not current: " + ", ".join(collector_failed)) if collector_failed else "")
     story.append(paragraph(freshness_note + capture_display + ". Yesterday's rows reflect the collector's available recent-post window; this does not guarantee every post was returned by each platform.", small))
-    coverage_warning = report.get("collection_audit", {}).get("warning")
-    if coverage_warning:
-        story.append(paragraph("COVERAGE WARNING: " + coverage_warning + ". See the structured JSON for per-platform counts and reasons.", small))
+    collection_audit = report.get("collection_audit", {})
+    if collection_audit.get("warning"):
+        incomplete_count = len(collection_audit.get("incomplete_platforms", []))
+        stale_count = len(collection_audit.get("stale_platforms", []))
+        story.append(paragraph("COVERAGE WARNING: {} platform(s) have incomplete/unknown coverage; {} materially stale or missing. See JSON for platform details.".format(incomplete_count, stale_count), small))
     performance = report.get("performance", {})
     benchmarked = performance.get("benchmarked", 0)
     kpis = [
