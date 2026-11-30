@@ -83,18 +83,20 @@ class DailyContentIntelligenceTests(unittest.TestCase):
             self.assertEqual(len(snapshot["posts"]), 1)
             self.assertFalse((Path(tmp) / "2026-11-24.json").exists())
 
-    def test_editorial_scoring_uses_declared_weights_and_missing_history_is_zero(self):
+    def test_editorial_scoring_normalizes_missing_history_and_reports_coverage(self):
         item = {"team": "Wild", "title": "NHL Rumor Roundup: Wild Center Options",
                 "description": "Minnesota considers center options in trade rumors.",
                 "published_at": "2026-11-25T05:00:00-06:00", "corroborating_items": 2}
         now = datetime(2026, 11, 25, 7, tzinfo=report.TZ)
-        score, parts, priority, matched = report.editorial_score(item, now, {"all_posts": []})
+        score, parts, priority, matched, coverage, confidence = report.editorial_score(item, now, {"all_posts": []})
         self.assertEqual(sum(report.EDITORIAL_WEIGHTS.values()), 100)
         self.assertIsNone(parts["historical_performance"]["points"])
         self.assertEqual(parts["historical_performance"]["possible"], 10)
         self.assertEqual(matched, [])
-        self.assertGreaterEqual(score, 60)
-        self.assertEqual(priority, "Worth testing")
+        self.assertEqual(coverage, 90)
+        self.assertEqual(confidence, "Moderate")
+        self.assertGreaterEqual(score, 80)
+        self.assertEqual(priority, "High priority")
 
     def test_story_fallback_creates_a_new_hook_and_concise_title(self):
         item = {"team": "Wild", "title": "NHL Rumor Roundup: Wild Center Options, Jets Shopping Niederreiter, Rangers' Schneider Emerging As Trade Chip",
@@ -115,6 +117,25 @@ class DailyContentIntelligenceTests(unittest.TestCase):
         self.assertEqual(len(groups), 1)
         self.assertEqual(groups[0]["category"], "Fan debate")
         self.assertEqual(groups[0]["platforms"], ["Instagram", "Facebook"])
+
+    def test_dive_bar_is_local_culture_not_challenge_and_platform_format_stays_separate(self):
+        post = "This is your sign to go to a great Dive bar like this..."
+        self.assertEqual(report.content_category(post, "Video"), "Local culture")
+        self.assertNotEqual(report.content_category(post, "Video"), "Challenge")
+
+    def test_top_performing_content_groups_matching_versions_as_one_concept(self):
+        posts = [
+            {"platform": "Instagram", "title": "Let's hear your hottest takes about Minnesota sports", "format": "Image", "views": 9800, "relative": 11.32, "url": "https://example.test/ig", "preliminary": True},
+            {"platform": "Facebook", "title": "Let's hear your hottest takes about Minnesota sports 👇", "format": "Photo", "views": 4500, "relative": 7.86, "url": "https://example.test/fb", "preliminary": True},
+            {"platform": "Threads", "title": "Let's hear your hottest takes about Minnesota sports", "format": "Post", "views": 127, "relative": 6.83, "url": "https://example.test/threads", "preliminary": True},
+            {"platform": "TikTok", "title": "This is your sign to go to a great Dive bar like this", "format": "Video", "views": 1107, "relative": 11.97, "url": "https://example.test/tiktok", "preliminary": True},
+        ]
+        concepts = report.top_performing_concepts(posts)
+        self.assertEqual(len(concepts), 2)
+        hot_takes = next(c for c in concepts if c["category"] == "Fan debate")
+        self.assertEqual(len(hot_takes["platform_results"]), 3)
+        self.assertEqual(hot_takes["relative"], 7.86)
+        self.assertEqual(next(c for c in concepts if c["title"].startswith("This is your sign"))["category"], "Local culture")
 
     def test_ai_editorial_is_opt_in_and_falls_back_without_key(self):
         with mock.patch.dict(os.environ, {"CONTENT_INTELLIGENCE_AI_ENABLED": "true"}, clear=True):
@@ -138,7 +159,7 @@ class DailyContentIntelligenceTests(unittest.TestCase):
         items = [{"id": str(i), "team": "Wild", "title": "Story {} title".format(i),
                   "description": "Publisher excerpt gives additional sourced context {}.".format(i),
                   "url": "https://news.test/{}".format(i), "source": "Publisher"} for i in range(3)]
-        with mock.patch.dict(os.environ, {"CONTENT_INTELLIGENCE_AI_ENABLED": "true", "OPENAI_API_KEY": "test-only"}):
+        with mock.patch.dict(os.environ, {"CONTENT_INTELLIGENCE_AI_ENABLED": "true", "CONTENT_INTELLIGENCE_AI_PROVIDER": "openai", "OPENAI_API_KEY": "test-only"}):
             with mock.patch.object(report.urllib.request, "urlopen", return_value=FakeResponse()) as urlopen:
                 accepted, method = report.ai_editorial(items, {"all_posts": []})
         body = json.loads(urlopen.call_args.args[0].data.decode())
@@ -146,6 +167,32 @@ class DailyContentIntelligenceTests(unittest.TestCase):
         self.assertIn("Publisher excerpt gives additional sourced context 1.", body["input"][0]["content"])
         self.assertEqual(len(accepted), 3)
         self.assertIn("OpenAI Responses API", method)
+
+    def test_existing_gemini_provider_accepts_structured_json_without_logging_key(self):
+        result = {"opportunities": [{"source_id": str(i), "short_title": "Short story {}".format(i),
+                  "concept": "Create a story-specific Minnesota fan skit with a clear audience action {}.".format(i),
+                  "format": "Fan skit", "opening_hook": "Minnesota fans, what would you do here?",
+                  "resonance_reason": "This gives fans a clear, familiar reaction to share.", "platforms": ["Instagram"]}
+                  for i in range(3)]}
+        payload = {"candidates": [{"content": {"parts": [{"text": json.dumps(result)}]}}]}
+
+        class FakeResponse:
+            headers = {}
+            def __enter__(self): return self
+            def __exit__(self, *args): return False
+            def read(self): return json.dumps(payload).encode()
+
+        items = [{"id": str(i), "title": "Story title {}".format(i), "description": "Public excerpt {}".format(i)} for i in range(3)]
+        with mock.patch.dict(os.environ, {"CONTENT_INTELLIGENCE_AI_ENABLED": "true", "CONTENT_INTELLIGENCE_AI_PROVIDER": "gemini", "GEMINI_API_KEY": "test-only"}):
+            with mock.patch.object(report.urllib.request, "urlopen", return_value=FakeResponse()) as urlopen:
+                approved, method = report.ai_editorial(items, {})
+        request = urlopen.call_args.args[0]
+        body = json.loads(request.data.decode())
+        self.assertEqual(request.get_header("X-goog-api-key"), "test-only")
+        self.assertEqual(body["generationConfig"]["responseMimeType"], "application/json")
+        self.assertIn("responseJsonSchema", body["generationConfig"])
+        self.assertEqual(len(approved), 3)
+        self.assertIn("Gemini API", method)
 
     def test_age_matched_first_capture_peers_take_precedence(self):
         day = date(2026, 11, 24)
@@ -173,6 +220,36 @@ class DailyContentIntelligenceTests(unittest.TestCase):
                 "description": "A publisher excerpt with sourced detail about the rumor.", "corroborating_items": 1}
         saved = opportunity_generator.score_opportunity(item, None)
         self.assertEqual(saved["description"], item["description"])
+
+    def test_rss_ingestion_keeps_excerpt_and_public_dates_without_inventing_event_date(self):
+        xml = b'''<rss><channel><item><title>Wild story - Publisher</title><link>https://news.test/story</link>
+          <pubDate>Tue, 25 Nov 2026 12:00:00 GMT</pubDate><source>Publisher</source>
+          <description><![CDATA[&lt;p&gt;The Wild story includes sourced context and an excerpt.&lt;/p&gt;]]></description></item></channel></rss>'''
+        row = opportunity_generator.parse_feed(xml, "Publisher", "news", team_hint="Wild")[0]
+        self.assertIn("sourced context", row["description"])
+        self.assertEqual(row["publication_date"], "2026-11-25")
+        self.assertIsNone(row["event_date"])
+        self.assertEqual(row["context_status"], "headline only")
+
+    def test_public_article_enrichment_uses_unauthenticated_summary_only(self):
+        class FakeResponse:
+            headers = {"Content-Type": "text/html; charset=utf-8"}
+            def __enter__(self): return self
+            def __exit__(self, *args): return False
+            def geturl(self): return "https://publisher.test/story"
+            def read(self, limit):
+                self.limit = limit
+                return b'<html><head><meta property="og:description" content="Public summary about the team and the reported event."><meta property="article:published_time" content="2026-11-25"></head><body><p>Article body is not copied.</p></body></html>'
+
+        item = {"url": "https://publisher.test/story", "description": "Short", "source": "Publisher"}
+        with mock.patch.object(opportunity_generator.urllib.request, "urlopen", return_value=FakeResponse()) as urlopen:
+            enriched = opportunity_generator.enrich_public_article_metadata(item)
+        request = urlopen.call_args.args[0]
+        self.assertNotIn("Cookie", request.headers)
+        self.assertEqual(enriched["context_status"], "public page summary")
+        self.assertIn("Public summary", enriched["description"])
+        self.assertNotIn("Article body is not copied", enriched["description"])
+        self.assertIsNone(enriched["event_date"])
 
     def test_performance_pdf_preview_keeps_old_baseline_labeled(self):
         day = date(2026, 11, 24)

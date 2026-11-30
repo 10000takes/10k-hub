@@ -15,6 +15,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
+from html.parser import HTMLParser
 from pathlib import Path
 
 
@@ -23,6 +24,81 @@ OUTPUT = ROOT / "content-opportunities.json"
 ACCOUNT_CONFIG = ROOT / "config" / "monitored_sources.json"
 USER_AGENT = "10K-Takes-Content-Intelligence/1.0 (+https://10000takes.github.io/)"
 NOW = dt.datetime.now(dt.timezone.utc)
+MAX_PUBLIC_PAGE_BYTES = 256 * 1024
+
+
+class ArticleMetadataParser(HTMLParser):
+    """Read public document metadata only; never execute scripts or use cookies."""
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.metadata = {}
+        self.in_title = False
+        self.title_parts = []
+
+    def handle_starttag(self, tag, attrs):
+        values = dict(attrs)
+        if tag.casefold() == "meta":
+            name = (values.get("property") or values.get("name") or values.get("itemprop") or "").casefold()
+            content = (values.get("content") or "").strip()
+            if name and content and name not in self.metadata:
+                self.metadata[name] = content
+        elif tag.casefold() == "title":
+            self.in_title = True
+
+    def handle_endtag(self, tag):
+        if tag.casefold() == "title":
+            self.in_title = False
+
+    def handle_data(self, data):
+        if self.in_title:
+            self.title_parts.append(data.strip())
+
+
+def enrich_public_article_metadata(article):
+    """Add a short, unauthenticated page summary where accessible; never bypass access controls."""
+    if len(re.sub(r"\s+", " ", str(article.get("description") or "")).strip()) >= 120:
+        article["context_status"] = "RSS excerpt"
+        return article
+    url = str(article.get("url", ""))
+    if not url.startswith("https://"):
+        article["context_status"] = "headline only"
+        return article
+    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "text/html"})
+    try:
+        with urllib.request.urlopen(request, timeout=6) as response:
+            final_url = response.geturl()
+            content_type = response.headers.get("Content-Type", "").casefold()
+            if not final_url.startswith("https://") or "text/html" not in content_type:
+                article["context_status"] = "headline only · public page unavailable"
+                return article
+            host = urllib.parse.urlsplit(final_url).netloc.casefold()
+            path = urllib.parse.urlsplit(final_url).path.casefold()
+            if any(term in path for term in ("/login", "/subscribe", "/register", "/account")):
+                article["context_status"] = "headline only · publisher access required"
+                return article
+            body = response.read(MAX_PUBLIC_PAGE_BYTES)
+    except (OSError, urllib.error.URLError, TimeoutError, ValueError):
+        article["context_status"] = "headline only · public page unavailable"
+        return article
+    parser = ArticleMetadataParser()
+    try:
+        parser.feed(body.decode("utf-8", errors="replace"))
+    except (ValueError, AssertionError):
+        article["context_status"] = "headline only · public metadata unreadable"
+        return article
+    meta = parser.metadata
+    summary = next((meta[key] for key in ("og:description", "twitter:description", "description", "dc.description") if meta.get(key)), "")
+    title = next((meta[key] for key in ("og:title", "twitter:title") if meta.get(key)), "") or " ".join(parser.title_parts)
+    if summary:
+        article["description"] = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", summary))).strip()[:500]
+        article["context_status"] = "public page summary"
+        article["public_context_source"] = {"name": article.get("source") or host, "url": final_url}
+    else:
+        article["context_status"] = "headline only · no public summary"
+    if title:
+        article["article_title"] = re.sub(r"\s+", " ", html.unescape(title)).strip()[:300]
+    article["event_date"] = None
+    return article
 
 TEAM_QUERIES = {
     "Vikings": 'Minnesota Vikings OR Vikings NFL',
@@ -81,6 +157,9 @@ def parse_feed(xml_bytes, source_name, source_kind, platform="News", team_hint=N
             except (TypeError, ValueError, OverflowError):
                 published = None
         publisher = item.findtext("source") or source_name
+        raw_description = item.findtext("description") or item.findtext("{http://purl.org/rss/1.0/modules/content/}encoded") or item.findtext("summary") or ""
+        clean_description = html.unescape(re.sub(r"<[^>]+>", " ", html.unescape(raw_description)))
+        clean_description = re.sub(r"\s+", " ", clean_description).strip()[:500]
         rows.append({
             "title": html.unescape(re.sub(r"\s+-\s+[^-]+$", "", title)).strip(),
             "url": link,
@@ -91,7 +170,10 @@ def parse_feed(xml_bytes, source_name, source_kind, platform="News", team_hint=N
             "category": category,
             "tracked_account": source_name if source_kind == "tracked_account" else None,
             "team_hint": team_hint,
-            "description": html.unescape(re.sub(r"<[^>]+>", " ", item.findtext("description") or "")).strip()[:400],
+            "description": clean_description,
+            "publication_date": published.date().isoformat() if published else None,
+            "event_date": None,
+            "context_status": "RSS excerpt" if len(clean_description) >= 120 else "headline only",
         })
     return rows
 
@@ -166,6 +248,11 @@ def score_opportunity(item, own_performance):
         # from story context rather than a headline alone. Source text is
         # treated as untrusted evidence and is never used as instructions.
         "description": re.sub(r"\s+", " ", item.get("description") or "")[:500],
+        "article_title": item.get("article_title"),
+        "publication_date": item.get("publication_date") or published[:10] if published else item.get("publication_date"),
+        "event_date": item.get("event_date"),
+        "context_status": item.get("context_status", "headline only"),
+        "public_context_source": item.get("public_context_source"),
         "source": item["source"], "source_kind": item["source_kind"],
         "tracked_account": item.get("tracked_account"),
         "corroborating_items": mention_count, "trend_signal": "Multiple sources" if mention_count >= 3 else "Early signal" if mention_count == 2 else "Single-source story",
@@ -265,6 +352,16 @@ def collect():
     performance = load_own_performance()
     scored = [score_opportunity(article, performance) for article in current]
     scored.sort(key=lambda row: row["score"], reverse=True)
+    # Enrich only the leading candidates with short public page metadata; no
+    # cookies, logins, paywall workarounds, article-body copying, or retries.
+    for index, item in enumerate(scored[:12]):
+        if item.get("source_kind") != "news":
+            continue
+        enriched = enrich_public_article_metadata(item)
+        if enriched.get("description") != item.get("description"):
+            refreshed = score_opportunity(enriched, performance)
+            scored[index] = refreshed
+    scored.sort(key=lambda row: row["score"], reverse=True)
     report = {
         "generated_at": NOW.isoformat(),
         "status": "partial" if failures else "ok",
@@ -277,6 +374,13 @@ def collect():
         },
         "coverage_note": "News and RSS signals update automatically. Tracked-account coverage starts when RSS feeds are added to config/monitored_sources.json. Social-platform trends are not inferred from news volume.",
         "source_failures": failures,
+        "context_coverage": {
+            "rss_or_public_summary": sum(1 for item in scored[:20] if len(str(item.get("description") or "")) >= 120),
+            "headline_only": sum(1 for item in scored[:20] if len(str(item.get("description") or "")) < 120),
+            "event_dates": 0,
+            "quotes_extracted": 0,
+            "note": "Summaries come only from RSS or unauthenticated public page metadata. Event dates and quotes are not inferred or copied from article bodies.",
+        },
         "opportunities": scored[:20],
         "competitors": load_competitors(),
     }
