@@ -19,6 +19,8 @@
 		"MCP_SERVER_URL": "https://10k-takes-sales-command-center.10ktakes.workers.dev/mcp",
 		"MCP_OAUTH_ISSUER": "https://10k-takes-sales-command-center.10ktakes.workers.dev",
 		"MCP_CRM_API_BASE_URL": "https://10k-takes-sales-command-center.10ktakes.workers.dev"
+		"GOOGLE_OAUTH_CLIENT_ID": "328529685065-vbn0c1egt0oibguhk4otlfal8o7cgc28.apps.googleusercontent.com",
+		"GOOGLE_OAUTH_REDIRECT_URI": "https://10k-takes-sales-command-center.10ktakes.workers.dev/v1/sales/gmail/callback",
 	},
 	"ai": {
 		"binding": "AI"
