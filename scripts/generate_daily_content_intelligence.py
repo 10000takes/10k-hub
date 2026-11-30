@@ -1259,9 +1259,9 @@ def render_pdf(report, output):
     kicker = ParagraphStyle("Kicker", parent=styles["Normal"], fontName="Helvetica-Bold", fontSize=8, leading=10, textColor=muted, spaceAfter=2)
     title = ParagraphStyle("Title", parent=styles["Normal"], fontName="Helvetica-Bold", fontSize=23, leading=26, textColor=navy, spaceAfter=3)
     date_style = ParagraphStyle("Date", parent=styles["Normal"], fontName="Helvetica", fontSize=11, leading=14, textColor=muted, spaceAfter=5)
-    section = ParagraphStyle("Section", parent=styles["Heading2"], fontName="Helvetica-Bold", fontSize=12, leading=14, textColor=navy, spaceBefore=5, spaceAfter=4)
-    body = ParagraphStyle("Body", parent=styles["BodyText"], fontName="Helvetica", fontSize=9.2, leading=12, textColor=ink, spaceAfter=3)
-    small = ParagraphStyle("Small", parent=body, fontSize=7.8, leading=10, textColor=muted)
+    section = ParagraphStyle("Section", parent=styles["Heading2"], fontName="Helvetica-Bold", fontSize=10, leading=11, textColor=navy, spaceBefore=2, spaceAfter=1)
+    body = ParagraphStyle("Body", parent=styles["BodyText"], fontName="Helvetica", fontSize=7.7, leading=8.8, textColor=ink, spaceAfter=1)
+    small = ParagraphStyle("Small", parent=body, fontSize=6.8, leading=7.5, textColor=muted)
     card_title = ParagraphStyle("CardTitle", parent=body, fontName="Helvetica-Bold", fontSize=11, leading=13, textColor=navy, spaceAfter=2)
     card_meta = ParagraphStyle("CardMeta", parent=body, fontSize=8.5, leading=10.5, textColor=ink, spaceAfter=2)
     score_style = ParagraphStyle("Score", parent=styles["Normal"], fontName="Helvetica-Bold", fontSize=19, leading=22, alignment=TA_RIGHT)
@@ -1434,10 +1434,10 @@ def render_pdf(report, output):
     story.append(paragraph("Top Performing Concepts", section))
     top_rows = [[paragraph(x, white) for x in ("Distinct concept", "Platform results · click to review", "Status")]]
     for concept in performance.get("top_concepts", [])[:3]:
-        title_text = sanitize_pdf_text(concept["title"][:95])
+        title_text = sanitize_pdf_text(display_text(concept["title"], 65))
         title_cell = paragraph(title_text + " · " + concept.get("category", "Sports entertainment"), cell)
         links = []
-        for result in concept.get("platform_results", []):
+        for result in concept.get("platform_results", [])[:2]:
             label = "{} {:.2f}×".format(result["platform"], result["relative"])
             if str(result.get("url", "")).startswith("https://"):
                 links.append('<a href="{}" color="#2a6f8d">{}</a>'.format(html.escape(result["url"], quote=True), html.escape(label)))
@@ -1448,8 +1448,8 @@ def render_pdf(report, output):
     if len(top_rows) == 1:
         top_rows.append([paragraph("No concept met the benchmark and minimum-view requirements.", cell), paragraph("—", cell), paragraph("No reliable rank", cell)])
     top_table = Table(top_rows, colWidths=[doc.width*.36, doc.width*.46, doc.width*.18], repeatRows=1)
-    top_table.setStyle(TableStyle([("BACKGROUND",(0,0),(-1,0),navy),("GRID",(0,0),(-1,-1),.35,line),("VALIGN",(0,0),(-1,-1),"TOP"),("LEFTPADDING",(0,0),(-1,-1),4),("RIGHTPADDING",(0,0),(-1,-1),4),("TOPPADDING",(0,0),(-1,-1),4),("BOTTOMPADDING",(0,0),(-1,-1),4)]))
-    story += [top_table, paragraph("What Worked", section), paragraph(performance.get("worked", "No supported performance pattern yet."), body)]
+    top_table.setStyle(TableStyle([("BACKGROUND",(0,0),(-1,0),navy),("GRID",(0,0),(-1,-1),.35,line),("VALIGN",(0,0),(-1,-1),"TOP"),("LEFTPADDING",(0,0),(-1,-1),3),("RIGHTPADDING",(0,0),(-1,-1),3),("TOPPADDING",(0,0),(-1,-1),2),("BOTTOMPADDING",(0,0),(-1,-1),2)]))
+    story += [top_table, paragraph("What Worked", section), paragraph(display_text(performance.get("worked", "No supported performance pattern yet."), 260), body)]
     hypotheses = []
     ai_insights = brief.get("ai_generation", {}).get("performance_insights", [])
     if ai_insights:
@@ -1457,7 +1457,8 @@ def render_pdf(report, output):
         evidence_links = ["<a href=\"{}\" color=\"#2a6f8d\">source post</a>".format(html.escape(url, quote=True))
                           for url in insight.get("evidence_post_urls", [])]
         hypotheses.append("AI hypothesis (directional): {} Recommendation: {}. Evidence: {}".format(
-            html.escape(insight["insight"]), html.escape(insight["recommendation"]), ", ".join(evidence_links)))
+            html.escape(display_text(insight["insight"], 180)),
+            html.escape(display_text(insight["recommendation"], 180)), ", ".join(evidence_links[:3])))
     else:
         for concept in performance.get("cross_platform_wins", [])[:1]:
             hypotheses.append("Hypothesis to test: the clear question may have made it easy for Minnesota fans to contribute their own opinion. The collector cannot show that the question caused the stronger response.")
@@ -1480,7 +1481,7 @@ def render_pdf(report, output):
     for action in performance.get("actions", [])[:3]:
         label = action.get("type", "Next")
         action_text = action.get("text", "")
-        action_markup = html.escape(sanitize_pdf_text(display_text(action_text, 250)), quote=False)
+        action_markup = html.escape(sanitize_pdf_text(display_text(action_text, 175)), quote=False)
         if action.get("url", "").startswith("https://"):
             action_markup = '<a href="{}" color="#2a6f8d">{}</a>'.format(html.escape(action["url"], quote=True), action_markup)
         action_style = ParagraphStyle("ActionBody", parent=body, fontSize=8.5, leading=10)

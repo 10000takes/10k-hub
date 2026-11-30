@@ -56,6 +56,36 @@ class DailyContentIntelligenceTests(unittest.TestCase):
             "incomplete_platforms": ["Facebook", "X/Twitter", "Threads"],
             "stale_platforms": ["Facebook", "Threads"],
         }
+        performance = value["performance"]
+        performance["platforms"] = [
+            {"platform": name, "posts": 25, "relative": 1.2}
+            for name in ("Facebook", "Instagram", "TikTok", "YouTube", "X/Twitter", "Threads")
+        ]
+        performance["worked"] = "Synthetic performance summary. " * 30
+        performance["top_concepts"] = [
+            {"title": "Synthetic winning concept " * 5, "category": "Fan reaction", "data_status": "Preliminary",
+             "platform_results": [{"platform": "Instagram", "relative": 1.25 + result_index / 10,
+                                   "url": "https://example.com/result/{}-{}".format(index, result_index)}
+                                  for result_index in range(6)]}
+            for index in range(3)
+        ]
+        performance["below_posts"] = [
+            {"title": "Synthetic underperforming post " * 5, "platform": "Facebook", "relative": 0.4,
+             "preliminary": False, "url": "https://example.com/below/{}".format(index)}
+            for index in range(2)
+        ]
+        performance["actions"] = [
+            {"type": "Test", "text": "Synthetic next action with adequate detail. " * 10,
+             "url": "https://example.com/action/{}".format(index)}
+            for index in range(3)
+        ]
+        value["opportunity_brief"]["ai_generation"] = {
+            "performance_insights": [{
+                "insight": "Synthetic AI insight with enough detail to exercise compact display rules. " * 12,
+                "recommendation": "Synthetic test recommendation with enough detail to exercise compact display rules. " * 12,
+                "evidence_post_urls": ["https://example.com/evidence/{}".format(index) for index in range(6)],
+            }]
+        }
         with tempfile.TemporaryDirectory() as tmp:
             output = Path(tmp) / "report.pdf"
             report.render_pdf(value, output)
