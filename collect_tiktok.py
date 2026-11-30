@@ -219,16 +219,30 @@ def main():
     key = os.environ.get("TIKTOK_CLIENT_KEY", "").strip()
     secret = os.environ.get("TIKTOK_CLIENT_SECRET", "").strip()
     if not key or not secret:
+        if "--top-posts-only" in sys.argv:
+            from collect_top_posts import record_collection
+            record_collection("TikTok", time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "failed",
+                              error="TikTok client credentials are not configured")
         sys.exit("Set TIKTOK_CLIENT_KEY and TIKTOK_CLIENT_SECRET first.")
     if "--top-posts-only" in sys.argv:
         token = os.environ.get("TIKTOK_REFRESH_TOKEN_10K_TAKES", "").strip()
         if not token:
+            from collect_top_posts import record_collection
+            record_collection("TikTok", time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "failed",
+                              error="Main-account TikTok refresh credential is not configured")
             sys.exit("Set TIKTOK_REFRESH_TOKEN_10K_TAKES first.")
-        tok = refresh(key, secret, token)
-        rows = top_post_rows(tok["access_token"])
-        from campaign_common import save_top_posts
-        save_top_posts("TikTok", rows)
-        print("TikTok: saved {} main-account top-post rows for the daily report snapshot.".format(len(rows)))
+        from collect_top_posts import record_collection
+        started_at = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+        try:
+            tok = refresh(key, secret, token)
+            rows = top_post_rows(tok["access_token"])
+            from campaign_common import save_top_posts
+            save_top_posts("TikTok", rows)
+            record_collection("TikTok", started_at, "success", rows=rows)
+            print("TikTok: saved {} main-account top-post rows for the daily report snapshot.".format(len(rows)))
+        except RuntimeError as error:
+            record_collection("TikTok", started_at, "failed", error=error)
+            raise
         if tok.get("refresh_token") and tok["refresh_token"] != token:
             print("::warning::TikTok returned a rotated refresh token; update TIKTOK_REFRESH_TOKEN_10K_TAKES if TikTok later reports an auth failure.")
         return

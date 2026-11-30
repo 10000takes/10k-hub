@@ -15,6 +15,7 @@ import re
 import sys
 import time
 import urllib.parse
+import json
 from datetime import datetime, timedelta, timezone
 
 from campaign_common import save_top_posts, tp_row
@@ -175,18 +176,49 @@ def threads():
 JOBS = [("YouTube", youtube), ("X/Twitter", x_posts), ("Instagram", instagram), ("Facebook", facebook), ("Threads", threads)]
 
 
+def record_collection(platform, started_at, status, rows=None, error=None):
+    """Write optional sanitized validation telemetry; normal scheduled runs are unchanged."""
+    path = os.environ.get("CONTENT_COLLECTION_STATUS_FILE", "").strip()
+    if not path:
+        return
+    try:
+        with open(path, encoding="utf-8") as handle:
+            data = json.load(handle)
+    except (OSError, ValueError):
+        data = {"platforms": {}}
+    rows = rows or []
+    item = {"status": status, "started_at": started_at, "completed_at": datetime.now(timezone.utc).isoformat(),
+            "posts_returned": len(rows),
+            "newest_post_timestamp": max((str(row[3]) for row in rows if len(row) > 3 and row[3]), default=None)}
+    if error:
+        secrets = [value for key, value in os.environ.items() if "TOKEN" in key or "SECRET" in key or "KEY" in key if value]
+        detail = str(error)
+        for secret in secrets:
+            detail = detail.replace(secret, "[redacted]")
+        item["error"] = detail[:240]
+    data.setdefault("platforms", {})[platform] = item
+    temporary = path + ".tmp"
+    with open(temporary, "w", encoding="utf-8") as handle:
+        json.dump(data, handle, indent=2)
+    os.replace(temporary, path)
+
+
 def main():
     failed = []
     for platform, fn in JOBS:
+        started_at = datetime.now(timezone.utc).isoformat()
         try:
             rows = fn()
         except (RuntimeError, KeyError, IndexError) as e:
             failed.append(platform)
+            record_collection(platform, started_at, "failed", error=e)
             print("::error::{}: {}".format(platform, e))
             continue
         if rows is None:
+            record_collection(platform, started_at, "skipped")
             continue
         save_top_posts(platform, rows)
+        record_collection(platform, started_at, "success", rows=rows)
         print("{}: {} post(s) from the last {} days saved".format(platform, len(rows), DAYS))
     if failed:
         sys.exit("Failed: " + ", ".join(failed))
