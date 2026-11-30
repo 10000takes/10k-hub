@@ -219,8 +219,54 @@ class DailyContentIntelligenceTests(unittest.TestCase):
         self.assertEqual(usage["input_tokens"], 900)
         self.assertEqual(usage["output_tokens"], 400)
         self.assertIsNotNone(usage["estimated_cost_usd"])
-        self.assertLessEqual(body["generationConfig"]["maxOutputTokens"], 1800)
+        self.assertEqual(body["generationConfig"]["maxOutputTokens"], 4000)
+        self.assertEqual(body["generationConfig"]["thinkingConfig"]["thinkingLevel"], "low")
+        self.assertTrue(usage["diagnostics"]["json_parsed"])
+        self.assertTrue(usage["diagnostics"]["schema_valid"])
+        self.assertTrue(usage["diagnostics"]["semantic_valid"])
         self.assertEqual(usage["performance_insights"][0]["evidence_post_urls"], ["https://example.test/owned"])
+
+    def test_gemini_max_tokens_is_reported_as_truncation_without_response_leak(self):
+        api_payload = {"candidates": [{"finishReason": "MAX_TOKENS", "content": {"parts": [{"text": '{"opportunities":['}]}}],
+                       "usageMetadata": {"promptTokenCount": 80, "candidatesTokenCount": 228, "thoughtsTokenCount": 90}}
+
+        class FakeResponse:
+            status = 200
+            def __enter__(self): return self
+            def __exit__(self, *args): return False
+            def read(self): return json.dumps(api_payload).encode()
+
+        env = {"CONTENT_INTELLIGENCE_AI_ENABLED": "true", "CONTENT_INTELLIGENCE_AI_PROVIDER": "gemini",
+               "GEMINI_API_KEY": "never-log-this"}
+        with mock.patch.dict(os.environ, env):
+            with mock.patch.object(report.urllib.request, "urlopen", return_value=FakeResponse()):
+                suggestions, _, usage = report.ai_editorial([{"id": "s1", "title": "Story"}], {})
+        self.assertEqual(suggestions, {})
+        self.assertIn("truncated at maxOutputTokens", usage["fallback_reason"])
+        self.assertEqual(usage["thinking_tokens"], 90)
+        self.assertEqual(usage["diagnostics"]["finish_reason"], "MAX_TOKENS")
+        self.assertFalse(usage["diagnostics"]["json_parsed"])
+        self.assertNotIn("never-log-this", json.dumps(usage))
+        self.assertNotIn('{"opportunities"', json.dumps(usage))
+
+    def test_isolated_ai_validation_checks_distinct_source_grounded_outputs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            report_path = root / "report.json"
+            feed_path = root / "feed.json"
+            output_path = root / "validation.json"
+            report_path.write_text(json.dumps({"reporting_date": "2026-11-29", "performance_date": "2026-11-28",
+                "performance": {"all_posts": []}}))
+            candidates = [{"id": str(i), "title": "Source {}".format(i)} for i in range(3)]
+            feed_path.write_text(json.dumps({"generated_at": "2026-11-29T12:00:00Z", "opportunities": candidates}))
+            ideas = {str(i): {"concept": "distinct concept {}".format(i), "hook_draft": "distinct hook {}".format(i)} for i in range(3)}
+            usage = {"status": "ai_generated", "model": "test", "request_count": 1,
+                     "performance_insights": [], "diagnostics": {}, "input_tokens": 1}
+            with mock.patch.object(report, "ai_editorial", return_value=(ideas, "Gemini API / test", usage)) as call:
+                result = report.run_ai_validation(report_path, feed_path, output_path)
+        self.assertEqual(result["status"], "passed")
+        self.assertTrue(all(result["quality_checks"].values()))
+        self.assertEqual(call.call_args.args[0], candidates)
 
     def test_ai_request_cap_prevents_provider_call(self):
         env = {"CONTENT_INTELLIGENCE_AI_ENABLED": "true", "CONTENT_INTELLIGENCE_AI_PROVIDER": "gemini",

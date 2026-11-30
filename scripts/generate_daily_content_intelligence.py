@@ -13,6 +13,7 @@ import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
+from time import perf_counter
 from datetime import date, datetime, time, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -334,10 +335,15 @@ def ai_editorial(candidates, performance):
     model = os.environ.get("CONTENT_INTELLIGENCE_MODEL", "gemini-3.8-flash" if provider == "gemini" else "gpt-6.1-terra")
     request_limit = max(0, min(1, as_int(os.environ.get("CONTENT_INTELLIGENCE_MAX_REQUESTS", "1")) or 0))
     input_limit = max(1000, as_int(os.environ.get("CONTENT_INTELLIGENCE_MAX_INPUT_TOKENS", "20000")) or 20000)
-    output_limit = max(256, min(2600, as_int(os.environ.get("CONTENT_INTELLIGENCE_MAX_OUTPUT_TOKENS", "1800")) or 1800))
+    output_limit = max(256, min(6000, as_int(os.environ.get("CONTENT_INTELLIGENCE_MAX_OUTPUT_TOKENS", "4000")) or 4000))
     usage = {"provider": provider, "model": model, "request_count": 0, "request_limit": request_limit,
              "input_token_limit": input_limit, "output_token_limit": output_limit,
-             "input_tokens": None, "output_tokens": None, "estimated_cost_usd": None, "status": "fallback"}
+             "input_tokens": None, "output_tokens": None, "thinking_tokens": None, "total_tokens": None,
+             "estimated_cost_usd": None, "status": "fallback", "diagnostics": {
+                 "http_status": None, "request_duration_ms": None, "candidate_count": 0,
+                 "finish_reason": None, "model_version": None, "response_id": None,
+                 "blocked": False, "response_text_present": False, "json_parsed": False,
+                 "schema_valid": False, "semantic_valid": False, "validation_errors": []}}
     if os.environ.get("CONTENT_INTELLIGENCE_AI_ENABLED", "").casefold() != "true":
         usage["fallback_reason"] = "AI disabled by configuration"
         return {}, "editorial fallback (AI disabled by configuration)", usage
@@ -388,7 +394,8 @@ def ai_editorial(candidates, performance):
         request_body = json.dumps({"systemInstruction": {"parts": [{"text": instructions}]},
             "contents": [{"role": "user", "parts": [{"text": user_text}]}],
             "generationConfig": {"responseMimeType": "application/json", "responseJsonSchema": schema,
-                                 "maxOutputTokens": output_limit, "temperature": 0.7}}, ensure_ascii=False).encode("utf-8")
+                                 "maxOutputTokens": output_limit, "thinkingConfig": {"thinkingLevel": "low"},
+                                 "temperature": 0.7}}, ensure_ascii=False).encode("utf-8")
         request = urllib.request.Request(endpoint, data=request_body,
             headers={"x-goog-api-key": api_key, "Content-Type": "application/json"}, method="POST")
     else:
@@ -400,15 +407,28 @@ def ai_editorial(candidates, performance):
         }).encode("utf-8")
         request = urllib.request.Request("https://api.openai.com/v1/responses", data=request_body,
             headers={"Authorization": "Bearer " + api_key, "Content-Type": "application/json"}, method="POST")
+    started = perf_counter()
     try:
         usage["request_count"] = 1
         with urllib.request.urlopen(request, timeout=30) as response:
+            usage["diagnostics"]["http_status"] = getattr(response, "status", None) or (response.getcode() if hasattr(response, "getcode") else 200)
             payload = json.loads(response.read().decode("utf-8"))
+        usage["diagnostics"]["request_duration_ms"] = round((perf_counter() - started) * 1000)
         if provider == "gemini":
             api_usage = payload.get("usageMetadata", {})
             usage["input_tokens"] = as_int(api_usage.get("promptTokenCount"))
             usage["output_tokens"] = as_int(api_usage.get("candidatesTokenCount"))
-            output_text = next((part.get("text") for candidate in payload.get("candidates", [])
+            usage["thinking_tokens"] = as_int(api_usage.get("thoughtsTokenCount"))
+            usage["total_tokens"] = as_int(api_usage.get("totalTokenCount"))
+            candidates_returned = payload.get("candidates", [])
+            usage["diagnostics"]["candidate_count"] = len(candidates_returned)
+            usage["diagnostics"]["model_version"] = payload.get("modelVersion")
+            usage["diagnostics"]["response_id"] = payload.get("responseId")
+            usage["diagnostics"]["blocked"] = bool(payload.get("promptFeedback", {}).get("blockReason"))
+            usage["diagnostics"]["block_reason"] = payload.get("promptFeedback", {}).get("blockReason")
+            usage["diagnostics"]["finish_reason"] = next((candidate.get("finishReason") for candidate in candidates_returned
+                                                                  if candidate.get("finishReason")), None)
+            output_text = next((part.get("text") for candidate in candidates_returned
                                 for part in candidate.get("content", {}).get("parts", []) if part.get("text")), "")
         else:
             api_usage = payload.get("usage", {})
@@ -420,10 +440,73 @@ def ai_editorial(candidates, performance):
                                     for part in item.get("content", []) if part.get("type") == "output_text"), "")
         if provider == "gemini" and model == "gemini-3.8-flash":
             input_tokens = usage["input_tokens"] if usage["input_tokens"] is not None else estimated_input_tokens
-            output_tokens = usage["output_tokens"] if usage["output_tokens"] is not None else output_limit
+            output_tokens = ((usage["output_tokens"] or 0) + (usage["thinking_tokens"] or 0)) or output_limit
             rates = (0.75, 3.75) if datetime.now(timezone.utc).date() < date(2027, 1, 1) else (1.50, 7.50)
             usage["estimated_cost_usd"] = round(input_tokens * rates[0] / 1_000_000 + output_tokens * rates[1] / 1_000_000, 6)
-        result = json.loads(output_text)
+        usage["diagnostics"]["response_text_present"] = bool(output_text)
+        if not output_text:
+            reason = "Gemini response was blocked" if usage["diagnostics"].get("blocked") else "provider returned no response text"
+            if usage["diagnostics"].get("finish_reason") == "MAX_TOKENS":
+                reason = "Gemini response truncated at maxOutputTokens"
+            usage["fallback_reason"] = reason
+            return {}, "editorial fallback ({})".format(reason), usage
+        try:
+            result = json.loads(output_text)
+            usage["diagnostics"]["json_parsed"] = True
+        except json.JSONDecodeError as error:
+            usage["diagnostics"]["validation_errors"] = ["JSON parse failed at line {}, column {}".format(error.lineno, error.colno)]
+            usage["fallback_reason"] = ("Gemini response truncated at maxOutputTokens; JSON incomplete" if
+                usage["diagnostics"].get("finish_reason") == "MAX_TOKENS" else "Gemini response contained invalid JSON")
+            return {}, "editorial fallback (invalid JSON)", usage
+        validation_errors = []
+        if not isinstance(result, dict):
+            validation_errors.append("$: expected object")
+        elif set(result) - {"opportunities", "performance_insights"}:
+            validation_errors.append("$: unexpected top-level fields")
+        elif set(result) != {"opportunities", "performance_insights"}:
+            validation_errors.append("$: required top-level field missing")
+        elif not isinstance(result.get("opportunities"), list):
+            validation_errors.append("$.opportunities: expected array")
+        elif not 1 <= len(result["opportunities"]) <= 5:
+            validation_errors.append("$.opportunities: expected 1 to 5 items")
+        elif not isinstance(result.get("performance_insights", []), list):
+            validation_errors.append("$.performance_insights: expected array")
+        else:
+            required_fields = ("source_id", "short_title", "concept", "format", "opening_hook", "resonance_reason", "platforms")
+            for index, item in enumerate(result["opportunities"]):
+                if not isinstance(item, dict):
+                    validation_errors.append("$.opportunities[{}]: expected object".format(index))
+                    continue
+                for field in required_fields:
+                    if field not in item:
+                        validation_errors.append("$.opportunities[{}].{}: required field missing".format(index, field))
+                    elif field != "platforms" and not isinstance(item[field], str):
+                        validation_errors.append("$.opportunities[{}].{}: expected string".format(index, field))
+                if "platforms" in item and (not isinstance(item["platforms"], list) or not item["platforms"]
+                        or any(platform not in VALID_PLATFORMS for platform in item["platforms"])):
+                    validation_errors.append("$.opportunities[{}].platforms: invalid platform list".format(index))
+            if len(result["opportunities"]) > 5:
+                validation_errors.append("$.opportunities: exceeds maximum of 5 items")
+            if len(result.get("performance_insights", [])) > 2:
+                validation_errors.append("$.performance_insights: exceeds maximum of 2 items")
+            for index, item in enumerate(result.get("performance_insights", [])):
+                if not isinstance(item, dict):
+                    validation_errors.append("$.performance_insights[{}]: expected object".format(index))
+                    continue
+                for field in ("insight", "evidence_post_urls", "recommendation"):
+                    if field not in item:
+                        validation_errors.append("$.performance_insights[{}].{}: required field missing".format(index, field))
+                for field in ("insight", "recommendation"):
+                    if field in item and not isinstance(item[field], str):
+                        validation_errors.append("$.performance_insights[{}].{}: expected string".format(index, field))
+                if "evidence_post_urls" in item and (not isinstance(item["evidence_post_urls"], list)
+                        or any(not isinstance(url, str) for url in item["evidence_post_urls"])):
+                    validation_errors.append("$.performance_insights[{}].evidence_post_urls: expected string array".format(index))
+        usage["diagnostics"]["schema_valid"] = not validation_errors
+        usage["diagnostics"]["validation_errors"] = validation_errors[:12]
+        if validation_errors:
+            usage["fallback_reason"] = "Gemini response failed schema validation: {}".format("; ".join(validation_errors[:3]))
+            return {}, "editorial fallback (schema validation failed)", usage
         candidate_ids = {str(item.get("id")) for item in candidates}
         by_id = {str(item.get("id")): item for item in candidates}
         approved = {}
@@ -453,17 +536,31 @@ def ai_editorial(candidates, performance):
                 performance_insights.append({"insight": display_text(insight["insight"], 240),
                     "evidence_post_urls": evidence_urls[:3], "recommendation": display_text(insight["recommendation"], 240)})
         if len(approved) < min(3, len(candidates)):
-            usage["fallback_reason"] = "AI response failed validation"
-            return {}, "editorial fallback (AI response failed validation)", usage
+            usage["diagnostics"]["semantic_valid"] = False
+            usage["diagnostics"]["validation_errors"] = ["only {} of {} required source-linked concepts passed semantic checks".format(len(approved), min(3, len(candidates)))]
+            usage["fallback_reason"] = "application validation accepted {} of {} required concepts".format(len(approved), min(3, len(candidates)))
+            return {}, "editorial fallback (application validation failed)", usage
+        usage["diagnostics"]["semantic_valid"] = True
         usage["status"] = "ai_generated"
         usage["performance_insights"] = performance_insights
         return approved, provider_label + " / " + model, usage
     except urllib.error.HTTPError as error:
-        usage["fallback_reason"] = "provider returned HTTP {}".format(error.code)
+        usage["diagnostics"]["http_status"] = error.code
+        usage["diagnostics"]["request_duration_ms"] = round((perf_counter() - started) * 1000)
+        category = {401: "authentication rejected", 403: "permission or policy rejected", 404: "model or endpoint unavailable",
+                    429: "rate limited"}.get(error.code, "provider HTTP failure")
+        usage["fallback_reason"] = "{} (HTTP {})".format(category, error.code)
         return {}, "editorial fallback (provider HTTP {})".format(error.code), usage
-    except (OSError, urllib.error.URLError, TimeoutError, UnicodeError, json.JSONDecodeError, KeyError, TypeError, ValueError):
-        usage["fallback_reason"] = "AI request unavailable or invalid"
-        return {}, "editorial fallback (AI request unavailable or invalid)", usage
+    except (OSError, urllib.error.URLError, TimeoutError, UnicodeError, json.JSONDecodeError, KeyError, TypeError, ValueError) as error:
+        usage["diagnostics"]["request_duration_ms"] = round((perf_counter() - started) * 1000)
+        usage["fallback_reason"] = "{} during provider request or response handling".format(type(error).__name__)
+        return {}, "editorial fallback (provider request or response handling failed)", usage
+    except Exception as error:
+        # Keep unexpected provider/shape failures actionable without recording
+        # response bodies, prompts, credentials, or exception text.
+        usage["diagnostics"]["request_duration_ms"] = round((perf_counter() - started) * 1000)
+        usage["fallback_reason"] = "{} during provider response handling".format(type(error).__name__)
+        return {}, "editorial fallback (provider response handling failed)", usage
 
 
 def read_opportunity_brief(day, as_of=None, performance=None):
@@ -1333,6 +1430,54 @@ def generate_preview(day, output_dir, generated_at=None, source_csv=None, captur
     return report, json_path, pdf_path
 
 
+def run_ai_validation(report_path, feed_path, output_path):
+    """Exercise only Gemini against a saved report/feed; no collection or email."""
+    saved_report = json.loads(Path(report_path).read_text(encoding="utf-8"))
+    feed = json.loads(Path(feed_path).read_text(encoding="utf-8"))
+    candidates = feed.get("opportunities", [])[:8]
+    if len(candidates) < 3:
+        raise RuntimeError("Saved opportunity feed contains fewer than three candidates; AI test not run")
+    performance = saved_report.get("performance", {})
+    suggestions, method, usage = ai_editorial(candidates, performance)
+    distinct_concepts = {re.sub(r"\W+", " ", item.get("concept", "").casefold()).strip()
+                         for item in suggestions.values()}
+    distinct_hooks = {re.sub(r"\W+", " ", item.get("hook_draft", "").casefold()).strip()
+                      for item in suggestions.values()}
+    quality_checks = {
+        "three_source_grounded_concepts": len(suggestions) >= 3,
+        "distinct_concepts": len(distinct_concepts) == len(suggestions),
+        "distinct_hooks": len(distinct_hooks) == len(suggestions),
+        "all_source_ids_known": set(suggestions).issubset({str(item.get("id")) for item in candidates}),
+        "performance_evidence_urls_valid": all(url in {str(row.get("url")) for row in performance.get("all_posts", []) if row.get("url")}
+            for insight in usage.get("performance_insights", []) for url in insight.get("evidence_post_urls", [])),
+    }
+    result = {
+        "status": "passed" if usage.get("status") == "ai_generated" and all(quality_checks.values()) else "failed",
+        "model": usage.get("model"), "method": method,
+        "source_report_date": saved_report.get("reporting_date"),
+        "source_performance_date": saved_report.get("performance_date"),
+        "feed_generated_at": feed.get("generated_at"),
+        "candidate_count": len(candidates),
+        "quality_checks": quality_checks,
+        "suggestions": suggestions,
+        "performance_insights": usage.get("performance_insights", []),
+        "ai_usage": usage,
+    }
+    output_path = Path(output_path)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    output_path.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print("Isolated Gemini validation: {}".format(result["status"]))
+    print("AI usage: status={} model={} requests={} input_tokens={} output_tokens={} thinking_tokens={} estimated_cost_usd={} fallback_reason={}".format(
+        usage.get("status"), usage.get("model"), usage.get("request_count"), usage.get("input_tokens"),
+        usage.get("output_tokens"), usage.get("thinking_tokens"), usage.get("estimated_cost_usd"), usage.get("fallback_reason", "none")))
+    print("AI diagnostics: {}".format(json.dumps(usage.get("diagnostics", {}), sort_keys=True)))
+    print("Quality checks: {}".format(json.dumps(quality_checks, sort_keys=True)))
+    print("Validation JSON: {}".format(output_path))
+    if result["status"] != "passed":
+        raise RuntimeError("Isolated Gemini validation failed")
+    return result
+
+
 def sample_report(day):
     performance_day = day - timedelta(days=1)
     now = datetime.combine(day, time(7, 0), TZ)
@@ -1383,13 +1528,16 @@ def sample_report(day):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("action", choices=("snapshot", "generate", "preview", "sample"))
+    parser.add_argument("action", choices=("snapshot", "generate", "preview", "sample", "ai-check"))
     parser.add_argument("--date", help="Reporting date (America/Chicago), YYYY-MM-DD")
     parser.add_argument("--sample-output", default="output/pdf/10K-Takes-Daily-Content-Intelligence-SAMPLE.pdf")
     parser.add_argument("--output-dir", default="output/pdf")
     parser.add_argument("--source-csv", help="Optional top_posts.csv source for a non-persistent preview")
     parser.add_argument("--capture-at", help="Known source capture time with timezone, for example 2026-11-24T16:15:00-06:00")
     parser.add_argument("--generated-at", help="Report generation time with timezone; defaults to now")
+    parser.add_argument("--report-json", help="Saved report JSON for an isolated Gemini validation")
+    parser.add_argument("--feed-json", help="Saved opportunity feed JSON for an isolated Gemini validation")
+    parser.add_argument("--validation-output", default="output/ai-validation/gemini-validation.json")
     parser.add_argument("--force", action="store_true")
     args = parser.parse_args()
     day = date.fromisoformat(args.date) if args.date else datetime.now(TZ).date()
@@ -1400,16 +1548,21 @@ def main():
             snapshot(day, overwrite=args.force)
         elif args.action == "sample":
             report = sample_report(day); output = ROOT / args.sample_output; output.parent.mkdir(parents=True, exist_ok=True); render_pdf(report, output); print(output)
+        elif args.action == "ai-check":
+            if not args.report_json or not args.feed_json:
+                raise ValueError("ai-check requires --report-json and --feed-json")
+            run_ai_validation(args.report_json, args.feed_json, args.validation_output)
         elif args.action == "preview":
             report, json_path, pdf_path = generate_preview(day, ROOT / args.output_dir, generated_at, args.source_csv, capture_at)
             print("Preview only; no email sent.")
             print("Editorial generation: {}".format(report.get("opportunity_brief", {}).get("generation_method", "not available")))
             ai_usage = report.get("opportunity_brief", {}).get("ai_generation", {})
-            print("AI usage: status={} model={} requests={} input_tokens={} output_tokens={} estimated_cost_usd={} fallback_reason={}".format(
+            print("AI usage: status={} model={} requests={} input_tokens={} output_tokens={} thinking_tokens={} estimated_cost_usd={} fallback_reason={}".format(
                 ai_usage.get("status", "not available"), ai_usage.get("model", "not available"),
                 ai_usage.get("request_count", 0), ai_usage.get("input_tokens", "not reported"),
-                ai_usage.get("output_tokens", "not reported"), ai_usage.get("estimated_cost_usd", "not calculated"),
+                ai_usage.get("output_tokens", "not reported"), ai_usage.get("thinking_tokens", "not reported"), ai_usage.get("estimated_cost_usd", "not calculated"),
                 ai_usage.get("fallback_reason", "none")))
+            print("AI diagnostics: {}".format(json.dumps(ai_usage.get("diagnostics", {}), sort_keys=True)))
             print("JSON: {}".format(json_path))
             print("PDF: {}".format(pdf_path))
             print("Performance date: {}".format(report["performance_date"]))
