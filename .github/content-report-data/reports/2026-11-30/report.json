@@ -1,7 +1,7 @@
 {
   "reporting_date": "2026-11-30",
   "performance_date": "2026-11-29",
-  "generated_at": "2026-11-30T10:17:51.002492-06:00",
+  "generated_at": "2026-11-30T10:42:43.503329-06:00",
   "timezone": "America/Chicago",
   "window": {
     "reporting_start": "2026-11-29T00:00:00-06:00",
@@ -323,7 +323,7 @@
   "opportunity_brief": {
     "status": "ok",
     "generated_at": "2026-11-29T14:46:32.029814-06:00",
-    "editorial_focus": "Editorial lead: Vikings · Finding the Vikings Game Setup. Use the creative route below. Keep the Minnesota Frost story as a distinct alternate.",
+    "editorial_focus": "Editorial lead: Vikings · Finding the Vikings Game Channel. Use the creative route below. Keep the Minnesota Frost story as a distinct alternate.",
     "opportunities": [
       {
         "id": "bb58a6e9d5355ebe",
@@ -366,8 +366,8 @@
         "corroborating_items": 1,
         "trend_signal": "Early signal",
         "viral_cues": [],
-        "format": "POV Short-Form Video Skit",
-        "hook_draft": "Text on screen: 'POV: Kickoff is in 2 minutes and you have no idea what channel the Vikings are on'",
+        "format": "Short-form video",
+        "hook_draft": "POV: It is 11:58 AM on Sunday and you still do not know what channel the Vikings are on.",
         "platform_adaptations": {
           "Instagram": "Reel: cold open with the question; use captions and a concise 3-point breakdown.",
           "Facebook": "Native short video: lead with the fan impact and invite a specific, respectful debate.",
@@ -386,12 +386,13 @@
         "priority": "If time allows",
         "score_evidence_coverage": 90,
         "score_confidence": "Moderate",
-        "short_title": "Finding the Vikings Game Setup",
-        "concept": "A POV skit showing a Minnesota fan trying to navigate five different streaming services, cables, and TV inputs just to locate the Vikings-Falcons broadcast before kickoff.",
-        "resonance_reason": "Minnesota fans constantly experience broadcast roulette and the frustration of modern streaming confusion on game day.",
+        "short_title": "Finding the Vikings Game Channel",
+        "concept": "A POV comedy skit depicting a Minnesota dad aggressively cycling through four remotes, three streaming apps, and an antenna trying to locate the Falcons-Vikings broadcast before kickoff.",
+        "resonance_reason": "Minnesota fans consistently relate to the modern headache of hunting down live broadcasts across fragmented networks and streaming apps.",
         "recommended_platforms": [
           "TikTok",
-          "Instagram"
+          "Instagram",
+          "Facebook"
         ],
         "generation_method": "Gemini API / gemini-3.8-flash",
         "production_effort": "15–25 min",
@@ -439,8 +440,8 @@
         "corroborating_items": 2,
         "trend_signal": "Early signal",
         "viral_cues": [],
-        "format": "Graphic Carousel / Satirical Guide",
-        "hook_draft": "Slide 1: 'Official Minnesota Frost Orientation: Welcome Viivi & Maddie'",
+        "format": "Man-on-the-street video",
+        "hook_draft": "Can the State of Hockey pronounce our new Frost signings?",
         "platform_adaptations": {
           "Instagram": "Reel: cold open with the question; use captions and a concise 3-point breakdown.",
           "Facebook": "Native short video: lead with the fan impact and invite a specific, respectful debate.",
@@ -464,15 +465,16 @@
         "priority": "If time allows",
         "score_evidence_coverage": 90,
         "score_confidence": "Moderate",
-        "short_title": "Frost Roster Welcome Committee",
-        "concept": "A satirical welcoming guide for newly signed Frost players Viivi Vainikka and Maddie Posick, teaching them essential Minnesota winter surviving tips and locker room hotdish etiquette. Note: verify official contract terms and roster roles upon release.",
-        "resonance_reason": "State of Hockey fans love welcoming PWHL talent with hyperlocal cultural humor.",
+        "short_title": "Frost Roster Pronunciation Check",
+        "concept": "A sidewalk-style fan trivia video challenging Minnesotans outside an arena to correctly pronounce newly signed Finnish star Viivi Vainikka alongside Maddie Posick.",
+        "resonance_reason": "PWHL Minnesota Frost coverage engages an eager hockey fanbase while highlighting new roster additions through lighthearted, interactive local humor.",
         "recommended_platforms": [
-          "Instagram",
-          "X/Twitter"
+          "TikTok",
+          "YouTube",
+          "Instagram"
         ],
         "generation_method": "Gemini API / gemini-3.8-flash",
-        "production_effort": "10–15 min",
+        "production_effort": "15–25 min",
         "urgency": "Today · under 24h",
         "context_status": "Headline only · verify source framing"
       },
@@ -788,18 +790,18 @@
       "input_token_limit": 20000,
       "output_token_limit": 4000,
       "input_tokens": 3913,
-      "output_tokens": 554,
+      "output_tokens": 511,
       "thinking_tokens": null,
-      "total_tokens": 4467,
-      "estimated_cost_usd": 0.005012,
+      "total_tokens": 4424,
+      "estimated_cost_usd": 0.004851,
       "status": "ai_generated",
       "diagnostics": {
         "http_status": 200,
-        "request_duration_ms": 7793,
+        "request_duration_ms": 14000,
         "candidate_count": 1,
         "finish_reason": "STOP",
         "model_version": "gemini-3.8-flash",
-        "response_id": "r6ENa_3aCqes5NoPke6fgQU",
+        "response_id": "g6cNa_79KsCu6tkPkqHawAU",
         "blocked": false,
         "response_text_present": true,
         "json_parsed": true,
