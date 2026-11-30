@@ -1,0 +1,1832 @@
+{
+  "reporting_date": "2026-11-25",
+  "performance_date": "2026-11-24",
+  "generated_at": "2026-11-25T07:00:00-06:00",
+  "timezone": "America/Chicago",
+  "window": {
+    "reporting_start": "2026-11-24T00:00:00-06:00",
+    "reporting_end_exclusive": "2026-11-25T00:00:00-06:00",
+    "start_capture": "2026-11-23T14:43:29.976133-06:00",
+    "end_capture": "2026-11-24T16:15:13-06:00",
+    "capture_age_hours": 14.75,
+    "freshness": "stale",
+    "captured_platforms": [
+      "Facebook",
+      "Instagram",
+      "Threads",
+      "TikTok",
+      "X/Twitter",
+      "YouTube"
+    ],
+    "missing_platforms": []
+  },
+  "publication_cohort_count": 19,
+  "covered_platform_count": 6,
+  "covered_platforms": [
+    "Facebook",
+    "Instagram",
+    "Threads",
+    "TikTok",
+    "X/Twitter",
+    "YouTube"
+  ],
+  "all_account_impressions": null,
+  "score": null,
+  "platforms": [
+    {
+      "platform": "Instagram",
+      "measure": "views",
+      "observed": 36247,
+      "baseline": null,
+      "delta_percent": null,
+      "baseline_days": 0,
+      "posts_measured": 20,
+      "signal": "Tracked-post counter change; not an account-wide total"
+    },
+    {
+      "platform": "Facebook",
+      "measure": "views",
+      "observed": 315870,
+      "baseline": null,
+      "delta_percent": null,
+      "baseline_days": 0,
+      "posts_measured": 19,
+      "signal": "Tracked-post counter change; not an account-wide total"
+    },
+    {
+      "platform": "TikTok",
+      "measure": "views",
+      "observed": 5957,
+      "baseline": null,
+      "delta_percent": null,
+      "baseline_days": 1,
+      "posts_measured": 57,
+      "signal": "Tracked-post counter change; not an account-wide total"
+    },
+    {
+      "platform": "X/Twitter",
+      "measure": "impressions",
+      "observed": 11734,
+      "baseline": null,
+      "delta_percent": null,
+      "baseline_days": 1,
+      "posts_measured": 16,
+      "signal": "Tracked-post counter change; not an account-wide total"
+    },
+    {
+      "platform": "YouTube",
+      "measure": "views",
+      "observed": 31977,
+      "baseline": null,
+      "delta_percent": null,
+      "baseline_days": 1,
+      "posts_measured": 21,
+      "signal": "Tracked-post counter change; not an account-wide total"
+    },
+    {
+      "platform": "Threads",
+      "measure": "views",
+      "observed": 46,
+      "baseline": null,
+      "delta_percent": null,
+      "baseline_days": 1,
+      "posts_measured": 20,
+      "signal": "Tracked-post counter change; not an account-wide total"
+    }
+  ],
+  "publication_cohort": [
+    {
+      "platform": "Instagram",
+      "url": "https://instagram.com/p/DgIbcqRKeFG",
+      "title": "Let's hear your hottest takes about Minnesota sports 👇",
+      "format": "Post",
+      "posted_at": "2026-11-24T16:53:08Z",
+      "exposure": 9837,
+      "exposure_label": "views",
+      "engagements": 227,
+      "evidence": "Cumulative post counters at the next-morning capture; as this post was published on the reporting date, its totals accrued after publication. Capture may include a brief delay past midnight."
+    },
+    {
+      "platform": "X/Twitter",
+      "url": "https://x.com/10K_Takes/status/2125260090135478304",
+      "title": "They sell a new cocktail at @GrandCasArena that comes in a wild shaker and a goalie mask lid 🔥 https",
+      "format": "Post",
+      "posted_at": "2026-11-24T16:07:45Z",
+      "exposure": 5974,
+      "exposure_label": "impressions",
+      "engagements": 50,
+      "evidence": "Cumulative post counters at the next-morning capture; as this post was published on the reporting date, its totals accrued after publication. Capture may include a brief delay past midnight."
+    },
+    {
+      "platform": "Facebook",
+      "url": "https://facebook.com/1747635297371270/posts/1774472074687592",
+      "title": "Let's hear your hottest takes about Minnesota sports 👇",
+      "format": "Post",
+      "posted_at": "2026-11-24T16:53:14Z",
+      "exposure": 4546,
+      "exposure_label": "views",
+      "engagements": 31,
+      "evidence": "Cumulative post counters at the next-morning capture; as this post was published on the reporting date, its totals accrued after publication. Capture may include a brief delay past midnight."
+    },
+    {
+      "platform": "Threads",
+      "url": "https://threads.com/@10ktakes/post/DgI2O3wjdiY",
+      "title": "A sign you're at a GREAT dive bar",
+      "format": "Post",
+      "posted_at": "2026-11-24T20:47:10Z",
+      "exposure": 16,
+      "exposure_label": "views",
+      "engagements": 0,
+      "evidence": "Cumulative post counters at the next-morning capture; as this post was published on the reporting date, its totals accrued after publication. Capture may include a brief delay past midnight."
+    },
+    {
+      "platform": "TikTok",
+      "url": "https://tiktok.com/@10ktakes/video/7711821891111013663",
+      "title": "Myles Price knows how to make plays on the Vikings… @Elite Ink #skol #minnesota #nfl #fyp",
+      "format": "Post",
+      "posted_at": "2026-11-24T19:27:45Z",
+      "exposure": 69,
+      "exposure_label": "views",
+      "engagements": 11,
+      "evidence": "Cumulative post counters at the next-morning capture; as this post was published on the reporting date, its totals accrued after publication. Capture may include a brief delay past midnight."
+    },
+    {
+      "platform": "Threads",
+      "url": "https://threads.com/@10ktakes/post/DgIbd4gj3H9",
+      "title": "Let's hear your hottest takes about Minnesota sports 👇",
+      "format": "Post",
+      "posted_at": "2026-11-24T16:53:15Z",
+      "exposure": 127,
+      "exposure_label": "views",
+      "engagements": 1,
+      "evidence": "Cumulative post counters at the next-morning capture; as this post was published on the reporting date, its totals accrued after publication. Capture may include a brief delay past midnight."
+    }
+  ],
+  "publication_cohort_total": 19,
+  "measurement_notes": [
+    "Collectors sample posts shortly after midnight. Reported changes are capture-to-capture deltas; counters may include a short collection delay around midnight.",
+    "The post feed covers a limited recent-post set (up to each platform collector's API limit and roughly 30 days). It does not include older posts, so an all-post account impression total is unavailable.",
+    "Views and X impressions are different platform measures and are compared only within their platform.",
+    "Platform baselines require at least 7 valid historical daily comparisons; missing or stale days are not counted as zero."
+  ],
+  "performance": {
+    "posts_analyzed": 19,
+    "views_total": 36464,
+    "benchmarked": 19,
+    "above": 18,
+    "below": 1,
+    "at": 0,
+    "unbenchmarked": 0,
+    "above_pct": 94.73684210526316,
+    "below_pct": 5.2631578947368425,
+    "platforms": [
+      {
+        "platform": "YouTube",
+        "posts": 3,
+        "relative": 11.66031313841375
+      },
+      {
+        "platform": "Threads",
+        "posts": 3,
+        "relative": 6.829502254420713
+      },
+      {
+        "platform": "Instagram",
+        "posts": 3,
+        "relative": 6.735404809342257
+      },
+      {
+        "platform": "TikTok",
+        "posts": 2,
+        "relative": 6.636015622482631
+      },
+      {
+        "platform": "X/Twitter",
+        "posts": 5,
+        "relative": 3.211529597664615
+      },
+      {
+        "platform": "Facebook",
+        "posts": 3,
+        "relative": 2.5181764133607176
+      }
+    ],
+    "top_posts": [
+      {
+        "platform": "TikTok",
+        "format": "Video",
+        "url": "https://tiktok.com/@10ktakes/video/7711789932355931423",
+        "title": "This is your sign to go to a great Dive bar like this...",
+        "category": "Local culture",
+        "posted_at": "2026-11-24T17:23:59+00:00",
+        "views": 1107,
+        "age_hours": 4.853888888888889,
+        "preliminary": true,
+        "benchmark_method": "legacy lifetime views/day · not age matched",
+        "benchmark_confidence": "directional legacy only",
+        "benchmark_peers": 59,
+        "benchmark": 457.11626676724364,
+        "relative": 11.974085525144854,
+        "performance": "above",
+        "measure": "views"
+      },
+      {
+        "platform": "Instagram",
+        "format": "Image",
+        "url": "https://instagram.com/p/DgIbcqRKeFG",
+        "title": "Let's hear your hottest takes about Minnesota sports 👇",
+        "category": "Fan debate",
+        "posted_at": "2026-11-24T16:53:08+00:00",
+        "views": 9837,
+        "age_hours": 5.368055555555555,
+        "preliminary": true,
+        "benchmark_method": "legacy lifetime views/day · not age matched",
+        "benchmark_confidence": "directional legacy only",
+        "benchmark_peers": 24,
+        "benchmark": 3886.429810205224,
+        "relative": 11.316342481671537,
+        "performance": "above",
+        "measure": "views"
+      },
+      {
+        "platform": "Facebook",
+        "format": "Photo",
+        "url": "https://facebook.com/1747635297371270/posts/1774472074687592",
+        "title": "Let's hear your hottest takes about Minnesota sports 👇",
+        "category": "Fan debate",
+        "posted_at": "2026-11-24T16:53:14+00:00",
+        "views": 4546,
+        "age_hours": 5.366388888888889,
+        "preliminary": true,
+        "benchmark_method": "legacy lifetime views/day · not age matched",
+        "benchmark_confidence": "directional legacy only",
+        "benchmark_peers": 3,
+        "benchmark": 2586.999835665842,
+        "relative": 7.858906651863833,
+        "performance": "above",
+        "measure": "views"
+      }
+    ],
+    "top_concepts": [
+      {
+        "title": "This is your sign to go to a great Dive bar like this...",
+        "category": "Local culture",
+        "platform_results": [
+          {
+            "platform": "TikTok",
+            "relative": 11.974085525144854,
+            "url": "https://tiktok.com/@10ktakes/video/7711789932355931423",
+            "benchmark_confidence": "directional legacy only",
+            "preliminary": true
+          }
+        ],
+        "relative": 11.974085525144854,
+        "data_status": "Preliminary"
+      },
+      {
+        "title": "Let's hear your hottest takes about Minnesota sports 👇",
+        "category": "Fan debate",
+        "platform_results": [
+          {
+            "platform": "Instagram",
+            "relative": 11.316342481671537,
+            "url": "https://instagram.com/p/DgIbcqRKeFG",
+            "benchmark_confidence": "directional legacy only",
+            "preliminary": true
+          },
+          {
+            "platform": "Facebook",
+            "relative": 7.858906651863833,
+            "url": "https://facebook.com/1747635297371270/posts/1774472074687592",
+            "benchmark_confidence": "directional legacy only",
+            "preliminary": true
+          },
+          {
+            "platform": "Threads",
+            "relative": 6.829502254420713,
+            "url": "https://threads.com/@10ktakes/post/DgIbd4gj3H9",
+            "benchmark_confidence": "directional legacy only",
+            "preliminary": true
+          }
+        ],
+        "relative": 7.858906651863833,
+        "data_status": "Preliminary"
+      },
+      {
+        "title": "They sell a new cocktail at @GrandCasArena that comes in a wild shaker and a goalie mas…",
+        "category": "Local culture",
+        "platform_results": [
+          {
+            "platform": "X/Twitter",
+            "relative": 5.311021247369113,
+            "url": "https://x.com/10K_Takes/status/2125260090135478304",
+            "benchmark_confidence": "directional legacy only",
+            "preliminary": true
+          }
+        ],
+        "relative": 5.311021247369113,
+        "data_status": "Preliminary"
+      }
+    ],
+    "below_posts": [
+      {
+        "platform": "Facebook",
+        "format": "Video",
+        "url": "https://facebook.com/reel/1653866648948995",
+        "title": "PriceIsRight🏄🏽‍♂️ knows how to make plays on the Vikings… #skol #minnesota #nfl",
+        "category": "Athlete / creator collaboration",
+        "posted_at": "2026-11-24T19:22:54+00:00",
+        "views": 555,
+        "age_hours": 2.8719444444444444,
+        "preliminary": true,
+        "benchmark_method": "legacy lifetime views/day · not age matched",
+        "benchmark_confidence": "directional legacy only",
+        "benchmark_peers": 19,
+        "benchmark": 6169.239210640833,
+        "relative": 0.7517900613474681,
+        "performance": "below",
+        "measure": "views"
+      }
+    ],
+    "concept_groups": [
+      {
+        "label": "Let's hear your hottest takes about Minnesota sports 👇",
+        "category": "Fan debate",
+        "platforms": [
+          "Facebook",
+          "Instagram",
+          "Threads"
+        ],
+        "posts": [
+          {
+            "platform": "Facebook",
+            "format": "Photo",
+            "url": "https://facebook.com/1747635297371270/posts/1774472074687592",
+            "title": "Let's hear your hottest takes about Minnesota sports 👇",
+            "category": "Fan debate",
+            "posted_at": "2026-11-24T16:53:14+00:00",
+            "views": 4546,
+            "age_hours": 5.366388888888889,
+            "preliminary": true,
+            "benchmark_method": "legacy lifetime views/day · not age matched",
+            "benchmark_confidence": "directional legacy only",
+            "benchmark_peers": 3,
+            "benchmark": 2586.999835665842,
+            "relative": 7.858906651863833,
+            "performance": "above",
+            "measure": "views"
+          },
+          {
+            "platform": "Instagram",
+            "format": "Image",
+            "url": "https://instagram.com/p/DgIbcqRKeFG",
+            "title": "Let's hear your hottest takes about Minnesota sports 👇",
+            "category": "Fan debate",
+            "posted_at": "2026-11-24T16:53:08+00:00",
+            "views": 9837,
+            "age_hours": 5.368055555555555,
+            "preliminary": true,
+            "benchmark_method": "legacy lifetime views/day · not age matched",
+            "benchmark_confidence": "directional legacy only",
+            "benchmark_peers": 24,
+            "benchmark": 3886.429810205224,
+            "relative": 11.316342481671537,
+            "performance": "above",
+            "measure": "views"
+          },
+          {
+            "platform": "Threads",
+            "format": "Image",
+            "url": "https://threads.com/@10ktakes/post/DgIbd4gj3H9",
+            "title": "Let's hear your hottest takes about Minnesota sports 👇",
+            "category": "Fan debate",
+            "posted_at": "2026-11-24T16:53:15+00:00",
+            "views": 127,
+            "age_hours": 5.3661111111111115,
+            "preliminary": true,
+            "benchmark_method": "legacy lifetime views/day · not age matched",
+            "benchmark_confidence": "directional legacy only",
+            "benchmark_peers": 24,
+            "benchmark": 83.16991334270553,
+            "relative": 6.829502254420713,
+            "performance": "above",
+            "measure": "views"
+          }
+        ],
+        "evidence_note": "Matched by near-identical collected captions; this does not establish that the creative caused performance.",
+        "platform_performance": [
+          {
+            "platform": "Facebook",
+            "relative": 7.858906651863833,
+            "benchmark_confidence": "directional legacy only",
+            "url": "https://facebook.com/1747635297371270/posts/1774472074687592"
+          },
+          {
+            "platform": "Instagram",
+            "relative": 11.316342481671537,
+            "benchmark_confidence": "directional legacy only",
+            "url": "https://instagram.com/p/DgIbcqRKeFG"
+          },
+          {
+            "platform": "Threads",
+            "relative": 6.829502254420713,
+            "benchmark_confidence": "directional legacy only",
+            "url": "https://threads.com/@10ktakes/post/DgIbd4gj3H9"
+          }
+        ]
+      },
+      {
+        "label": "PriceIsRight🏄🏽‍♂️ knows how to make plays on the Vikings… #skol #minnesota #n…",
+        "category": "Athlete / creator collaboration",
+        "platforms": [
+          "Facebook",
+          "Instagram",
+          "Threads",
+          "X/Twitter"
+        ],
+        "posts": [
+          {
+            "platform": "Facebook",
+            "format": "Video",
+            "url": "https://facebook.com/reel/1653866648948995",
+            "title": "PriceIsRight🏄🏽‍♂️ knows how to make plays on the Vikings… #skol #minnesota #nfl",
+            "category": "Athlete / creator collaboration",
+            "posted_at": "2026-11-24T19:22:54+00:00",
+            "views": 555,
+            "age_hours": 2.8719444444444444,
+            "preliminary": true,
+            "benchmark_method": "legacy lifetime views/day · not age matched",
+            "benchmark_confidence": "directional legacy only",
+            "benchmark_peers": 19,
+            "benchmark": 6169.239210640833,
+            "relative": 0.7517900613474681,
+            "performance": "below",
+            "measure": "views"
+          },
+          {
+            "platform": "Instagram",
+            "format": "Reel",
+            "url": "https://instagram.com/reel/DgIseuHyrow",
+            "title": "@mylesprice__ knows how to make plays on the Vikings… #skol #minnesota #nfl",
+            "category": "Athlete / creator collaboration",
+            "posted_at": "2026-11-24T19:22:40+00:00",
+            "views": 2809,
+            "age_hours": 2.8758333333333335,
+            "preliminary": true,
+            "benchmark_method": "legacy lifetime views/day · not age matched",
+            "benchmark_confidence": "directional legacy only",
+            "benchmark_peers": 21,
+            "benchmark": 3480.4513295284187,
+            "relative": 6.735404809342257,
+            "performance": "above",
+            "measure": "views"
+          },
+          {
+            "platform": "Threads",
+            "format": "Video",
+            "url": "https://threads.com/@10ktakes/post/DgIsk2cDX5Z",
+            "title": "@mylesprice__ knows how to make plays on the Vikings… #skol #minnesota #nfl",
+            "category": "Athlete / creator collaboration",
+            "posted_at": "2026-11-24T19:22:46+00:00",
+            "views": 284,
+            "age_hours": 2.8741666666666665,
+            "preliminary": true,
+            "benchmark_method": "legacy lifetime views/day · not age matched",
+            "benchmark_confidence": "directional legacy only",
+            "benchmark_peers": 21,
+            "benchmark": 89.46958627925905,
+            "relative": 26.50587858872869,
+            "performance": "above",
+            "measure": "views"
+          },
+          {
+            "platform": "X/Twitter",
+            "format": "Post",
+            "url": "https://x.com/10K_Takes/status/2125309811558629415",
+            "title": ".@Myles_price3 knows how to make plays on the Vikings… @EIMinnesota https://t.co/wuRrSBf7re",
+            "category": "Athlete / creator collaboration",
+            "posted_at": "2026-11-24T19:25:20+00:00",
+            "views": 1330,
+            "age_hours": 2.8313888888888887,
+            "preliminary": true,
+            "benchmark_method": "legacy lifetime views/day · not age matched",
+            "benchmark_confidence": "directional legacy only",
+            "benchmark_peers": 28,
+            "benchmark": 4407.899881595794,
+            "relative": 2.557594195246544,
+            "performance": "above",
+            "measure": "impressions"
+          }
+        ],
+        "evidence_note": "Matched by near-identical collected captions; this does not establish that the creative caused performance.",
+        "platform_performance": [
+          {
+            "platform": "Facebook",
+            "relative": 0.7517900613474681,
+            "benchmark_confidence": "directional legacy only",
+            "url": "https://facebook.com/reel/1653866648948995"
+          },
+          {
+            "platform": "Instagram",
+            "relative": 6.735404809342257,
+            "benchmark_confidence": "directional legacy only",
+            "url": "https://instagram.com/reel/DgIseuHyrow"
+          },
+          {
+            "platform": "Threads",
+            "relative": 26.50587858872869,
+            "benchmark_confidence": "directional legacy only",
+            "url": "https://threads.com/@10ktakes/post/DgIsk2cDX5Z"
+          },
+          {
+            "platform": "X/Twitter",
+            "relative": 2.557594195246544,
+            "benchmark_confidence": "directional legacy only",
+            "url": "https://x.com/10K_Takes/status/2125309811558629415"
+          }
+        ]
+      },
+      {
+        "label": "A sign you're at a GREAT dive bar",
+        "category": "Local culture",
+        "platforms": [
+          "Facebook",
+          "Instagram",
+          "Threads",
+          "X/Twitter"
+        ],
+        "posts": [
+          {
+            "platform": "Facebook",
+            "format": "Video",
+            "url": "https://facebook.com/reel/2103581026988776",
+            "title": "A sign you're at a GREAT dive bar",
+            "category": "Local culture",
+            "posted_at": "2026-11-24T20:47:13+00:00",
+            "views": 945,
+            "age_hours": 1.4666666666666666,
+            "preliminary": true,
+            "benchmark_method": "legacy lifetime views/day · not age matched",
+            "benchmark_confidence": "directional legacy only",
+            "benchmark_peers": 19,
+            "benchmark": 6140.807403957391,
+            "relative": 2.5181764133607176,
+            "performance": "above",
+            "measure": "views"
+          },
+          {
+            "platform": "Instagram",
+            "format": "Reel",
+            "url": "https://instagram.com/reel/DgI2LXDyV26",
+            "title": "A sign you're at a GREAT dive bar",
+            "category": "Local culture",
+            "posted_at": "2026-11-24T20:47:04+00:00",
+            "views": 1373,
+            "age_hours": 1.4691666666666667,
+            "preliminary": true,
+            "benchmark_method": "legacy lifetime views/day · not age matched",
+            "benchmark_confidence": "directional legacy only",
+            "benchmark_peers": 21,
+            "benchmark": 3480.4513295284187,
+            "relative": 6.444291065472863,
+            "performance": "above",
+            "measure": "views"
+          },
+          {
+            "platform": "Threads",
+            "format": "Video",
+            "url": "https://threads.com/@10ktakes/post/DgI2O3wjdiY",
+            "title": "A sign you're at a GREAT dive bar",
+            "category": "Local culture",
+            "posted_at": "2026-11-24T20:47:10+00:00",
+            "views": 16,
+            "age_hours": 1.4675,
+            "preliminary": true,
+            "benchmark_method": "legacy lifetime views/day · not age matched",
+            "benchmark_confidence": "directional legacy only",
+            "benchmark_peers": 21,
+            "benchmark": 89.46958627925905,
+            "relative": 2.924675488559645,
+            "performance": "above",
+            "measure": "views"
+          },
+          {
+            "platform": "X/Twitter",
+            "format": "Post",
+            "url": "https://x.com/10K_Takes/status/2125279759492149327",
+            "title": "A sign you're at a GREAT dive bar https://t.co/7LERetUzbb",
+            "category": "Local culture",
+            "posted_at": "2026-11-24T17:25:55+00:00",
+            "views": 2844,
+            "age_hours": 4.821666666666666,
+            "preliminary": true,
+            "benchmark_method": "legacy lifetime views/day · not age matched",
+            "benchmark_confidence": "directional legacy only",
+            "benchmark_peers": 28,
+            "benchmark": 4407.899881595794,
+            "relative": 3.211529597664615,
+            "performance": "above",
+            "measure": "impressions"
+          }
+        ],
+        "evidence_note": "Matched by near-identical collected captions; this does not establish that the creative caused performance.",
+        "platform_performance": [
+          {
+            "platform": "Facebook",
+            "relative": 2.5181764133607176,
+            "benchmark_confidence": "directional legacy only",
+            "url": "https://facebook.com/reel/2103581026988776"
+          },
+          {
+            "platform": "Instagram",
+            "relative": 6.444291065472863,
+            "benchmark_confidence": "directional legacy only",
+            "url": "https://instagram.com/reel/DgI2LXDyV26"
+          },
+          {
+            "platform": "Threads",
+            "relative": 2.924675488559645,
+            "benchmark_confidence": "directional legacy only",
+            "url": "https://threads.com/@10ktakes/post/DgI2O3wjdiY"
+          },
+          {
+            "platform": "X/Twitter",
+            "relative": 3.211529597664615,
+            "benchmark_confidence": "directional legacy only",
+            "url": "https://x.com/10K_Takes/status/2125279759492149327"
+          }
+        ]
+      },
+      {
+        "label": "Myles Price knows how to make plays on the Vikings… @Elite Ink #skol #minneso…",
+        "category": "Athlete / creator collaboration",
+        "platforms": [
+          "TikTok",
+          "YouTube"
+        ],
+        "posts": [
+          {
+            "platform": "TikTok",
+            "format": "Video",
+            "url": "https://tiktok.com/@10ktakes/video/7711821891111013663",
+            "title": "Myles Price knows how to make plays on the Vikings… @Elite Ink #skol #minnesota #nfl #fyp",
+            "category": "Athlete / creator collaboration",
+            "posted_at": "2026-11-24T19:27:45+00:00",
+            "views": 69,
+            "age_hours": 2.7911111111111113,
+            "preliminary": true,
+            "benchmark_method": "legacy lifetime views/day · not age matched",
+            "benchmark_confidence": "directional legacy only",
+            "benchmark_peers": 59,
+            "benchmark": 457.11626676724364,
+            "relative": 1.2979457198204087,
+            "performance": "above",
+            "measure": "views"
+          },
+          {
+            "platform": "YouTube",
+            "format": "Video",
+            "url": "https://youtube.com/watch?v=47NThfpZKp4",
+            "title": "Myles Price knows how to make plays on the Vikings…",
+            "category": "Athlete / creator collaboration",
+            "posted_at": "2026-11-24T19:32:26+00:00",
+            "views": 365,
+            "age_hours": 2.7130555555555556,
+            "preliminary": true,
+            "benchmark_method": "legacy lifetime views/day · not age matched",
+            "benchmark_confidence": "directional legacy only",
+            "benchmark_peers": 6,
+            "benchmark": 45.894057144444815,
+            "relative": 70.35402798063882,
+            "performance": "above",
+            "measure": "views"
+          }
+        ],
+        "evidence_note": "Matched by near-identical collected captions; this does not establish that the creative caused performance.",
+        "platform_performance": [
+          {
+            "platform": "TikTok",
+            "relative": 1.2979457198204087,
+            "benchmark_confidence": "directional legacy only",
+            "url": "https://tiktok.com/@10ktakes/video/7711821891111013663"
+          },
+          {
+            "platform": "YouTube",
+            "relative": 70.35402798063882,
+            "benchmark_confidence": "directional legacy only",
+            "url": "https://youtube.com/watch?v=47NThfpZKp4"
+          }
+        ]
+      }
+    ],
+    "cross_platform_wins": [
+      {
+        "label": "Let's hear your hottest takes about Minnesota sports 👇",
+        "category": "Fan debate",
+        "platforms": [
+          "Facebook",
+          "Instagram",
+          "Threads"
+        ],
+        "posts": [
+          {
+            "platform": "Facebook",
+            "format": "Photo",
+            "url": "https://facebook.com/1747635297371270/posts/1774472074687592",
+            "title": "Let's hear your hottest takes about Minnesota sports 👇",
+            "category": "Fan debate",
+            "posted_at": "2026-11-24T16:53:14+00:00",
+            "views": 4546,
+            "age_hours": 5.366388888888889,
+            "preliminary": true,
+            "benchmark_method": "legacy lifetime views/day · not age matched",
+            "benchmark_confidence": "directional legacy only",
+            "benchmark_peers": 3,
+            "benchmark": 2586.999835665842,
+            "relative": 7.858906651863833,
+            "performance": "above",
+            "measure": "views"
+          },
+          {
+            "platform": "Instagram",
+            "format": "Image",
+            "url": "https://instagram.com/p/DgIbcqRKeFG",
+            "title": "Let's hear your hottest takes about Minnesota sports 👇",
+            "category": "Fan debate",
+            "posted_at": "2026-11-24T16:53:08+00:00",
+            "views": 9837,
+            "age_hours": 5.368055555555555,
+            "preliminary": true,
+            "benchmark_method": "legacy lifetime views/day · not age matched",
+            "benchmark_confidence": "directional legacy only",
+            "benchmark_peers": 24,
+            "benchmark": 3886.429810205224,
+            "relative": 11.316342481671537,
+            "performance": "above",
+            "measure": "views"
+          },
+          {
+            "platform": "Threads",
+            "format": "Image",
+            "url": "https://threads.com/@10ktakes/post/DgIbd4gj3H9",
+            "title": "Let's hear your hottest takes about Minnesota sports 👇",
+            "category": "Fan debate",
+            "posted_at": "2026-11-24T16:53:15+00:00",
+            "views": 127,
+            "age_hours": 5.3661111111111115,
+            "preliminary": true,
+            "benchmark_method": "legacy lifetime views/day · not age matched",
+            "benchmark_confidence": "directional legacy only",
+            "benchmark_peers": 24,
+            "benchmark": 83.16991334270553,
+            "relative": 6.829502254420713,
+            "performance": "above",
+            "measure": "views"
+          }
+        ],
+        "evidence_note": "Matched by near-identical collected captions; this does not establish that the creative caused performance.",
+        "platform_performance": [
+          {
+            "platform": "Facebook",
+            "relative": 7.858906651863833,
+            "benchmark_confidence": "directional legacy only",
+            "url": "https://facebook.com/1747635297371270/posts/1774472074687592"
+          },
+          {
+            "platform": "Instagram",
+            "relative": 11.316342481671537,
+            "benchmark_confidence": "directional legacy only",
+            "url": "https://instagram.com/p/DgIbcqRKeFG"
+          },
+          {
+            "platform": "Threads",
+            "relative": 6.829502254420713,
+            "benchmark_confidence": "directional legacy only",
+            "url": "https://threads.com/@10ktakes/post/DgIbd4gj3H9"
+          }
+        ]
+      },
+      {
+        "label": "A sign you're at a GREAT dive bar",
+        "category": "Local culture",
+        "platforms": [
+          "Facebook",
+          "Instagram",
+          "Threads",
+          "X/Twitter"
+        ],
+        "posts": [
+          {
+            "platform": "Facebook",
+            "format": "Video",
+            "url": "https://facebook.com/reel/2103581026988776",
+            "title": "A sign you're at a GREAT dive bar",
+            "category": "Local culture",
+            "posted_at": "2026-11-24T20:47:13+00:00",
+            "views": 945,
+            "age_hours": 1.4666666666666666,
+            "preliminary": true,
+            "benchmark_method": "legacy lifetime views/day · not age matched",
+            "benchmark_confidence": "directional legacy only",
+            "benchmark_peers": 19,
+            "benchmark": 6140.807403957391,
+            "relative": 2.5181764133607176,
+            "performance": "above",
+            "measure": "views"
+          },
+          {
+            "platform": "Instagram",
+            "format": "Reel",
+            "url": "https://instagram.com/reel/DgI2LXDyV26",
+            "title": "A sign you're at a GREAT dive bar",
+            "category": "Local culture",
+            "posted_at": "2026-11-24T20:47:04+00:00",
+            "views": 1373,
+            "age_hours": 1.4691666666666667,
+            "preliminary": true,
+            "benchmark_method": "legacy lifetime views/day · not age matched",
+            "benchmark_confidence": "directional legacy only",
+            "benchmark_peers": 21,
+            "benchmark": 3480.4513295284187,
+            "relative": 6.444291065472863,
+            "performance": "above",
+            "measure": "views"
+          },
+          {
+            "platform": "Threads",
+            "format": "Video",
+            "url": "https://threads.com/@10ktakes/post/DgI2O3wjdiY",
+            "title": "A sign you're at a GREAT dive bar",
+            "category": "Local culture",
+            "posted_at": "2026-11-24T20:47:10+00:00",
+            "views": 16,
+            "age_hours": 1.4675,
+            "preliminary": true,
+            "benchmark_method": "legacy lifetime views/day · not age matched",
+            "benchmark_confidence": "directional legacy only",
+            "benchmark_peers": 21,
+            "benchmark": 89.46958627925905,
+            "relative": 2.924675488559645,
+            "performance": "above",
+            "measure": "views"
+          },
+          {
+            "platform": "X/Twitter",
+            "format": "Post",
+            "url": "https://x.com/10K_Takes/status/2125279759492149327",
+            "title": "A sign you're at a GREAT dive bar https://t.co/7LERetUzbb",
+            "category": "Local culture",
+            "posted_at": "2026-11-24T17:25:55+00:00",
+            "views": 2844,
+            "age_hours": 4.821666666666666,
+            "preliminary": true,
+            "benchmark_method": "legacy lifetime views/day · not age matched",
+            "benchmark_confidence": "directional legacy only",
+            "benchmark_peers": 28,
+            "benchmark": 4407.899881595794,
+            "relative": 3.211529597664615,
+            "performance": "above",
+            "measure": "impressions"
+          }
+        ],
+        "evidence_note": "Matched by near-identical collected captions; this does not establish that the creative caused performance.",
+        "platform_performance": [
+          {
+            "platform": "Facebook",
+            "relative": 2.5181764133607176,
+            "benchmark_confidence": "directional legacy only",
+            "url": "https://facebook.com/reel/2103581026988776"
+          },
+          {
+            "platform": "Instagram",
+            "relative": 6.444291065472863,
+            "benchmark_confidence": "directional legacy only",
+            "url": "https://instagram.com/reel/DgI2LXDyV26"
+          },
+          {
+            "platform": "Threads",
+            "relative": 2.924675488559645,
+            "benchmark_confidence": "directional legacy only",
+            "url": "https://threads.com/@10ktakes/post/DgI2O3wjdiY"
+          },
+          {
+            "platform": "X/Twitter",
+            "relative": 3.211529597664615,
+            "benchmark_confidence": "directional legacy only",
+            "url": "https://x.com/10K_Takes/status/2125279759492149327"
+          }
+        ]
+      },
+      {
+        "label": "Myles Price knows how to make plays on the Vikings… @Elite Ink #skol #minneso…",
+        "category": "Athlete / creator collaboration",
+        "platforms": [
+          "TikTok",
+          "YouTube"
+        ],
+        "posts": [
+          {
+            "platform": "TikTok",
+            "format": "Video",
+            "url": "https://tiktok.com/@10ktakes/video/7711821891111013663",
+            "title": "Myles Price knows how to make plays on the Vikings… @Elite Ink #skol #minnesota #nfl #fyp",
+            "category": "Athlete / creator collaboration",
+            "posted_at": "2026-11-24T19:27:45+00:00",
+            "views": 69,
+            "age_hours": 2.7911111111111113,
+            "preliminary": true,
+            "benchmark_method": "legacy lifetime views/day · not age matched",
+            "benchmark_confidence": "directional legacy only",
+            "benchmark_peers": 59,
+            "benchmark": 457.11626676724364,
+            "relative": 1.2979457198204087,
+            "performance": "above",
+            "measure": "views"
+          },
+          {
+            "platform": "YouTube",
+            "format": "Video",
+            "url": "https://youtube.com/watch?v=47NThfpZKp4",
+            "title": "Myles Price knows how to make plays on the Vikings…",
+            "category": "Athlete / creator collaboration",
+            "posted_at": "2026-11-24T19:32:26+00:00",
+            "views": 365,
+            "age_hours": 2.7130555555555556,
+            "preliminary": true,
+            "benchmark_method": "legacy lifetime views/day · not age matched",
+            "benchmark_confidence": "directional legacy only",
+            "benchmark_peers": 6,
+            "benchmark": 45.894057144444815,
+            "relative": 70.35402798063882,
+            "performance": "above",
+            "measure": "views"
+          }
+        ],
+        "evidence_note": "Matched by near-identical collected captions; this does not establish that the creative caused performance.",
+        "platform_performance": [
+          {
+            "platform": "TikTok",
+            "relative": 1.2979457198204087,
+            "benchmark_confidence": "directional legacy only",
+            "url": "https://tiktok.com/@10ktakes/video/7711821891111013663"
+          },
+          {
+            "platform": "YouTube",
+            "relative": 70.35402798063882,
+            "benchmark_confidence": "directional legacy only",
+            "url": "https://youtube.com/watch?v=47NThfpZKp4"
+          }
+        ]
+      }
+    ],
+    "worked": "The same fan debate concept was above directional references on Facebook 7.86×, Instagram 11.32×, Threads 6.83×. Caption matching suggests it was cross-posted; this is observed alignment, not proof of causation. Those references are not age matched.",
+    "needs_improvement": "1 individual post(s) were below baseline. Review linked examples before changing anything; this sample does not support a platform-wide conclusion.",
+    "actions": [
+      {
+        "type": "Replicate",
+        "text": "Adapt the Minnesota hot-takes question as a two-panel graphic. Compare 24-hour results with the same-platform median; treat it as a test, not causal proof.",
+        "url": "https://facebook.com/1747635297371270/posts/1774472074687592"
+      },
+      {
+        "type": "Experiment",
+        "text": "Test a short hosted version of the same prompt on one platform. Success: beat its 24-hour same-format median without paid boost.",
+        "url": ""
+      },
+      {
+        "type": "Investigate",
+        "text": "Review this individual Facebook post's opening, audience response, and any paid boost before changing the format: PriceIsRight🏄🏽‍♂️ knows how to make plays on the Vikings… #skol #minnesota #nfl.",
+        "url": "https://facebook.com/reel/1653866648948995"
+      }
+    ],
+    "capture_at": "2026-11-24T16:15:13-06:00",
+    "all_posts": [
+      {
+        "platform": "Facebook",
+        "format": "Photo",
+        "url": "https://facebook.com/1747635297371270/posts/1774472074687592",
+        "title": "Let's hear your hottest takes about Minnesota sports 👇",
+        "category": "Fan debate",
+        "posted_at": "2026-11-24T16:53:14+00:00",
+        "views": 4546,
+        "age_hours": 5.366388888888889,
+        "preliminary": true,
+        "benchmark_method": "legacy lifetime views/day · not age matched",
+        "benchmark_confidence": "directional legacy only",
+        "benchmark_peers": 3,
+        "benchmark": 2586.999835665842,
+        "relative": 7.858906651863833,
+        "performance": "above",
+        "measure": "views"
+      },
+      {
+        "platform": "Facebook",
+        "format": "Video",
+        "url": "https://facebook.com/reel/1653866648948995",
+        "title": "PriceIsRight🏄🏽‍♂️ knows how to make plays on the Vikings… #skol #minnesota #nfl",
+        "category": "Athlete / creator collaboration",
+        "posted_at": "2026-11-24T19:22:54+00:00",
+        "views": 555,
+        "age_hours": 2.8719444444444444,
+        "preliminary": true,
+        "benchmark_method": "legacy lifetime views/day · not age matched",
+        "benchmark_confidence": "directional legacy only",
+        "benchmark_peers": 19,
+        "benchmark": 6169.239210640833,
+        "relative": 0.7517900613474681,
+        "performance": "below",
+        "measure": "views"
+      },
+      {
+        "platform": "Facebook",
+        "format": "Video",
+        "url": "https://facebook.com/reel/2103581026988776",
+        "title": "A sign you're at a GREAT dive bar",
+        "category": "Local culture",
+        "posted_at": "2026-11-24T20:47:13+00:00",
+        "views": 945,
+        "age_hours": 1.4666666666666666,
+        "preliminary": true,
+        "benchmark_method": "legacy lifetime views/day · not age matched",
+        "benchmark_confidence": "directional legacy only",
+        "benchmark_peers": 19,
+        "benchmark": 6140.807403957391,
+        "relative": 2.5181764133607176,
+        "performance": "above",
+        "measure": "views"
+      },
+      {
+        "platform": "Instagram",
+        "format": "Image",
+        "url": "https://instagram.com/p/DgIbcqRKeFG",
+        "title": "Let's hear your hottest takes about Minnesota sports 👇",
+        "category": "Fan debate",
+        "posted_at": "2026-11-24T16:53:08+00:00",
+        "views": 9837,
+        "age_hours": 5.368055555555555,
+        "preliminary": true,
+        "benchmark_method": "legacy lifetime views/day · not age matched",
+        "benchmark_confidence": "directional legacy only",
+        "benchmark_peers": 24,
+        "benchmark": 3886.429810205224,
+        "relative": 11.316342481671537,
+        "performance": "above",
+        "measure": "views"
+      },
+      {
+        "platform": "Instagram",
+        "format": "Reel",
+        "url": "https://instagram.com/reel/DgIseuHyrow",
+        "title": "@mylesprice__ knows how to make plays on the Vikings… #skol #minnesota #nfl",
+        "category": "Athlete / creator collaboration",
+        "posted_at": "2026-11-24T19:22:40+00:00",
+        "views": 2809,
+        "age_hours": 2.8758333333333335,
+        "preliminary": true,
+        "benchmark_method": "legacy lifetime views/day · not age matched",
+        "benchmark_confidence": "directional legacy only",
+        "benchmark_peers": 21,
+        "benchmark": 3480.4513295284187,
+        "relative": 6.735404809342257,
+        "performance": "above",
+        "measure": "views"
+      },
+      {
+        "platform": "Instagram",
+        "format": "Reel",
+        "url": "https://instagram.com/reel/DgI2LXDyV26",
+        "title": "A sign you're at a GREAT dive bar",
+        "category": "Local culture",
+        "posted_at": "2026-11-24T20:47:04+00:00",
+        "views": 1373,
+        "age_hours": 1.4691666666666667,
+        "preliminary": true,
+        "benchmark_method": "legacy lifetime views/day · not age matched",
+        "benchmark_confidence": "directional legacy only",
+        "benchmark_peers": 21,
+        "benchmark": 3480.4513295284187,
+        "relative": 6.444291065472863,
+        "performance": "above",
+        "measure": "views"
+      },
+      {
+        "platform": "Threads",
+        "format": "Image",
+        "url": "https://threads.com/@10ktakes/post/DgIbd4gj3H9",
+        "title": "Let's hear your hottest takes about Minnesota sports 👇",
+        "category": "Fan debate",
+        "posted_at": "2026-11-24T16:53:15+00:00",
+        "views": 127,
+        "age_hours": 5.3661111111111115,
+        "preliminary": true,
+        "benchmark_method": "legacy lifetime views/day · not age matched",
+        "benchmark_confidence": "directional legacy only",
+        "benchmark_peers": 24,
+        "benchmark": 83.16991334270553,
+        "relative": 6.829502254420713,
+        "performance": "above",
+        "measure": "views"
+      },
+      {
+        "platform": "Threads",
+        "format": "Video",
+        "url": "https://threads.com/@10ktakes/post/DgIsk2cDX5Z",
+        "title": "@mylesprice__ knows how to make plays on the Vikings… #skol #minnesota #nfl",
+        "category": "Athlete / creator collaboration",
+        "posted_at": "2026-11-24T19:22:46+00:00",
+        "views": 284,
+        "age_hours": 2.8741666666666665,
+        "preliminary": true,
+        "benchmark_method": "legacy lifetime views/day · not age matched",
+        "benchmark_confidence": "directional legacy only",
+        "benchmark_peers": 21,
+        "benchmark": 89.46958627925905,
+        "relative": 26.50587858872869,
+        "performance": "above",
+        "measure": "views"
+      },
+      {
+        "platform": "Threads",
+        "format": "Video",
+        "url": "https://threads.com/@10ktakes/post/DgI2O3wjdiY",
+        "title": "A sign you're at a GREAT dive bar",
+        "category": "Local culture",
+        "posted_at": "2026-11-24T20:47:10+00:00",
+        "views": 16,
+        "age_hours": 1.4675,
+        "preliminary": true,
+        "benchmark_method": "legacy lifetime views/day · not age matched",
+        "benchmark_confidence": "directional legacy only",
+        "benchmark_peers": 21,
+        "benchmark": 89.46958627925905,
+        "relative": 2.924675488559645,
+        "performance": "above",
+        "measure": "views"
+      },
+      {
+        "platform": "TikTok",
+        "format": "Video",
+        "url": "https://tiktok.com/@10ktakes/video/7711789932355931423",
+        "title": "This is your sign to go to a great Dive bar like this...",
+        "category": "Local culture",
+        "posted_at": "2026-11-24T17:23:59+00:00",
+        "views": 1107,
+        "age_hours": 4.853888888888889,
+        "preliminary": true,
+        "benchmark_method": "legacy lifetime views/day · not age matched",
+        "benchmark_confidence": "directional legacy only",
+        "benchmark_peers": 59,
+        "benchmark": 457.11626676724364,
+        "relative": 11.974085525144854,
+        "performance": "above",
+        "measure": "views"
+      },
+      {
+        "platform": "TikTok",
+        "format": "Video",
+        "url": "https://tiktok.com/@10ktakes/video/7711821891111013663",
+        "title": "Myles Price knows how to make plays on the Vikings… @Elite Ink #skol #minnesota #nfl #fyp",
+        "category": "Athlete / creator collaboration",
+        "posted_at": "2026-11-24T19:27:45+00:00",
+        "views": 69,
+        "age_hours": 2.7911111111111113,
+        "preliminary": true,
+        "benchmark_method": "legacy lifetime views/day · not age matched",
+        "benchmark_confidence": "directional legacy only",
+        "benchmark_peers": 59,
+        "benchmark": 457.11626676724364,
+        "relative": 1.2979457198204087,
+        "performance": "above",
+        "measure": "views"
+      },
+      {
+        "platform": "X/Twitter",
+        "format": "Post",
+        "url": "https://x.com/10K_Takes/status/2125260090135478304",
+        "title": "They sell a new cocktail at @GrandCasArena that comes in a wild shaker and a goalie mask lid 🔥 https://t.co/gToHUUYUCu",
+        "category": "Local culture",
+        "posted_at": "2026-11-24T16:07:45+00:00",
+        "views": 5974,
+        "age_hours": 6.124444444444444,
+        "preliminary": true,
+        "benchmark_method": "legacy lifetime views/day · not age matched",
+        "benchmark_confidence": "directional legacy only",
+        "benchmark_peers": 28,
+        "benchmark": 4407.899881595794,
+        "relative": 5.311021247369113,
+        "performance": "above",
+        "measure": "impressions"
+      },
+      {
+        "platform": "X/Twitter",
+        "format": "Post",
+        "url": "https://x.com/10K_Takes/status/2125279759492149327",
+        "title": "A sign you're at a GREAT dive bar https://t.co/7LERetUzbb",
+        "category": "Local culture",
+        "posted_at": "2026-11-24T17:25:55+00:00",
+        "views": 2844,
+        "age_hours": 4.821666666666666,
+        "preliminary": true,
+        "benchmark_method": "legacy lifetime views/day · not age matched",
+        "benchmark_confidence": "directional legacy only",
+        "benchmark_peers": 28,
+        "benchmark": 4407.899881595794,
+        "relative": 3.211529597664615,
+        "performance": "above",
+        "measure": "impressions"
+      },
+      {
+        "platform": "X/Twitter",
+        "format": "Post",
+        "url": "https://x.com/10K_Takes/status/2125280600785658317",
+        "title": "He's bbbbaaaccckkkkk https://t.co/rg5bvvud95",
+        "category": "Sports entertainment",
+        "posted_at": "2026-11-24T17:29:15+00:00",
+        "views": 1438,
+        "age_hours": 4.766111111111111,
+        "preliminary": true,
+        "benchmark_method": "legacy lifetime views/day · not age matched",
+        "benchmark_confidence": "directional legacy only",
+        "benchmark_peers": 28,
+        "benchmark": 4407.899881595794,
+        "relative": 1.6427604683857704,
+        "performance": "above",
+        "measure": "impressions"
+      },
+      {
+        "platform": "X/Twitter",
+        "format": "Post",
+        "url": "https://x.com/10K_Takes/status/2125305354674225468",
+        "title": "Gophers become bowl eligible, and Coach Mike Hawk is fired up… https://t.co/Bah8mlWts0",
+        "category": "Sports entertainment",
+        "posted_at": "2026-11-24T19:07:37+00:00",
+        "views": 2465,
+        "age_hours": 3.1266666666666665,
+        "preliminary": true,
+        "benchmark_method": "legacy lifetime views/day · not age matched",
+        "benchmark_confidence": "directional legacy only",
+        "benchmark_peers": 28,
+        "benchmark": 4407.899881595794,
+        "relative": 4.292545032840956,
+        "performance": "above",
+        "measure": "impressions"
+      },
+      {
+        "platform": "X/Twitter",
+        "format": "Post",
+        "url": "https://x.com/10K_Takes/status/2125309811558629415",
+        "title": ".@Myles_price3 knows how to make plays on the Vikings… @EIMinnesota https://t.co/wuRrSBf7re",
+        "category": "Athlete / creator collaboration",
+        "posted_at": "2026-11-24T19:25:20+00:00",
+        "views": 1330,
+        "age_hours": 2.8313888888888887,
+        "preliminary": true,
+        "benchmark_method": "legacy lifetime views/day · not age matched",
+        "benchmark_confidence": "directional legacy only",
+        "benchmark_peers": 28,
+        "benchmark": 4407.899881595794,
+        "relative": 2.557594195246544,
+        "performance": "above",
+        "measure": "impressions"
+      },
+      {
+        "platform": "YouTube",
+        "format": "Video",
+        "url": "https://youtube.com/watch?v=znoik-h7O04",
+        "title": "NFC NORTH - Vikings Lay An Egg In Mexico",
+        "category": "Sports entertainment",
+        "posted_at": "2026-11-24T13:48:24+00:00",
+        "views": 157,
+        "age_hours": 8.446944444444444,
+        "preliminary": true,
+        "benchmark_method": "legacy lifetime views/day · not age matched",
+        "benchmark_confidence": "directional legacy only",
+        "benchmark_peers": 6,
+        "benchmark": 45.894057144444815,
+        "relative": 9.719743499877984,
+        "performance": "above",
+        "measure": "views"
+      },
+      {
+        "platform": "YouTube",
+        "format": "Video",
+        "url": "https://youtube.com/watch?v=47NThfpZKp4",
+        "title": "Myles Price knows how to make plays on the Vikings…",
+        "category": "Athlete / creator collaboration",
+        "posted_at": "2026-11-24T19:32:26+00:00",
+        "views": 365,
+        "age_hours": 2.7130555555555556,
+        "preliminary": true,
+        "benchmark_method": "legacy lifetime views/day · not age matched",
+        "benchmark_confidence": "directional legacy only",
+        "benchmark_peers": 6,
+        "benchmark": 45.894057144444815,
+        "relative": 70.35402798063882,
+        "performance": "above",
+        "measure": "views"
+      },
+      {
+        "platform": "YouTube",
+        "format": "Short",
+        "url": "https://youtube.com/watch?v=ggsw3ItSsPE",
+        "title": "Gopher Football Coach spotted at the bar before the game? 😂",
+        "category": "Sports entertainment",
+        "posted_at": "2026-11-24T21:00:22+00:00",
+        "views": 223,
+        "age_hours": 1.2475,
+        "preliminary": true,
+        "benchmark_method": "legacy lifetime views/day · not age matched",
+        "benchmark_confidence": "directional legacy only",
+        "benchmark_peers": 17,
+        "benchmark": 367.93011558050426,
+        "relative": 11.66031313841375,
+        "performance": "above",
+        "measure": "views"
+      }
+    ],
+    "method_note": "Prefer first-capture counters for same-platform and format peers within ±6 hours of post age. If fewer than 3 peers exist, legacy lifetime views/day is only an exploratory, not age-matched, reference. Posts younger than 24 hours are preliminary. Results do not prove causation."
+  },
+  "opportunity_brief": {
+    "status": "ok",
+    "generated_at": "2026-11-24T16:39:58.550914-06:00",
+    "editorial_focus": "Editorial lead: Wild · Wild center trade chatter. Use the creative route below. Keep the Vikings story as a distinct alternate.",
+    "opportunities": [
+      {
+        "id": "8f565d1a1067b9c0",
+        "score": 80,
+        "score_breakdown": {
+          "audience_relevance": {
+            "points": 23,
+            "possible": 25
+          },
+          "entertainment_potential": {
+            "points": 19,
+            "possible": 25
+          },
+          "timeliness": {
+            "points": 15,
+            "possible": 20
+          },
+          "shareability_debate": {
+            "points": 11,
+            "possible": 15
+          },
+          "historical_performance": {
+            "points": null,
+            "possible": 10,
+            "evidence": 0
+          },
+          "ease_of_production": {
+            "points": 4,
+            "possible": 5
+          }
+        },
+        "team": "Wild",
+        "title": "NHL Rumor Roundup: Wild Center Options, Jets Shopping Niederreiter, Rangers' Schneider Emerging As Trade Chip",
+        "url": "https://news.google.com/rss/articles/CBMi4gFBVV95cUxOdVNFTUZNekFhd2xwRERXYmNnd25pVHdVTnhKRktycnFoS0pkeWxEenBvdGcyMXhUcGlES1R3RTA1ejBDNVJ0VVBQWjBJTzhhbUdVUkdfdFE3c3V4TC04cVAyb2JfRVI2M1hQeFNtQlRiVGRld21sZUVFZGh3S3NUaV9CLXVIaEZPQU9hVjBJRmk4WDdNSzZFMTEwdTNTSWNvTjdaWlNlTDdzN1BxTnZCUXFsY0Y5QWpYUnpVMzdxcTlfSS1KcS1PcnNQd01iTFR3RG5qMVhJR2ZQOTQ0WmFOVUV3?oc=5",
+        "published_at": "2026-11-24T16:23:00+00:00",
+        "category": "Minnesota team news",
+        "source": "The Hockey News",
+        "source_kind": "news",
+        "tracked_account": null,
+        "corroborating_items": 2,
+        "trend_signal": "Early signal",
+        "viral_cues": [
+          "rumor",
+          "trade"
+        ],
+        "format": "Fan group-chat skit",
+        "hook_draft": "A single Wild trade rumor and suddenly we all have a front-office plan. Who are you calling first?",
+        "platform_adaptations": {
+          "Instagram": "Reel: cold open with the question; use captions and a concise 3-point breakdown.",
+          "Facebook": "Native short video: lead with the fan impact and invite a specific, respectful debate.",
+          "TikTok": "Vertical reaction: put the hook on screen immediately, then explain the source-backed context.",
+          "X": "Post a concise take with one verified stat or quote and link to the source."
+        },
+        "own_performance_note": "189 recent owned posts with view counts are available for a later format-level benchmark.",
+        "editorial_safeguard": "Verify the latest facts and use the linked source before recording. Hook is a draft, not a factual claim.",
+        "sources": [
+          {
+            "name": "The Hockey News",
+            "url": "https://news.google.com/rss/articles/CBMi4gFBVV95cUxOdVNFTUZNekFhd2xwRERXYmNnd25pVHdVTnhKRktycnFoS0pkeWxEenBvdGcyMXhUcGlES1R3RTA1ejBDNVJ0VVBQWjBJTzhhbUdVUkdfdFE3c3V4TC04cVAyb2JfRVI2M1hQeFNtQlRiVGRld21sZUVFZGh3S3NUaV9CLXVIaEZPQU9hVjBJRmk4WDdNSzZFMTEwdTNTSWNvTjdaWlNlTDdzN1BxTnZCUXFsY0Y5QWpYUnpVMzdxcTlfSS1KcS1PcnNQd01iTFR3RG5qMVhJR2ZQOTQ0WmFOVUV3?oc=5",
+            "description": ""
+          },
+          {
+            "name": "Yahoo Sports",
+            "url": "https://news.google.com/rss/articles/CBMihAFBVV95cUxPeldqWkc2LXVkN1FfNklRc3NFUERtbENXRk93WGJMb2dXYS1IVnU2ZDhDOVgyN2ZlRUdfV1Iydi1VQk9qS2JUdjdaQlRQSmcxTzRuU3ZwRkhBMHcyLURzbnY2TkRkRG5hbDNiTHJ5cHE4RTJWYmYwY2VkWThSZlVPQW8xQnU?oc=5",
+            "description": ""
+          }
+        ],
+        "priority": "High priority",
+        "score_evidence_coverage": 90,
+        "score_confidence": "Moderate",
+        "short_title": "Wild center trade chatter",
+        "concept": "Wild front-office group-chat skit: one rumor hits and every fan becomes a capologist; end with two source-backed options to debate.",
+        "resonance_reason": "Turns roster speculation into familiar Minnesota fan behavior and gives viewers a clear, low-friction debate prompt.",
+        "recommended_platforms": [
+          "TikTok",
+          "Instagram",
+          "Facebook"
+        ],
+        "generation_method": "editorial fallback (no AI API configured)",
+        "production_effort": "15–25 min",
+        "urgency": "Today · under 24h",
+        "context_status": "Headline only · verify source framing"
+      },
+      {
+        "id": "5f3ddc5dcca5546d",
+        "score": 73,
+        "score_breakdown": {
+          "audience_relevance": {
+            "points": 23,
+            "possible": 25
+          },
+          "entertainment_potential": {
+            "points": 15,
+            "possible": 25
+          },
+          "timeliness": {
+            "points": 15,
+            "possible": 20
+          },
+          "shareability_debate": {
+            "points": 9,
+            "possible": 15
+          },
+          "historical_performance": {
+            "points": null,
+            "possible": 10,
+            "evidence": 0
+          },
+          "ease_of_production": {
+            "points": 4,
+            "possible": 5
+          }
+        },
+        "team": "Vikings",
+        "title": "Week 12 NFL Power Rankings: Did the Vikings blowout move the 49ers up to No. 1?",
+        "url": "https://news.google.com/rss/articles/CBMi6wFBVV95cUxOVE8zTEctaDFMbWs0TkRiVEZiNWJIUFI1bk56RGw0RUFGSVFjY1QxX29uTnFWWXo4VXQ4aDNOYnZ0eUVfeGdkRGY4T09DY0owWE0xTVkwdUQ1eEo0ZVBZaGVTcFI5eVAzQTNTaC15REVGNnZQZHZPWGZaSDVZUXBkTHdWc2RMZ18zZkVwSzBEc0xsVlh3NEpsZVpRdk1vTEg2YnZWeFI2N3d1RzVVRHQ2SzVLVXJVZkhmMjF2cEhOV18yS05nVzFJbnJJd1EwQU1fcVVGZThTUGRuVENPdWlQNDBZa3YzT1lhcDJZ?oc=5",
+        "published_at": "2026-11-24T22:11:13+00:00",
+        "category": "Minnesota team news",
+        "source": "Niners Nation",
+        "source_kind": "news",
+        "tracked_account": null,
+        "corroborating_items": 1,
+        "trend_signal": "Single-source story",
+        "viral_cues": [],
+        "format": "Context-first host reaction",
+        "hook_draft": "Before we react to this ranking, who actually won that blowout?",
+        "platform_adaptations": {
+          "Instagram": "Reel: cold open with the question; use captions and a concise 3-point breakdown.",
+          "Facebook": "Native short video: lead with the fan impact and invite a specific, respectful debate.",
+          "TikTok": "Vertical reaction: put the hook on screen immediately, then explain the source-backed context.",
+          "X": "Post a concise take with one verified stat or quote and link to the source."
+        },
+        "own_performance_note": "189 recent owned posts with view counts are available for a later format-level benchmark.",
+        "editorial_safeguard": "Verify the latest facts and use the linked source before recording. Hook is a draft, not a factual claim.",
+        "sources": [
+          {
+            "name": "Niners Nation",
+            "url": "https://news.google.com/rss/articles/CBMi6wFBVV95cUxOVE8zTEctaDFMbWs0TkRiVEZiNWJIUFI1bk56RGw0RUFGSVFjY1QxX29uTnFWWXo4VXQ4aDNOYnZ0eUVfeGdkRGY4T09DY0owWE0xTVkwdUQ1eEo0ZVBZaGVTcFI5eVAzQTNTaC15REVGNnZQZHZPWGZaSDVZUXBkTHdWc2RMZ18zZkVwSzBEc0xsVlh3NEpsZVpRdk1vTEg2YnZWeFI2N3d1RzVVRHQ2SzVLVXJVZkhmMjF2cEhOV18yS05nVzFJbnJJd1EwQU1fcVVGZThTUGRuVENPdWlQNDBZa3YzT1lhcDJZ?oc=5",
+            "description": ""
+          }
+        ],
+        "priority": "Worth testing",
+        "score_evidence_coverage": 90,
+        "score_confidence": "Moderate",
+        "short_title": "Vikings blowout prompts a power-ranking debate",
+        "concept": "Two-host reaction: one host reads the ranking while the other pauses on the source's blowout context; identify the opponent and result before asking Vikings fans what the ranking means.",
+        "resonance_reason": "Uses Minnesota fan skepticism as humor while guarding against a misleading read of which team the source praises. Headline only: confirm the source framing before scripting.",
+        "recommended_platforms": [
+          "Instagram",
+          "TikTok",
+          "Facebook"
+        ],
+        "generation_method": "editorial fallback (AI disabled or API key unavailable)",
+        "production_effort": "15–25 min",
+        "urgency": "Today · under 24h",
+        "context_status": "Headline only · verify source framing"
+      },
+      {
+        "id": "409f6df12731cf79",
+        "score": 73,
+        "score_breakdown": {
+          "audience_relevance": {
+            "points": 23,
+            "possible": 25
+          },
+          "entertainment_potential": {
+            "points": 15,
+            "possible": 25
+          },
+          "timeliness": {
+            "points": 15,
+            "possible": 20
+          },
+          "shareability_debate": {
+            "points": 9,
+            "possible": 15
+          },
+          "historical_performance": {
+            "points": null,
+            "possible": 10,
+            "evidence": 0
+          },
+          "ease_of_production": {
+            "points": 4,
+            "possible": 5
+          }
+        },
+        "team": "Wild",
+        "title": "NHL Power Rankings: Minnesota Wild jump to No. 1; Oilers slide",
+        "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxQOTgtWF9JbEx3elM4RGo0ZXRXQ3JleTFqVkVtVk1scG5RS0VBUHlMTXduVXBnV2MzNUFXd19ja2djQm5Ud1pfc2dPMkhDbHR5MTZpVFRacjhHNGh2TVc0Wmk2THVRc1NfenJSR0c3VFBQNXp4WE0tb3N4SVVqN1dxbDRjdktBM2N4bXhBdy10SG5MSnRlaDRtMWRfamFhQ2sxVHNoR3BiYzNxcEY4VTZXRXZCS1M?oc=5",
+        "published_at": "2026-11-24T20:21:55+00:00",
+        "category": "Minnesota team news",
+        "source": "DAZN",
+        "source_kind": "news",
+        "tracked_account": null,
+        "corroborating_items": 1,
+        "trend_signal": "Single-source story",
+        "viral_cues": [],
+        "format": "15–25 second fan-comedy skit",
+        "hook_draft": "When your Minnesota team is No. 1 and you still don't trust it.",
+        "platform_adaptations": {
+          "Instagram": "Reel: cold open with the question; use captions and a concise 3-point breakdown.",
+          "Facebook": "Native short video: lead with the fan impact and invite a specific, respectful debate.",
+          "TikTok": "Vertical reaction: put the hook on screen immediately, then explain the source-backed context.",
+          "X": "Post a concise take with one verified stat or quote and link to the source."
+        },
+        "own_performance_note": "189 recent owned posts with view counts are available for a later format-level benchmark.",
+        "editorial_safeguard": "Verify the latest facts and use the linked source before recording. Hook is a draft, not a factual claim.",
+        "sources": [
+          {
+            "name": "DAZN",
+            "url": "https://news.google.com/rss/articles/CBMitAFBVV95cUxQOTgtWF9JbEx3elM4RGo0ZXRXQ3JleTFqVkVtVk1scG5RS0VBUHlMTXduVXBnV2MzNUFXd19ja2djQm5Ud1pfc2dPMkhDbHR5MTZpVFRacjhHNGh2TVc0Wmk2THVRc1NfenJSR0c3VFBQNXp4WE0tb3N4SVVqN1dxbDRjdktBM2N4bXhBdy10SG5MSnRlaDRtMWRfamFhQ2sxVHNoR3BiYzNxcEY4VTZXRXZCS1M?oc=5",
+            "description": ""
+          }
+        ],
+        "priority": "Worth testing",
+        "score_evidence_coverage": 90,
+        "score_confidence": "Moderate",
+        "short_title": "Wild jump to No. 1 in NHL rankings",
+        "concept": "Short comedy skit: a Minnesota fan sees the Wild at No. 1, refreshes the ranking, then waits for the inevitable bad news. End with the ranking source on screen.",
+        "resonance_reason": "Turns an unusual moment of Minnesota optimism into recognizable fan behavior and a quick shareable joke. Headline only: verify the ranking context before recording.",
+        "recommended_platforms": [
+          "TikTok",
+          "Instagram",
+          "Facebook"
+        ],
+        "generation_method": "editorial fallback (AI disabled or API key unavailable)",
+        "production_effort": "15–25 min",
+        "urgency": "Today · under 24h",
+        "context_status": "Headline only · verify source framing"
+      }
+    ],
+    "monitor": [
+      {
+        "id": "0ea5749401892100",
+        "score": 73,
+        "score_breakdown": {
+          "audience_relevance": {
+            "points": 23,
+            "possible": 25
+          },
+          "entertainment_potential": {
+            "points": 15,
+            "possible": 25
+          },
+          "timeliness": {
+            "points": 15,
+            "possible": 20
+          },
+          "shareability_debate": {
+            "points": 9,
+            "possible": 15
+          },
+          "historical_performance": {
+            "points": null,
+            "possible": 10,
+            "evidence": 0
+          },
+          "ease_of_production": {
+            "points": 4,
+            "possible": 5
+          }
+        },
+        "team": "Wild",
+        "title": "Deseret News NHL power rankings: Kaprizov, Boldy lift Wild into top spot",
+        "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxNQVdYcERGdmhpN2JsVGZGX0xqbnBVYVE4c25BRTBKdXdHZXp0bHlvYmhEdS1sbGUwbnU1MG9xaXFiTkdjVDFxRHBMTnFRNkVsTklWNVI5MFhOX00wNTJlQzhSOHFrc182UmlTU1FaLTNRVVVSd2RWUnFjSF9QUEUxUjBDeGlEZnF6REM1X0wwZGpOWXFhc2JRRF9fZ0o3MGRuS0RmOA?oc=5",
+        "published_at": "2026-11-24T20:00:00+00:00",
+        "category": "Minnesota team news",
+        "source": "Deseret News",
+        "source_kind": "news",
+        "tracked_account": null,
+        "corroborating_items": 1,
+        "trend_signal": "Single-source story",
+        "viral_cues": [],
+        "format": "15–25 second fan-comedy skit",
+        "hook_draft": "When your Minnesota team is No. 1 and you still don't trust it.",
+        "platform_adaptations": {
+          "Instagram": "Reel: cold open with the question; use captions and a concise 3-point breakdown.",
+          "Facebook": "Native short video: lead with the fan impact and invite a specific, respectful debate.",
+          "TikTok": "Vertical reaction: put the hook on screen immediately, then explain the source-backed context.",
+          "X": "Post a concise take with one verified stat or quote and link to the source."
+        },
+        "own_performance_note": "189 recent owned posts with view counts are available for a later format-level benchmark.",
+        "editorial_safeguard": "Verify the latest facts and use the linked source before recording. Hook is a draft, not a factual claim.",
+        "sources": [
+          {
+            "name": "Deseret News",
+            "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxNQVdYcERGdmhpN2JsVGZGX0xqbnBVYVE4c25BRTBKdXdHZXp0bHlvYmhEdS1sbGUwbnU1MG9xaXFiTkdjVDFxRHBMTnFRNkVsTklWNVI5MFhOX00wNTJlQzhSOHFrc182UmlTU1FaLTNRVVVSd2RWUnFjSF9QUEUxUjBDeGlEZnF6REM1X0wwZGpOWXFhc2JRRF9fZ0o3MGRuS0RmOA?oc=5",
+            "description": ""
+          }
+        ],
+        "priority": "Worth testing",
+        "score_evidence_coverage": 90,
+        "score_confidence": "Moderate",
+        "short_title": "Deseret News NHL power rankings: Kaprizov, Boldy lift Wild into t…",
+        "concept": "Short comedy skit: a Minnesota fan sees the Wild at No. 1, refreshes the ranking, then waits for the inevitable bad news. End with the ranking source on screen.",
+        "resonance_reason": "Turns an unusual moment of Minnesota optimism into recognizable fan behavior and a quick shareable joke. Headline only: verify the ranking context before recording.",
+        "recommended_platforms": [
+          "TikTok",
+          "Instagram",
+          "Facebook"
+        ],
+        "generation_method": "editorial fallback (AI disabled or API key unavailable)",
+        "production_effort": "15–25 min",
+        "urgency": "Today · under 24h",
+        "context_status": "Headline only · verify source framing"
+      },
+      {
+        "id": "57d47e135f167a6b",
+        "score": 73,
+        "score_breakdown": {
+          "audience_relevance": {
+            "points": 23,
+            "possible": 25
+          },
+          "entertainment_potential": {
+            "points": 15,
+            "possible": 25
+          },
+          "timeliness": {
+            "points": 15,
+            "possible": 20
+          },
+          "shareability_debate": {
+            "points": 9,
+            "possible": 15
+          },
+          "historical_performance": {
+            "points": null,
+            "possible": 10,
+            "evidence": 0
+          },
+          "ease_of_production": {
+            "points": 4,
+            "possible": 5
+          }
+        },
+        "team": "Vikings",
+        "title": "Minnesota Vikings 2026 NFL Playoff Simulator",
+        "url": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxNVjR3aTJIZHBrQXpsTFBnemc2enhzekQtSFdSOGtLWDZTTEhwUW5UNTlxTDl3a1pvQ25PQjBycDBSVUZWNWtWbXpMUlI0b19hYkkyeHNoelNuZGZacUFDaTR6STJaSnVveGhTT2Y4NEdVdEYxVGZBQkM3YU41VGowYmZjTjNtYkV2Z1BBREZ6M2FSSXpDZVpHaG4zRXJDU3FudFpZVEJFUWRFX1FPOWhGMjBfM29wMFY0?oc=5",
+        "published_at": "2026-11-24T13:40:01+00:00",
+        "category": "Minnesota team news",
+        "source": "The New York Times",
+        "source_kind": "news",
+        "tracked_account": null,
+        "corroborating_items": 1,
+        "trend_signal": "Single-source story",
+        "viral_cues": [
+          "playoff"
+        ],
+        "format": "Fan-choice challenge",
+        "hook_draft": "Vikings fans, pick the ending you actually believe—not the one you hope for.",
+        "platform_adaptations": {
+          "Instagram": "Reel: cold open with the question; use captions and a concise 3-point breakdown.",
+          "Facebook": "Native short video: lead with the fan impact and invite a specific, respectful debate.",
+          "TikTok": "Vertical reaction: put the hook on screen immediately, then explain the source-backed context.",
+          "X": "Post a concise take with one verified stat or quote and link to the source."
+        },
+        "own_performance_note": "189 recent owned posts with view counts are available for a later format-level benchmark.",
+        "editorial_safeguard": "Verify the latest facts and use the linked source before recording. Hook is a draft, not a factual claim.",
+        "sources": [
+          {
+            "name": "The New York Times",
+            "url": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxNVjR3aTJIZHBrQXpsTFBnemc2enhzekQtSFdSOGtLWDZTTEhwUW5UNTlxTDl3a1pvQ25PQjBycDBSVUZWNWtWbXpMUlI0b19hYkkyeHNoelNuZGZacUFDaTR6STJaSnVveGhTT2Y4NEdVdEYxVGZBQkM3YU41VGowYmZjTjNtYkV2Z1BBREZ6M2FSSXpDZVpHaG4zRXJDU3FudFpZVEJFUWRFX1FPOWhGMjBfM29wMFY0?oc=5",
+            "description": ""
+          }
+        ],
+        "priority": "Worth testing",
+        "score_evidence_coverage": 90,
+        "score_confidence": "Moderate",
+        "short_title": "Vikings playoff-scenario outlook",
+        "concept": "Fan-controlled playoff scenario challenge: show one verified simulator path, then ask viewers to pick the result they believe is realistic.",
+        "resonance_reason": "Turns a complicated playoff path into a quick, opinionated participation prompt that fits the team's high-emotion fandom.",
+        "recommended_platforms": [
+          "TikTok",
+          "Instagram",
+          "X/Twitter"
+        ],
+        "generation_method": "editorial fallback (no AI API configured)",
+        "production_effort": "15–25 min",
+        "urgency": "Today · under 24h",
+        "context_status": "Headline only · verify source framing"
+      },
+      {
+        "id": "5fc6a01a9c23338c",
+        "score": 72,
+        "score_breakdown": {
+          "audience_relevance": {
+            "points": 23,
+            "possible": 25
+          },
+          "entertainment_potential": {
+            "points": 15,
+            "possible": 25
+          },
+          "timeliness": {
+            "points": 15,
+            "possible": 20
+          },
+          "shareability_debate": {
+            "points": 9,
+            "possible": 15
+          },
+          "historical_performance": {
+            "points": null,
+            "possible": 10,
+            "evidence": 0
+          },
+          "ease_of_production": {
+            "points": 3,
+            "possible": 5
+          }
+        },
+        "team": "Vikings",
+        "title": "'It came up in the moment' -- Insight on Vikings K Will Reichard nearly setting an NFL record against the 49ers",
+        "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxQMU03NnBFbDAzNUdGYzlpZ1N5ejhJdjJYcXQ1Q003aDBKNFc3Ui1hTFh2WWxwQ0p5VVdSU0tnUzVkZ0dZYnlXeGYzeTZHcUZUX1lWYU9fNDZoXzFQWG9NWnF1Q1RvSmVOMzlXQTlHNUVtZk9yNVQ1bVlYU05Mb3A2amJVTkQxNUkxVVo4eFF0RlBjaDgzaEVxejlKWHNLcnBCVEpCd1NuakdjYkp1MFY1aVZhZFpINWlheWkw?oc=5",
+        "published_at": "2026-11-24T19:12:04+00:00",
+        "category": "Minnesota team news",
+        "source": "A to Z Sports",
+        "source_kind": "news",
+        "tracked_account": null,
+        "corroborating_items": 1,
+        "trend_signal": "Single-source story",
+        "viral_cues": [
+          "record"
+        ],
+        "format": "Replay and fan-reaction reel",
+        "hook_draft": "Minnesota fans, where were you when this one started turning?",
+        "platform_adaptations": {
+          "Instagram": "Reel: cold open with the question; use captions and a concise 3-point breakdown.",
+          "Facebook": "Native short video: lead with the fan impact and invite a specific, respectful debate.",
+          "TikTok": "Vertical reaction: put the hook on screen immediately, then explain the source-backed context.",
+          "X": "Post a concise take with one verified stat or quote and link to the source."
+        },
+        "own_performance_note": "189 recent owned posts with view counts are available for a later format-level benchmark.",
+        "editorial_safeguard": "Verify the latest facts and use the linked source before recording. Hook is a draft, not a factual claim.",
+        "sources": [
+          {
+            "name": "A to Z Sports",
+            "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxQMU03NnBFbDAzNUdGYzlpZ1N5ejhJdjJYcXQ1Q003aDBKNFc3Ui1hTFh2WWxwQ0p5VVdSU0tnUzVkZ0dZYnlXeGYzeTZHcUZUX1lWYU9fNDZoXzFQWG9NWnF1Q1RvSmVOMzlXQTlHNUVtZk9yNVQ1bVlYU05Mb3A2amJVTkQxNUkxVVo4eFF0RlBjaDgzaEVxejlKWHNLcnBCVEpCd1NuakdjYkp1MFY1aVZhZFpINWlheWkw?oc=5",
+            "description": ""
+          }
+        ],
+        "priority": "Worth testing",
+        "score_evidence_coverage": 90,
+        "score_confidence": "Moderate",
+        "short_title": "It came up in the moment' -- Insight on Vikings K Will Reichard n…",
+        "concept": "Replay-led fan reaction: set up the verified moment, cut to a Minnesota fan's escalating reaction, and finish with a prediction prompt.",
+        "resonance_reason": "A clear turning point gives fans a shared memory and a natural reason to tag someone who watched it with them.",
+        "recommended_platforms": [
+          "TikTok",
+          "Instagram",
+          "YouTube"
+        ],
+        "generation_method": "editorial fallback (no AI API configured)",
+        "production_effort": "15–25 min",
+        "urgency": "Today · under 24h",
+        "context_status": "Headline only · verify source framing"
+      }
+    ],
+    "generation_method": "editorial fallback (AI disabled by configuration)",
+    "scoring_weights": {
+      "audience_relevance": 25,
+      "entertainment_potential": 25,
+      "timeliness": 20,
+      "shareability_debate": 15,
+      "historical_performance": 10,
+      "ease_of_production": 5
+    },
+    "coverage_note": "News and RSS signals update automatically. Tracked-account coverage starts when RSS feeds are added to config/monitored_sources.json. Social-platform trends are not inferred from news volume."
+  },
+  "diagnosis": "Observed post activity is available for Instagram, Facebook, TikTok, X/Twitter, YouTube, Threads. Historical comparisons are still unavailable or insufficient. The available data cannot establish why posts performed as they did.",
+  "actions": [
+    "Review the Post post on Instagram (9,837 tracked views during the capture window) and decide whether its creative is suitable to repurpose today.",
+    "Collect a complete daily snapshot series for at least 7 days before ranking platform performance; keep the first comparison within each platform.",
+    "Log post type, hook, topic, length, and any paid boost for each new post today so future recommendations can separate observed patterns from missing context."
+  ],
+  "confidence": "High confidence: reporting-date boundaries and publication dates are assigned in America/Chicago. Moderate confidence: counter changes for posts present in both snapshots; platform API counters can arrive late. Historical comparisons are not available until at least 7 valid daily pairs exist. Low confidence: whole-account impressions, older posts outside the collector window, unsupported metrics, and causal explanations. 6 platform(s) had measurable tracked-post changes.",
+  "preview_only": true,
+  "data_source_note": "Historical preview; source capture timestamps are shown as recorded or explicitly supplied. No email is sent."
+}
