@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       mode:
-        description: Preview never emails; Send and Resend are explicit actions
+        description: Preview/Validate never email; Send and Resend are explicit actions
         type: choice
-        options: [preview, send, resend]
+        options: [preview, validate, send, resend]
         default: preview
       report_date:
         description: Optional reporting date in America/Chicago (YYYY-MM-DD)
@@ -58,6 +58,7 @@ jobs:
         run: python -m pip install reportlab
 
       - name: Generate report from saved snapshots
+        id: generate
         if: ${{ github.event_name == 'workflow_dispatch' || steps.gate.outputs.run == 'true' }}
         env:
           REPORT_DATE: ${{ steps.report-date.outputs.report_date }}
@@ -75,16 +76,16 @@ jobs:
           if [ -z "$report_date" ]; then report_date=$(TZ=America/Chicago date +%F); fi
           echo "Generating Daily Content Intelligence for $report_date (America/Chicago)."
           python scripts/generate_daily_content_intelligence.py generate --date "$report_date" --force
-          mkdir -p output/daily-content-intelligence
-          cp ".github/content-report-data/reports/$report_date/10K-Takes-Daily-Content-Intelligence-$report_date.pdf" output/daily-content-intelligence/
-          cp ".github/content-report-data/reports/$report_date/report.json" "output/daily-content-intelligence/10K-Takes-Daily-Content-Intelligence-$report_date.json"
 
       - name: Upload validated report artifact
         if: ${{ github.event_name == 'workflow_dispatch' || steps.gate.outputs.run == 'true' }}
         uses: actions/upload-artifact@v6
         with:
           name: 10K-Takes-Daily-Content-Intelligence-${{ steps.report-date.outputs.report_date }}-${{ github.run_id }}
-          path: output/daily-content-intelligence/*
+          path: |
+            ${{ steps.generate.outputs.pdf_path }}
+            ${{ steps.generate.outputs.json_path }}
+            ${{ steps.generate.outputs.manifest_path }}
           if-no-files-found: error
           retention-days: 30
 
@@ -102,6 +103,17 @@ jobs:
             git push
           fi
 
+      - name: Validate report handoff without emailing
+        if: ${{ github.event_name == 'schedule' && steps.gate.outputs.run == 'true' || github.event_name == 'workflow_dispatch' && (inputs.mode == 'validate' || inputs.mode == 'send' || inputs.mode == 'resend') }}
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          DAILY_CONTENT_REPORT_TO: ${{ secrets.DAILY_CONTENT_REPORT_TO }}
+          OPPORTUNITIES_EMAIL_TO: ${{ secrets.OPPORTUNITIES_EMAIL_TO }}
+          RESEND_FROM: ${{ secrets.RESEND_FROM }}
+          REPORT_MANIFEST_PATH: ${{ steps.generate.outputs.manifest_path }}
+          REPORT_DATE: ${{ steps.report-date.outputs.report_date }}
+        run: python scripts/generate_daily_content_report.py validate-intelligence --date "$REPORT_DATE" --manifest "$REPORT_MANIFEST_PATH"
+
       - name: Email report using Resend
         if: ${{ github.event_name == 'schedule' && steps.gate.outputs.run == 'true' || github.event_name == 'workflow_dispatch' && (inputs.mode == 'send' || inputs.mode == 'resend') }}
         env:
@@ -110,9 +122,11 @@ jobs:
           OPPORTUNITIES_EMAIL_TO: ${{ secrets.OPPORTUNITIES_EMAIL_TO }}
           RESEND_FROM: ${{ secrets.RESEND_FROM }}
           REPORT_DATE: ${{ steps.report-date.outputs.report_date }}
+          REPORT_MANIFEST_PATH: ${{ steps.generate.outputs.manifest_path }}
           AUTHORIZED_RESEND: ${{ inputs.mode == 'resend' }}
         run: |
           args=(--date "$REPORT_DATE")
+          args+=(--manifest "$REPORT_MANIFEST_PATH")
           if [ "$AUTHORIZED_RESEND" = "true" ]; then args+=(--authorized-resend); fi
           python scripts/generate_daily_content_report.py deliver-intelligence "${args[@]}"
 

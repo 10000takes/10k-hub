@@ -4,6 +4,7 @@ import argparse
 import csv
 import html
 import json
+import importlib.util
 import math
 import os
 import re
@@ -23,6 +24,10 @@ STATE = ROOT / ".github" / "content-report-data"
 SNAPSHOTS = STATE / "snapshots"
 REPORTS = STATE / "reports"
 TZ = ZoneInfo("America/Chicago")
+_HANDOFF_SPEC = importlib.util.spec_from_file_location(
+    "daily_report_file_handoff", Path(__file__).resolve().with_name("report_file_handoff.py"))
+HANDOFF = importlib.util.module_from_spec(_HANDOFF_SPEC)
+_HANDOFF_SPEC.loader.exec_module(HANDOFF)
 PLATFORMS = ("Instagram", "Facebook", "TikTok", "X/Twitter", "YouTube", "Threads")
 MEASUREMENTS = {
     "Instagram": "views", "Facebook": "views", "TikTok": "views",
@@ -1203,6 +1208,14 @@ def load_or_create(day, force=False):
         if not status_path.exists():
             status_path.write_text(json.dumps({"reporting_date": day.isoformat(), "state": "ready", "updated_at": datetime.now(timezone.utc).isoformat()}, indent=2) + "\n", encoding="utf-8")
     render_pdf(report, pdf_path)
+    manifest = HANDOFF.create_manifest(day.isoformat(), report, json_path, pdf_path, status_path)
+    manifest_file = HANDOFF.manifest_path(day)
+    manifest_file.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    HANDOFF.write_github_outputs(manifest_file, manifest)
+    print("Report manifest: {}".format(manifest_file.relative_to(ROOT).as_posix()))
+    print("Report files validated: PDF={} ({} pages, {} bytes); JSON={} ({} bytes).".format(
+        manifest["pdf"]["filename"], manifest["pdf"]["pages"], manifest["pdf"]["bytes"],
+        manifest["json"]["filename"], manifest["json"]["bytes"]))
     return report, json_path, pdf_path, status_path
 
 

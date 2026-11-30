@@ -136,7 +136,7 @@ class DailyReportTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             status_path, pdf_path = Path(tmp) / "status.json", Path(tmp) / "report.pdf"
             report_json = Path(tmp) / "report.json"
-            report_json.write_text(json.dumps({"window": {"start_capture": "2026-11-11T00:05:00-06:00", "end_capture": "2026-11-12T00:05:00-06:00"}, "measurement_notes": ["No complete account-wide total is available."]}))
+            report_json.write_text(json.dumps({"reporting_date": day.isoformat(), "performance_date": "2026-11-10", "window": {"start_capture": "2026-11-11T00:05:00-06:00", "end_capture": "2026-11-12T00:05:00-06:00"}, "measurement_notes": ["No complete account-wide total is available."]}))
             status_path.write_text(json.dumps({"state": "ready"}))
             pdf_path.write_bytes(b"sample attachment")
             def fake_send(request, timeout):
@@ -163,7 +163,7 @@ class DailyReportTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             status_path, pdf_path = Path(tmp) / "status.json", Path(tmp) / "report.pdf"
             report_json = Path(tmp) / "report.json"
-            report_json.write_text(json.dumps({"window": {"start_capture": "2026-11-11T00:05:00-06:00", "end_capture": "2026-11-12T00:05:00-06:00"}, "measurement_notes": ["No complete account-wide total is available."]}))
+            report_json.write_text(json.dumps({"reporting_date": day.isoformat(), "performance_date": "2026-11-10", "window": {"start_capture": "2026-11-11T00:05:00-06:00", "end_capture": "2026-11-12T00:05:00-06:00"}, "measurement_notes": ["No complete account-wide total is available."]}))
             status_path.write_text(json.dumps({"state": "ready"}))
             pdf_path.write_bytes(b"sample attachment")
             headers = []
