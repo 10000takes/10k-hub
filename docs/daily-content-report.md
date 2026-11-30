@@ -1,53 +1,55 @@
-# Daily Content Report
+# Daily Content Intelligence
 
-The Daily Content Report produces a saved, two-page PDF for the previous calendar day in America/Chicago and emails it at 8:00 a.m. Central by default. The send-time is configurable in whole-hour increments with the repository variable `DAILY_CONTENT_REPORT_TIME` (for example, `08:00`). GitHub Actions schedules are approximate; GitHub can start a scheduled run late.
+The Daily Content Intelligence workflow generates a two-page PDF for the previous calendar day in `America/Chicago`, then delivers it by email at **7:00 AM America/Chicago**. It combines Gemini-powered editorial recommendations with AI-assisted performance analysis, deterministic fallback content, and explicit collection-coverage warnings. The PDF is attached through the existing Resend integration; a manifest-based handoff carries the generated PDF, JSON report, date, and delivery metadata between workflow steps.
 
-## Activation
+## Schedule and data freshness
 
-This feature is not active until the workflow files are committed and pushed to the repository's default branch. It reuses the existing Resend integration and its Actions secrets:
+- The report workflow is scheduled hourly and runs only when its Chicago-local time gate is 7:00 AM. GitHub scheduled workflows can start late, so the gate uses the actual local clock when the runner starts.
+- The snapshot workflow first attempts collection at 12:05 AM and has hourly recovery opportunities through 6:05 AM Chicago time. Its gate uses the runner's actual Chicago-local start time, including daylight-saving changes.
+- A snapshot's performance date is yesterday, while its `captured_at` and per-platform collection timestamps remain the actual collection times. Late collection is never backdated.
+- Before the 7:00 AM report, saved snapshots and collector coverage determine whether performance analysis is available and current. Missing, stale, partial, or failed platform data is disclosed. The report omits unsupported calculations while still delivering useful editorial recommendations.
+- Daily counter comparisons require posts present in both captures. A missing day is not filled with zero, estimated from lifetime totals, or reconstructed as a historical snapshot.
+- Snapshot files, coverage details, per-post performance observations, attempt markers, reports, and delivery status are stored under `.github/content-report-data/` in Git. Workflow artifacts provide a separate short-term handoff; they are not the persistent historical record.
 
-- `RESEND_API_KEY`
-- `RESEND_FROM`
-- Recipient: existing secret `OPPORTUNITIES_EMAIL_TO`, or a dedicated `DAILY_CONTENT_REPORT_TO` secret (comma-separated recipients are accepted).
+## Collection recovery and duplicate protection
 
-The recipient defaults to the already configured opportunity-report recipient if the dedicated setting is absent. No address or sender is hard-coded. If a required setting is missing, the job saves the PDF and records `needs_configuration` without sending.
+The snapshot workflow records a date-specific attempt marker before making platform API calls. A delayed scheduled run can collect if no snapshot or prior attempt exists. Once a snapshot is saved—or an attempt begins—the other scheduled recovery runs do not make another collection for that date. The marker records the actual start/completion times and platform status.
 
-In GitHub, open **Actions → Daily Content Report → Run workflow**. Choose **Preview** to generate without emailing. Choose **Send** to send the report for the optional reporting date (blank means yesterday). Choose **Resend** only after confirming the message was not received or a duplicate is intentionally needed. Scheduled sends occur once daily. The report workflow saves the PDF, JSON, and delivery status in `.github/content-report-data/reports/`; the run also retains an artifact for 90 days. This path is not part of the GitHub Pages site.
+If a snapshot is missing after an interrupted or incomplete attempt, inspect the run, attempt marker, and coverage file first. Do not repeatedly rerun the collection. An authorized operator can manually dispatch the workflow; checking **force** deliberately overrides the guard and may repeat provider API requests. The saved data still records its real capture time. A scheduled run that skips writes an explicit `SKIPPED_*` state to its Actions summary; it is not evidence that collection succeeded. A capture with a failed or missing platform result is persisted with its coverage and the workflow ends as failed.
 
-GitHub Actions must be allowed to write to the repository because each immutable snapshot and report status is saved to Git. Secrets must remain Actions secrets; do not add their values to source files, normal variables, or reports.
+This recovery path reuses the existing collectors and does not add scheduled provider calls: only the first eligible run for the day calls them. Automatic retries after a recorded attempt are suppressed to avoid duplicate calls and rate-limit pressure. If the first attempt fails before saving a snapshot, recovery requires review and an intentional manual dispatch.
 
-## Main-account X collection and cost
+## Report contents and measurement limits
 
-The existing main-account post collector refreshes X posts daily. The report adds a separate shortly-after-midnight capture so it can compare public counters with the prior capture. This is an additional X API read and may add usage-based cost. The report does not read X data for subsidiary accounts in that extra capture.
+- Gemini supplies structured editorial recommendations and performance analysis when the configured secret and model are available. Schema validation, sanitized diagnostics, and deterministic fallback generation remain in place.
+- Performance compares tracked post counters across actual snapshots. Coverage depends on the platforms' APIs, feed windows, credentials, and collector limits; it is not a guarantee of complete account-wide analytics.
+- Views and X impressions remain separate measures. Missing metrics are unavailable, never silently treated as zero.
+- Historical baselines use valid comparisons only; missing or stale captures do not count as zero. Comparisons are omitted until enough valid history exists.
+- A snapshot may be partial. Its per-platform coverage state and actual timestamps are carried into the report so the reader can distinguish complete, partial, failed, stale, and missing data.
 
-X currently lists usage-based costs of $0.005 per post read and $0.01 per user read. At the configured 30-post cap, the extra nightly X post capture plus the main-account daily follower lookup is approximately **$5.10/month** at full usage (30 days × [30 posts × $0.005 + two user reads × $0.01]). Actual cost depends on how many posts are returned and the rates shown in the X Developer Console. The estimate excludes the already-existing daily X post collector and Friday all-account collection. [Current X API pricing](https://developer.x.com/)
+## Manual workflow modes
 
-Main-account X follower counts now also have a daily 6:00 a.m. Central workflow. The existing Friday workflow continues to refresh all six accounts and the weekly X post metrics. The new daily follower workflow calls the X users endpoint once for the main account only; no other subsidiary follower collectors were changed. The two scheduled UTC entries and local-time gate account for daylight saving time.
+In **Actions → Daily Content Report → Run workflow**, choose a mode:
 
-## Measurement definitions and limits
+- **Preview** generates the report and artifact without validating a recipient or sending email.
+- **Validate** checks the manifest, recipient, sender, and Resend configuration without sending.
+- **Send** is an explicit one-time delivery for the selected report date (blank means today in Chicago, reporting yesterday).
+- **Resend** is an explicit duplicate send and should be used only after checking whether the earlier message arrived.
 
-- Reporting dates and post publication dates use `America/Chicago`; the report date is yesterday's local calendar date.
-- The midnight capture uses paired daily captures of the rolling, recent post feeds. Platform-level activity is the sum of counter changes only for posts present in both captures. Missing posts and metrics are unavailable, never silently zero.
-- This is **tracked-post activity**, not a complete all-account total: platform feeds have limits and generally cover about the last 30 days. The report labels all-account impressions and an overall performance score unavailable rather than presenting partial tracked-post sums as a full account total.
-- For the publication cohort, the post's cumulative counters at the next-morning capture are reported. Because the post was published on the reporting date, those counts accrued after publication; the capture may include a short delay beyond midnight. The report labels this as a post total at capture, not an exact midnight-cutoff total.
-- Views and X impressions are distinct. Each is compared only within its own platform.
-- Baselines use the median of valid daily changes in tracked-post counters over the prior 28 possible calendar days. A platform baseline is shown only after at least seven valid daily comparisons. Missing or stale captures do not count as zero.
-- A first report can have missing activity or baselines until two captures exist and enough historical daily comparisons accumulate. A missing snapshot is recorded, not backfilled from lifetime counters.
-- The midnight workflow runs at the local midnight UTC equivalent and has a one-hour fallback for the spring-forward transition. The report records actual capture timestamps; any late capture is disclosed.
-- Three deterministic recommendations use only the captured post evidence and baseline. They are editorial actions, not causal findings about a platform's algorithm.
+Scheduled delivery uses the existing production Resend secrets: `RESEND_API_KEY`, `RESEND_FROM`, and `DAILY_CONTENT_REPORT_TO` (or the existing `OPPORTUNITIES_EMAIL_TO` fallback). Keep all values in GitHub Actions secrets. The filename is `10K-Takes-Daily-Content-Intelligence-YYYY-MM-DD.pdf`, and the subject is `10K Takes Daily Content Intelligence | [Full Report Date]`.
 
-## Reliability and privacy
+The workflow saves the report before delivery, attaches the PDF through the manifest, records provider status and message ID, and uses a stable idempotency key for the scheduled date. Definite failures are recorded. An uncertain delivery is not automatically resent; check Resend before a manual resend.
 
-Snapshot and report commits are protected by GitHub Actions concurrency groups. The Resend request uses the same idempotency key for same-report retries; its email API supports idempotency keys for duplicate requests ([Resend documentation](https://resend.com/changelog/idempotency-keys)). A definite rejection is recorded as `delivery_failed`. If no definitive response arrives after retries, delivery is recorded as `delivery_unknown` and automatic duplicate sending is blocked. Check Resend before using the explicit **Resend** action.
+## Operating costs and limits
 
-PDFs and report JSON are kept under `.github/content-report-data/`, not the public dashboard root. Repository history is still retained; limit repository access to authorized staff. The public captions and posts are treated as untrusted data and are escaped for PDF display. No generative model is used in this feature.
+The approved AI operating budget is **$5/month**. One recent production report recorded an estimated Gemini cost of **$0.004851**; at that observed usage, 30 daily reports would be about **$0.15**. Token use and provider pricing can change, so this is an estimate, not a billing guarantee. The workflow makes at most one Gemini request per report run and enforces per-run input/output token bounds. Manual runs can each consume a separate request; those bounds and Cloud billing alerts are **not** a cumulative monthly spending cap.
 
-## Local preview
+Platform API usage follows the existing collectors' credentials, pagination caps, quotas, and provider billing. The hourly recovery triggers do not themselves make extra API calls: the date-specific guard allows only one automatic attempt. A manual forced recollection can make additional calls. Check current provider usage and quotas before deliberately forcing a second collection.
 
-With Python and ReportLab installed, generate the explicitly fictional sample without using real account metrics:
+## Rollback and recovery
 
-```sh
-python scripts/generate_daily_content_report.py sample
-```
+The report and snapshot workflow changes do not require database migrations. To roll back code, revert the release commit that changed the relevant workflow or generator, then restore the prior workflow files through the normal Git review process. Preserve `.github/content-report-data/` during rollback; do not delete immutable snapshots, observations, reports, attempt markers, or delivery status as part of a code rollback.
 
-The sample PDF is written to `output/pdf/10K_Takes_Daily_Content_Report_SAMPLE.pdf`. The Actions **Preview** mode generates a real-data draft for the requested date but never sends it to the production recipient.
+If collection is unhealthy, first inspect the Actions summary, the dated attempt marker, and the dated coverage JSON. A missing marker means an attempt was not recorded and the next scheduled fallback may collect. A `started` marker without a snapshot means the result is uncertain; review logs and provider usage before any intentional manual retry. A saved partial snapshot is not automatically replaced. The report may continue with a coverage warning while collection is investigated.
+
+For detailed production-release recovery procedures, see [the production launch runbook](production-launch-runbook.md).

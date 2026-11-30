@@ -2,12 +2,12 @@ name: Capture midnight content snapshot
 
 on:
   schedule:
-    - cron: "5 0 * * *"
+    - cron: "5 0-6 * * *"
       timezone: "America/Chicago"
   workflow_dispatch:
     inputs:
       force:
-        description: Replace today's saved midnight snapshot
+        description: Intentionally recollect today (may repeat platform API requests)
         type: boolean
         default: false
 
@@ -24,23 +24,12 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - name: Check midnight schedule and duplicate snapshot
+      - name: Check recovery window and duplicate collection guards
         id: gate
         env:
           EVENT_NAME: ${{ github.event_name }}
           FORCE_SNAPSHOT: ${{ inputs.force }}
-        run: |
-          day=$(TZ=America/Chicago date +%F)
-          report_day=$(TZ=America/Chicago date -d yesterday +%F)
-          echo "report_day=$report_day" >> "$GITHUB_OUTPUT"
-          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
-            echo "run=true" >> "$GITHUB_OUTPUT"
-          elif [ "$(TZ=America/Chicago date +%H)" -le "01" ] && { [ ! -f ".github/content-report-data/snapshots/$day.json" ] || [ "$FORCE_SNAPSHOT" = "true" ]; }; then
-            echo "run=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "run=false" >> "$GITHUB_OUTPUT"
-            echo "Not the Chicago midnight capture, or today's snapshot already exists. Skipping API calls."
-          fi
+        run: python3 scripts/daily_snapshot_gate.py >> "$GITHUB_OUTPUT"
 
       - uses: actions/setup-python@v6
         if: steps.gate.outputs.run == 'true'
@@ -52,6 +41,20 @@ jobs:
         run: |
           mkdir -p output
           printf '{"platforms":{}}\n' > output/collection-status.json
+
+      - name: Persist one-attempt guard before platform API calls
+        if: steps.gate.outputs.run == 'true'
+        env:
+          SNAPSHOT_GATE_COMMAND: start
+          SNAPSHOT_DAY: ${{ steps.gate.outputs.day }}
+        run: |
+          python3 scripts/daily_snapshot_gate.py
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ".github/content-report-data/attempts/${SNAPSHOT_DAY}.json"
+          git commit -m "Mark content snapshot attempt ${SNAPSHOT_DAY}"
+          git pull --rebase --autostash
+          git push
 
       - name: Prepare main Meta Page credential
         if: steps.gate.outputs.run == 'true'
@@ -102,9 +105,10 @@ jobs:
       - name: Persist snapshot and latest collector results
         if: steps.gate.outputs.run == 'true'
         run: |
+          SNAPSHOT_GATE_COMMAND=saved SNAPSHOT_DAY='${{ steps.gate.outputs.day }}' python3 scripts/daily_snapshot_gate.py
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add top_posts.csv .github/content-report-data/snapshots .github/content-report-data/coverage .github/content-report-data/performance-observations.jsonl
+          git add top_posts.csv .github/content-report-data/snapshots .github/content-report-data/coverage .github/content-report-data/performance-observations.jsonl .github/content-report-data/attempts
           if git diff --cached --quiet; then
             echo "No post rows changed; snapshot state is unchanged."
           else
@@ -112,3 +116,9 @@ jobs:
             git pull --rebase --autostash
             git push
           fi
+
+      - name: Report collection coverage and fail incomplete capture
+        if: steps.gate.outputs.run == 'true'
+        env:
+          CONTENT_COLLECTION_STATUS_FILE: output/collection-status.json
+        run: python3 scripts/daily_snapshot_gate.py summarize
