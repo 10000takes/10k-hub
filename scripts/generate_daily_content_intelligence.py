@@ -4,6 +4,7 @@ import argparse
 import csv
 import html
 import json
+import importlib.util
 import math
 import os
 import re
@@ -13,6 +14,7 @@ import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
+from time import perf_counter
 from datetime import date, datetime, time, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -22,14 +24,20 @@ STATE = ROOT / ".github" / "content-report-data"
 SNAPSHOTS = STATE / "snapshots"
 REPORTS = STATE / "reports"
 TZ = ZoneInfo("America/Chicago")
+_HANDOFF_SPEC = importlib.util.spec_from_file_location(
+    "daily_report_file_handoff", Path(__file__).resolve().with_name("report_file_handoff.py"))
+HANDOFF = importlib.util.module_from_spec(_HANDOFF_SPEC)
+_HANDOFF_SPEC.loader.exec_module(HANDOFF)
 PLATFORMS = ("Instagram", "Facebook", "TikTok", "X/Twitter", "YouTube", "Threads")
 MEASUREMENTS = {
     "Instagram": "views", "Facebook": "views", "TikTok": "views",
     "X/Twitter": "impressions", "YouTube": "views", "Threads": "views",
 }
 METRICS = ("views", "likes", "comments", "shares", "saves")
+OBSERVATIONS = STATE / "performance-observations.jsonl"
 OPPORTUNITIES_PATH = ROOT / "content-opportunities.json"
 MIN_BENCHMARK_PEERS = 3
+AGE_CHECKPOINT_TOLERANCES = {1: 0.5, 3: 1, 6: 1.5, 12: 2, 24: 6, 48: 8, 168: 24}
 MIN_TOP_POST_VIEWS = 500
 EDITORIAL_WEIGHTS = {
     "audience_relevance": 25,
@@ -334,10 +342,15 @@ def ai_editorial(candidates, performance):
     model = os.environ.get("CONTENT_INTELLIGENCE_MODEL", "gemini-3.8-flash" if provider == "gemini" else "gpt-6.1-terra")
     request_limit = max(0, min(1, as_int(os.environ.get("CONTENT_INTELLIGENCE_MAX_REQUESTS", "1")) or 0))
     input_limit = max(1000, as_int(os.environ.get("CONTENT_INTELLIGENCE_MAX_INPUT_TOKENS", "20000")) or 20000)
-    output_limit = max(256, min(2600, as_int(os.environ.get("CONTENT_INTELLIGENCE_MAX_OUTPUT_TOKENS", "1800")) or 1800))
+    output_limit = max(256, min(6000, as_int(os.environ.get("CONTENT_INTELLIGENCE_MAX_OUTPUT_TOKENS", "4000")) or 4000))
     usage = {"provider": provider, "model": model, "request_count": 0, "request_limit": request_limit,
              "input_token_limit": input_limit, "output_token_limit": output_limit,
-             "input_tokens": None, "output_tokens": None, "estimated_cost_usd": None, "status": "fallback"}
+             "input_tokens": None, "output_tokens": None, "thinking_tokens": None, "total_tokens": None,
+             "estimated_cost_usd": None, "status": "fallback", "diagnostics": {
+                 "http_status": None, "request_duration_ms": None, "candidate_count": 0,
+                 "finish_reason": None, "model_version": None, "response_id": None,
+                 "blocked": False, "response_text_present": False, "json_parsed": False,
+                 "schema_valid": False, "semantic_valid": False, "validation_errors": []}}
     if os.environ.get("CONTENT_INTELLIGENCE_AI_ENABLED", "").casefold() != "true":
         usage["fallback_reason"] = "AI disabled by configuration"
         return {}, "editorial fallback (AI disabled by configuration)", usage
@@ -388,7 +401,8 @@ def ai_editorial(candidates, performance):
         request_body = json.dumps({"systemInstruction": {"parts": [{"text": instructions}]},
             "contents": [{"role": "user", "parts": [{"text": user_text}]}],
             "generationConfig": {"responseMimeType": "application/json", "responseJsonSchema": schema,
-                                 "maxOutputTokens": output_limit, "temperature": 0.7}}, ensure_ascii=False).encode("utf-8")
+                                 "maxOutputTokens": output_limit, "thinkingConfig": {"thinkingLevel": "low"},
+                                 "temperature": 0.7}}, ensure_ascii=False).encode("utf-8")
         request = urllib.request.Request(endpoint, data=request_body,
             headers={"x-goog-api-key": api_key, "Content-Type": "application/json"}, method="POST")
     else:
@@ -400,15 +414,28 @@ def ai_editorial(candidates, performance):
         }).encode("utf-8")
         request = urllib.request.Request("https://api.openai.com/v1/responses", data=request_body,
             headers={"Authorization": "Bearer " + api_key, "Content-Type": "application/json"}, method="POST")
+    started = perf_counter()
     try:
         usage["request_count"] = 1
         with urllib.request.urlopen(request, timeout=30) as response:
+            usage["diagnostics"]["http_status"] = getattr(response, "status", None) or (response.getcode() if hasattr(response, "getcode") else 200)
             payload = json.loads(response.read().decode("utf-8"))
+        usage["diagnostics"]["request_duration_ms"] = round((perf_counter() - started) * 1000)
         if provider == "gemini":
             api_usage = payload.get("usageMetadata", {})
             usage["input_tokens"] = as_int(api_usage.get("promptTokenCount"))
             usage["output_tokens"] = as_int(api_usage.get("candidatesTokenCount"))
-            output_text = next((part.get("text") for candidate in payload.get("candidates", [])
+            usage["thinking_tokens"] = as_int(api_usage.get("thoughtsTokenCount"))
+            usage["total_tokens"] = as_int(api_usage.get("totalTokenCount"))
+            candidates_returned = payload.get("candidates", [])
+            usage["diagnostics"]["candidate_count"] = len(candidates_returned)
+            usage["diagnostics"]["model_version"] = payload.get("modelVersion")
+            usage["diagnostics"]["response_id"] = payload.get("responseId")
+            usage["diagnostics"]["blocked"] = bool(payload.get("promptFeedback", {}).get("blockReason"))
+            usage["diagnostics"]["block_reason"] = payload.get("promptFeedback", {}).get("blockReason")
+            usage["diagnostics"]["finish_reason"] = next((candidate.get("finishReason") for candidate in candidates_returned
+                                                                  if candidate.get("finishReason")), None)
+            output_text = next((part.get("text") for candidate in candidates_returned
                                 for part in candidate.get("content", {}).get("parts", []) if part.get("text")), "")
         else:
             api_usage = payload.get("usage", {})
@@ -420,10 +447,73 @@ def ai_editorial(candidates, performance):
                                     for part in item.get("content", []) if part.get("type") == "output_text"), "")
         if provider == "gemini" and model == "gemini-3.8-flash":
             input_tokens = usage["input_tokens"] if usage["input_tokens"] is not None else estimated_input_tokens
-            output_tokens = usage["output_tokens"] if usage["output_tokens"] is not None else output_limit
+            output_tokens = ((usage["output_tokens"] or 0) + (usage["thinking_tokens"] or 0)) or output_limit
             rates = (0.75, 3.75) if datetime.now(timezone.utc).date() < date(2027, 1, 1) else (1.50, 7.50)
             usage["estimated_cost_usd"] = round(input_tokens * rates[0] / 1_000_000 + output_tokens * rates[1] / 1_000_000, 6)
-        result = json.loads(output_text)
+        usage["diagnostics"]["response_text_present"] = bool(output_text)
+        if not output_text:
+            reason = "Gemini response was blocked" if usage["diagnostics"].get("blocked") else "provider returned no response text"
+            if usage["diagnostics"].get("finish_reason") == "MAX_TOKENS":
+                reason = "Gemini response truncated at maxOutputTokens"
+            usage["fallback_reason"] = reason
+            return {}, "editorial fallback ({})".format(reason), usage
+        try:
+            result = json.loads(output_text)
+            usage["diagnostics"]["json_parsed"] = True
+        except json.JSONDecodeError as error:
+            usage["diagnostics"]["validation_errors"] = ["JSON parse failed at line {}, column {}".format(error.lineno, error.colno)]
+            usage["fallback_reason"] = ("Gemini response truncated at maxOutputTokens; JSON incomplete" if
+                usage["diagnostics"].get("finish_reason") == "MAX_TOKENS" else "Gemini response contained invalid JSON")
+            return {}, "editorial fallback (invalid JSON)", usage
+        validation_errors = []
+        if not isinstance(result, dict):
+            validation_errors.append("$: expected object")
+        elif set(result) - {"opportunities", "performance_insights"}:
+            validation_errors.append("$: unexpected top-level fields")
+        elif set(result) != {"opportunities", "performance_insights"}:
+            validation_errors.append("$: required top-level field missing")
+        elif not isinstance(result.get("opportunities"), list):
+            validation_errors.append("$.opportunities: expected array")
+        elif not 1 <= len(result["opportunities"]) <= 5:
+            validation_errors.append("$.opportunities: expected 1 to 5 items")
+        elif not isinstance(result.get("performance_insights", []), list):
+            validation_errors.append("$.performance_insights: expected array")
+        else:
+            required_fields = ("source_id", "short_title", "concept", "format", "opening_hook", "resonance_reason", "platforms")
+            for index, item in enumerate(result["opportunities"]):
+                if not isinstance(item, dict):
+                    validation_errors.append("$.opportunities[{}]: expected object".format(index))
+                    continue
+                for field in required_fields:
+                    if field not in item:
+                        validation_errors.append("$.opportunities[{}].{}: required field missing".format(index, field))
+                    elif field != "platforms" and not isinstance(item[field], str):
+                        validation_errors.append("$.opportunities[{}].{}: expected string".format(index, field))
+                if "platforms" in item and (not isinstance(item["platforms"], list) or not item["platforms"]
+                        or any(platform not in VALID_PLATFORMS for platform in item["platforms"])):
+                    validation_errors.append("$.opportunities[{}].platforms: invalid platform list".format(index))
+            if len(result["opportunities"]) > 5:
+                validation_errors.append("$.opportunities: exceeds maximum of 5 items")
+            if len(result.get("performance_insights", [])) > 2:
+                validation_errors.append("$.performance_insights: exceeds maximum of 2 items")
+            for index, item in enumerate(result.get("performance_insights", [])):
+                if not isinstance(item, dict):
+                    validation_errors.append("$.performance_insights[{}]: expected object".format(index))
+                    continue
+                for field in ("insight", "evidence_post_urls", "recommendation"):
+                    if field not in item:
+                        validation_errors.append("$.performance_insights[{}].{}: required field missing".format(index, field))
+                for field in ("insight", "recommendation"):
+                    if field in item and not isinstance(item[field], str):
+                        validation_errors.append("$.performance_insights[{}].{}: expected string".format(index, field))
+                if "evidence_post_urls" in item and (not isinstance(item["evidence_post_urls"], list)
+                        or any(not isinstance(url, str) for url in item["evidence_post_urls"])):
+                    validation_errors.append("$.performance_insights[{}].evidence_post_urls: expected string array".format(index))
+        usage["diagnostics"]["schema_valid"] = not validation_errors
+        usage["diagnostics"]["validation_errors"] = validation_errors[:12]
+        if validation_errors:
+            usage["fallback_reason"] = "Gemini response failed schema validation: {}".format("; ".join(validation_errors[:3]))
+            return {}, "editorial fallback (schema validation failed)", usage
         candidate_ids = {str(item.get("id")) for item in candidates}
         by_id = {str(item.get("id")): item for item in candidates}
         approved = {}
@@ -453,17 +543,31 @@ def ai_editorial(candidates, performance):
                 performance_insights.append({"insight": display_text(insight["insight"], 240),
                     "evidence_post_urls": evidence_urls[:3], "recommendation": display_text(insight["recommendation"], 240)})
         if len(approved) < min(3, len(candidates)):
-            usage["fallback_reason"] = "AI response failed validation"
-            return {}, "editorial fallback (AI response failed validation)", usage
+            usage["diagnostics"]["semantic_valid"] = False
+            usage["diagnostics"]["validation_errors"] = ["only {} of {} required source-linked concepts passed semantic checks".format(len(approved), min(3, len(candidates)))]
+            usage["fallback_reason"] = "application validation accepted {} of {} required concepts".format(len(approved), min(3, len(candidates)))
+            return {}, "editorial fallback (application validation failed)", usage
+        usage["diagnostics"]["semantic_valid"] = True
         usage["status"] = "ai_generated"
         usage["performance_insights"] = performance_insights
         return approved, provider_label + " / " + model, usage
     except urllib.error.HTTPError as error:
-        usage["fallback_reason"] = "provider returned HTTP {}".format(error.code)
+        usage["diagnostics"]["http_status"] = error.code
+        usage["diagnostics"]["request_duration_ms"] = round((perf_counter() - started) * 1000)
+        category = {401: "authentication rejected", 403: "permission or policy rejected", 404: "model or endpoint unavailable",
+                    429: "rate limited"}.get(error.code, "provider HTTP failure")
+        usage["fallback_reason"] = "{} (HTTP {})".format(category, error.code)
         return {}, "editorial fallback (provider HTTP {})".format(error.code), usage
-    except (OSError, urllib.error.URLError, TimeoutError, UnicodeError, json.JSONDecodeError, KeyError, TypeError, ValueError):
-        usage["fallback_reason"] = "AI request unavailable or invalid"
-        return {}, "editorial fallback (AI request unavailable or invalid)", usage
+    except (OSError, urllib.error.URLError, TimeoutError, UnicodeError, json.JSONDecodeError, KeyError, TypeError, ValueError) as error:
+        usage["diagnostics"]["request_duration_ms"] = round((perf_counter() - started) * 1000)
+        usage["fallback_reason"] = "{} during provider request or response handling".format(type(error).__name__)
+        return {}, "editorial fallback (provider request or response handling failed)", usage
+    except Exception as error:
+        # Keep unexpected provider/shape failures actionable without recording
+        # response bodies, prompts, credentials, or exception text.
+        usage["diagnostics"]["request_duration_ms"] = round((perf_counter() - started) * 1000)
+        usage["fallback_reason"] = "{} during provider response handling".format(type(error).__name__)
+        return {}, "editorial fallback (provider response handling failed)", usage
 
 
 def read_opportunity_brief(day, as_of=None, performance=None):
@@ -563,8 +667,33 @@ def parse_posted_at(value):
 
 
 def age_matched_peer_views(day, target, target_age_hours):
-    """Find prior first-capture counters within six hours of the target age."""
-    values = []
+    """Return one nearest observation per prior post at a supported age checkpoint."""
+    checkpoint = min(AGE_CHECKPOINT_TOLERANCES, key=lambda value: abs(value - target_age_hours))
+    tolerance = AGE_CHECKPOINT_TOLERANCES[checkpoint]
+    values = {}
+    if OBSERVATIONS.exists():
+        for line in OBSERVATIONS.read_text(encoding="utf-8").splitlines():
+            try:
+                observation = json.loads(line)
+                posted = parse_posted_at(observation.get("publication_timestamp"))
+                captured = parse_posted_at(observation.get("collection_timestamp"))
+                published_day = local_post_date(observation.get("publication_timestamp"))
+                if not posted or not captured or not published_day or published_day >= day:
+                    continue
+                if observation.get("platform") != target.get("platform") or observation.get("format", "Post").casefold() != str(target.get("format", "Post")).casefold():
+                    continue
+                age = (captured - posted).total_seconds() / 3600
+                views = as_int((observation.get("metrics") or {}).get("views"))
+                if views is not None and age >= 0 and abs(age - checkpoint) <= tolerance:
+                    key = observation.get("url") or observation.get("post_id")
+                    candidate = {"views": views, "age_hours": age, "url": observation.get("url", "")}
+                    prior = values.get(key)
+                    if not prior or abs(age - checkpoint) < abs(prior["age_hours"] - checkpoint):
+                        values[key] = candidate
+            except (ValueError, TypeError, json.JSONDecodeError):
+                continue
+        if values:
+            return list(values.values())
     for path in sorted(SNAPSHOTS.glob("*.json")):
         try:
             snapshot_day = date.fromisoformat(path.stem)
@@ -585,11 +714,15 @@ def age_matched_peer_views(day, target, target_age_hours):
                     continue
                 age = (captured - posted).total_seconds() / 3600
                 views = as_int(row.get("views"))
-                if views is not None and age >= 0 and abs(age - target_age_hours) <= 6:
-                    values.append({"views": views, "age_hours": age, "url": row.get("url", "")})
+                if views is not None and age >= 0 and abs(age - checkpoint) <= tolerance:
+                    key = row.get("url")
+                    candidate = {"views": views, "age_hours": age, "url": row.get("url", "")}
+                    prior = values.get(key)
+                    if not prior or abs(age - checkpoint) < abs(prior["age_hours"] - checkpoint):
+                        values[key] = candidate
         except (OSError, ValueError, TypeError, json.JSONDecodeError):
             continue
-    return values
+    return list(values.values())
 
 
 def content_category(caption, fmt_name=""):
@@ -804,7 +937,11 @@ def build_performance_overview(day, after):
             "concept_groups": concepts, "cross_platform_wins": cross_platform_wins,
             "worked": worked, "needs_improvement": needs,
             "actions": actions[:3], "capture_at": captured_at.isoformat(), "all_posts": yesterday,
-            "method_note": "Prefer first-capture counters for same-platform and format peers within ±6 hours of post age. If fewer than 3 peers exist, legacy lifetime views/day is only an exploratory, not age-matched, reference. Posts younger than 24 hours are preliminary. Results do not prove causation."}
+            "snapshot_policy": {"age_checkpoints_hours": list(AGE_CHECKPOINT_TOLERANCES),
+                                "age_tolerances_hours": {str(key): value for key, value in AGE_CHECKPOINT_TOLERANCES.items()},
+                                "minimum_age_matched_peers": MIN_BENCHMARK_PEERS,
+                                "observation_source": "actual stored collection timestamps; no interpolated observations"},
+            "method_note": "Use the nearest supported age checkpoint with its stated tolerance and at least 3 distinct prior posts. If fewer than 3 peers exist, legacy lifetime views/day is only an exploratory, not age-matched, reference. Posts younger than 24 hours are preliminary. Results do not prove causation."}
 
 
 def historical_baselines(day, current_snapshot):
@@ -823,6 +960,84 @@ def historical_baselines(day, current_snapshot):
     return {platform: {"median": statistics.median(values) if len(values) >= 7 else None,
                        "days": len(values), "method": "median of daily changes in tracked-post counters"}
             for platform, values in by_platform.items()}
+
+
+def merge_stored_publication_rows(performance_day, current_snapshot, through_day):
+    """Union available saved observations for yesterday, preferring today's capture."""
+    fresh = list((current_snapshot or {}).get("posts", []))
+    keys = {post_key(row) for row in fresh}
+    saved = {}
+    for path in sorted(SNAPSHOTS.glob("*.json")):
+        try:
+            snapshot_day = date.fromisoformat(path.stem)
+            if snapshot_day > through_day:
+                continue
+            snapshot_value = json.loads(path.read_text(encoding="utf-8"))
+            captured = parse_posted_at(snapshot_value.get("captured_at"))
+            if not captured:
+                continue
+            for row in snapshot_value.get("posts", []):
+                if local_post_date(row.get("posted_at")) != performance_day:
+                    continue
+                key = post_key(row)
+                if key in keys:
+                    continue
+                prior = saved.get(key)
+                if not prior or captured > prior[0]:
+                    saved[key] = (captured, dict(row))
+        except (OSError, ValueError, TypeError, json.JSONDecodeError):
+            continue
+    result = {"snapshot_date": (current_snapshot or {}).get("snapshot_date"),
+              "captured_at": (current_snapshot or {}).get("captured_at"),
+              "posts": fresh + [row for _, row in saved.values()]}
+    result["previously_stored_posts_available"] = len(saved)
+    return result, len(saved)
+
+
+def collection_coverage_audit(report_day, before, after, collection_status, performance, generated_at=None):
+    performance_day = report_day - timedelta(days=1)
+    per_platform = {}
+    generated_at = generated_at or datetime.now(TZ)
+    collector_states = (collection_status or {}).get("platforms", {})
+    old_rows = (before or {}).get("posts", [])
+    current_rows = (after or {}).get("posts", [])
+    for platform in PLATFORMS:
+        state = collector_states.get(platform, {})
+        rows = [row for row in current_rows if row.get("platform") == platform and local_post_date(row.get("posted_at")) == performance_day]
+        old_yesterday = {post_key(row) for row in old_rows if row.get("platform") == platform and local_post_date(row.get("posted_at")) == performance_day}
+        all_yesterday = {post_key(row): row for row in rows}
+        _, valid_changes = platform_deltas(before, after) if before and after else ({}, {})
+        comparisons = sum(1 for key in all_yesterday if key in valid_changes)
+        coverage_status = state.get("coverage_status", "Unknown")
+        if state.get("status") == "failed":
+            coverage_status = "Failed"
+        completed_at = parse_posted_at(state.get("completed_at"))
+        age_hours = round(max(0, (generated_at.astimezone(timezone.utc) - completed_at.astimezone(timezone.utc)).total_seconds() / 3600), 2) if completed_at else None
+        stale = age_hours is None or age_hours > 12
+        per_platform[platform] = {
+            "total_api_rows_retrieved": state.get("total_api_rows_retrieved"),
+            "unique_posts_retrieved": state.get("unique_posts_retrieved"),
+            "previously_stored_posts_available": (after or {}).get("previously_stored_posts_available", len(old_yesterday)),
+            "posts_published_yesterday": len(all_yesterday),
+            "posts_included_in_report": sum(1 for row in all_yesterday.values() if row.get("views") is not None),
+            "posts_with_usable_performance_metrics": sum(1 for row in all_yesterday.values() if any(row.get(m) is not None for m in METRICS)),
+            "posts_with_valid_historical_comparisons": comparisons,
+            "earliest_retrieved_publication_timestamp": state.get("earliest_retrieved_publication_timestamp"),
+            "latest_retrieved_publication_timestamp": state.get("latest_retrieved_publication_timestamp"),
+            "collection_started_at": state.get("started_at"), "collection_completed_at": state.get("completed_at"),
+            "collection_age_hours_at_report": age_hours, "materially_stale": stale,
+            "collector_cap_reached": state.get("collector_cap_reached"),
+            "requested_date_boundary_reached": state.get("requested_date_boundary_reached"),
+            "coverage_status": coverage_status,
+            "coverage_reason": state.get("coverage_reason", "No collector evidence was available for this report run"),
+        }
+    incomplete = [name for name, item in per_platform.items() if item["coverage_status"] != "Complete"]
+    stale = [name for name, item in per_platform.items() if item["materially_stale"]]
+    return {"performance_date": performance_day.isoformat(), "timezone": "America/Chicago",
+            "platforms": per_platform, "incomplete_platforms": incomplete, "stale_platforms": stale,
+            "warning": "; ".join(value for value in (
+                ("Coverage is " + ", ".join("{}: {}".format(name, per_platform[name]["coverage_status"]) for name in incomplete)) if incomplete else None,
+                ("Collection is materially stale or missing for " + ", ".join(stale)) if stale else None) if value)}
 
 
 def build_report(day, before, after, generated_at=None):
@@ -906,6 +1121,7 @@ def build_report(day, before, after, generated_at=None):
         "measurement_notes": notes,
     }
     data["performance"] = build_performance_overview(performance_day, after)
+    data["collection_audit"] = collection_coverage_audit(day, before, after, {}, data["performance"], generated_at)
     data["opportunity_brief"] = read_opportunity_brief(day, generated_at, data["performance"])
     data["diagnosis"] = diagnosis(data)
     data["actions"] = recommendations(data, end_rows, changes)
@@ -977,13 +1193,29 @@ def load_or_create(day, force=False):
         report = json.loads(json_path.read_text(encoding="utf-8"))
     else:
         before, after = read_snapshot(day - timedelta(days=1)), read_snapshot(day)
+        if after:
+            after, _ = merge_stored_publication_rows(day - timedelta(days=1), after, day - timedelta(days=1))
         report = build_report(day, before, after)
+        coverage_path = STATE / "coverage" / (day.isoformat() + ".json")
+        try:
+            report["collection_status"] = json.loads(coverage_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            report["collection_status"] = {"status": "unavailable", "reason": "saved coverage record missing or invalid"}
+        report["collection_audit"] = collection_coverage_audit(day, before, after, report["collection_status"], report.get("performance", {}), datetime.now(TZ))
         json_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         # Rebuilding a report must not erase a prior delivery state. Otherwise a
         # preview could reset "sent" to "ready" and accidentally permit a duplicate.
         if not status_path.exists():
             status_path.write_text(json.dumps({"reporting_date": day.isoformat(), "state": "ready", "updated_at": datetime.now(timezone.utc).isoformat()}, indent=2) + "\n", encoding="utf-8")
     render_pdf(report, pdf_path)
+    manifest = HANDOFF.create_manifest(day.isoformat(), report, json_path, pdf_path, status_path)
+    manifest_file = HANDOFF.manifest_path(day)
+    manifest_file.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    HANDOFF.write_github_outputs(manifest_file, manifest)
+    print("Report manifest: {}".format(manifest_file.relative_to(ROOT).as_posix()))
+    print("Report files validated: PDF={} ({} pages, {} bytes); JSON={} ({} bytes).".format(
+        manifest["pdf"]["filename"], manifest["pdf"]["pages"], manifest["pdf"]["bytes"],
+        manifest["json"]["filename"], manifest["json"]["bytes"]))
     return report, json_path, pdf_path, status_path
 
 
@@ -1040,9 +1272,9 @@ def render_pdf(report, output):
     kicker = ParagraphStyle("Kicker", parent=styles["Normal"], fontName="Helvetica-Bold", fontSize=8, leading=10, textColor=muted, spaceAfter=2)
     title = ParagraphStyle("Title", parent=styles["Normal"], fontName="Helvetica-Bold", fontSize=23, leading=26, textColor=navy, spaceAfter=3)
     date_style = ParagraphStyle("Date", parent=styles["Normal"], fontName="Helvetica", fontSize=11, leading=14, textColor=muted, spaceAfter=5)
-    section = ParagraphStyle("Section", parent=styles["Heading2"], fontName="Helvetica-Bold", fontSize=12, leading=14, textColor=navy, spaceBefore=5, spaceAfter=4)
-    body = ParagraphStyle("Body", parent=styles["BodyText"], fontName="Helvetica", fontSize=9.2, leading=12, textColor=ink, spaceAfter=3)
-    small = ParagraphStyle("Small", parent=body, fontSize=7.8, leading=10, textColor=muted)
+    section = ParagraphStyle("Section", parent=styles["Heading2"], fontName="Helvetica-Bold", fontSize=10, leading=11, textColor=navy, spaceBefore=2, spaceAfter=1)
+    body = ParagraphStyle("Body", parent=styles["BodyText"], fontName="Helvetica", fontSize=7.7, leading=8.8, textColor=ink, spaceAfter=1)
+    small = ParagraphStyle("Small", parent=body, fontSize=6.8, leading=7.5, textColor=muted)
     card_title = ParagraphStyle("CardTitle", parent=body, fontName="Helvetica-Bold", fontSize=11, leading=13, textColor=navy, spaceAfter=2)
     card_meta = ParagraphStyle("CardMeta", parent=body, fontSize=8.5, leading=10.5, textColor=ink, spaceAfter=2)
     score_style = ParagraphStyle("Score", parent=styles["Normal"], fontName="Helvetica-Bold", fontSize=19, leading=22, alignment=TA_RIGHT)
@@ -1113,13 +1345,17 @@ def render_pdf(report, output):
         score_confidence = "Evidence {}% · {} confidence".format(item.get("score_evidence_coverage", 100), item.get("score_confidence", "Moderate").lower())
         lines = [[paragraph("{:02d}  ·  {}".format(index, str(item.get("team", "Minnesota sports")).upper()), kicker)],
                  [title_link],
-                 [Paragraph("<b>Creative:</b> {}".format(html.escape(display_text(item.get("concept", "Build a fan-first creative around the sourced story."), 300))), card_meta)],
-                 [Paragraph("<b>Why it fits:</b> {}".format(html.escape(display_text(why, 190))), card_meta)],
-                 [Paragraph("<b>Opening hook:</b> {}".format(html.escape(display_text(item.get("hook_draft", ""), 135))), card_meta)],
+                 [Paragraph("<b>Creative:</b> {}".format(html.escape(display_text(item.get("concept", "Build a fan-first creative around the sourced story."), 150))), card_meta)],
+                 [Paragraph("<b>Why it fits:</b> {}  <b>Hook:</b> {}".format(
+                     html.escape(display_text(why, 95)),
+                     html.escape(display_text(item.get("hook_draft", ""), 70))), card_meta)],
                  [Paragraph("<b>Format:</b> {}   <b>Platforms:</b> {}".format(html.escape(item.get("format", "Fan debate")), html.escape(", ".join(platforms[:3]))), card_meta)],
-                 [Paragraph("<b>Sources:</b> {}".format(html.escape(source_names)), small)],
-                 [Paragraph("<b>Context:</b> {}".format(html.escape(item.get("context_status", "Verify source framing"))), small)],
+                 [Paragraph("<b>Sources:</b> {}  <b>Context:</b> {}".format(
+                     html.escape(display_text(source_names, 110)),
+                     html.escape(display_text(item.get("context_status", "Verify source framing"), 55))), small)],
                  [Paragraph("<b>{}</b> · Effort {} · {} · {}".format(html.escape(item.get("priority", "Worth testing")), html.escape(effort), html.escape(urgency), html.escape(score_confidence)), small)]]
+        # Bound the first-page card height so five fully populated live stories
+        # cannot push the explicit performance-page break onto a third page.
         content = Table(lines, colWidths=[doc.width*.75])
         content.setStyle(TableStyle([("LEFTPADDING",(0,0),(-1,-1),0),("RIGHTPADDING",(0,0),(-1,-1),0),("TOPPADDING",(0,0),(-1,-1),0),("BOTTOMPADDING",(0,0),(-1,-1),1)]))
         score_cell = [Paragraph(str(score), ParagraphStyle("OpportunityScore{}".format(index), parent=score_style, textColor=score_color)),
@@ -1163,6 +1399,11 @@ def render_pdf(report, output):
             len(collector_ok), len(collector_states),
             ("; not current: " + ", ".join(collector_failed)) if collector_failed else "")
     story.append(paragraph(freshness_note + capture_display + ". Yesterday's rows reflect the collector's available recent-post window; this does not guarantee every post was returned by each platform.", small))
+    collection_audit = report.get("collection_audit", {})
+    if collection_audit.get("warning"):
+        incomplete_count = len(collection_audit.get("incomplete_platforms", []))
+        stale_count = len(collection_audit.get("stale_platforms", []))
+        story.append(paragraph("COVERAGE WARNING: {} platform(s) have incomplete/unknown coverage; {} materially stale or missing. See JSON for platform details.".format(incomplete_count, stale_count), small))
     performance = report.get("performance", {})
     benchmarked = performance.get("benchmarked", 0)
     kpis = [
@@ -1206,10 +1447,10 @@ def render_pdf(report, output):
     story.append(paragraph("Top Performing Concepts", section))
     top_rows = [[paragraph(x, white) for x in ("Distinct concept", "Platform results · click to review", "Status")]]
     for concept in performance.get("top_concepts", [])[:3]:
-        title_text = sanitize_pdf_text(concept["title"][:95])
+        title_text = sanitize_pdf_text(display_text(concept["title"], 65))
         title_cell = paragraph(title_text + " · " + concept.get("category", "Sports entertainment"), cell)
         links = []
-        for result in concept.get("platform_results", []):
+        for result in concept.get("platform_results", [])[:2]:
             label = "{} {:.2f}×".format(result["platform"], result["relative"])
             if str(result.get("url", "")).startswith("https://"):
                 links.append('<a href="{}" color="#2a6f8d">{}</a>'.format(html.escape(result["url"], quote=True), html.escape(label)))
@@ -1220,8 +1461,8 @@ def render_pdf(report, output):
     if len(top_rows) == 1:
         top_rows.append([paragraph("No concept met the benchmark and minimum-view requirements.", cell), paragraph("—", cell), paragraph("No reliable rank", cell)])
     top_table = Table(top_rows, colWidths=[doc.width*.36, doc.width*.46, doc.width*.18], repeatRows=1)
-    top_table.setStyle(TableStyle([("BACKGROUND",(0,0),(-1,0),navy),("GRID",(0,0),(-1,-1),.35,line),("VALIGN",(0,0),(-1,-1),"TOP"),("LEFTPADDING",(0,0),(-1,-1),4),("RIGHTPADDING",(0,0),(-1,-1),4),("TOPPADDING",(0,0),(-1,-1),4),("BOTTOMPADDING",(0,0),(-1,-1),4)]))
-    story += [top_table, paragraph("What Worked", section), paragraph(performance.get("worked", "No supported performance pattern yet."), body)]
+    top_table.setStyle(TableStyle([("BACKGROUND",(0,0),(-1,0),navy),("GRID",(0,0),(-1,-1),.35,line),("VALIGN",(0,0),(-1,-1),"TOP"),("LEFTPADDING",(0,0),(-1,-1),3),("RIGHTPADDING",(0,0),(-1,-1),3),("TOPPADDING",(0,0),(-1,-1),2),("BOTTOMPADDING",(0,0),(-1,-1),2)]))
+    story += [top_table, paragraph("What Worked", section), paragraph(display_text(performance.get("worked", "No supported performance pattern yet."), 260), body)]
     hypotheses = []
     ai_insights = brief.get("ai_generation", {}).get("performance_insights", [])
     if ai_insights:
@@ -1229,7 +1470,8 @@ def render_pdf(report, output):
         evidence_links = ["<a href=\"{}\" color=\"#2a6f8d\">source post</a>".format(html.escape(url, quote=True))
                           for url in insight.get("evidence_post_urls", [])]
         hypotheses.append("AI hypothesis (directional): {} Recommendation: {}. Evidence: {}".format(
-            html.escape(insight["insight"]), html.escape(insight["recommendation"]), ", ".join(evidence_links)))
+            html.escape(display_text(insight["insight"], 180)),
+            html.escape(display_text(insight["recommendation"], 180)), ", ".join(evidence_links[:3])))
     else:
         for concept in performance.get("cross_platform_wins", [])[:1]:
             hypotheses.append("Hypothesis to test: the clear question may have made it easy for Minnesota fans to contribute their own opinion. The collector cannot show that the question caused the stronger response.")
@@ -1252,7 +1494,7 @@ def render_pdf(report, output):
     for action in performance.get("actions", [])[:3]:
         label = action.get("type", "Next")
         action_text = action.get("text", "")
-        action_markup = html.escape(sanitize_pdf_text(display_text(action_text, 250)), quote=False)
+        action_markup = html.escape(sanitize_pdf_text(display_text(action_text, 175)), quote=False)
         if action.get("url", "").startswith("https://"):
             action_markup = '<a href="{}" color="#2a6f8d">{}</a>'.format(html.escape(action["url"], quote=True), action_markup)
         action_style = ParagraphStyle("ActionBody", parent=body, fontSize=8.5, leading=10)
@@ -1285,10 +1527,64 @@ def snapshot(day, source=ROOT / "top_posts.csv", captured_at=None, overwrite=Fal
             for metric in METRICS:
                 post[metric] = as_int(post.get(metric))
             rows.append(post)
-    value = {"snapshot_date": day.isoformat(), "captured_at": (captured_at or datetime.now(TZ)).isoformat(), "posts": rows}
+    capture_time = captured_at or datetime.now(TZ)
+    value = {"snapshot_date": day.isoformat(), "captured_at": capture_time.isoformat(), "posts": rows}
     path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    append_performance_observations(rows, capture_time)
+    coverage_path = os.environ.get("CONTENT_COLLECTION_STATUS_FILE", "").strip()
+    if coverage_path:
+        coverage_file = Path(coverage_path)
+        if coverage_file.exists():
+            destination = STATE / "coverage" / (day.isoformat() + ".json")
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            destination.write_text(coverage_file.read_text(encoding="utf-8"), encoding="utf-8")
     print("Saved {} post rows for {}.".format(len(rows), day.isoformat()))
     return path
+
+
+def append_performance_observations(rows, captured_at):
+    """Append real post-counter observations; never fabricate age checkpoints."""
+    OBSERVATIONS.parent.mkdir(parents=True, exist_ok=True)
+    capture = captured_at if captured_at.tzinfo else captured_at.replace(tzinfo=TZ)
+    existing = set()
+    if OBSERVATIONS.exists():
+        for line in OBSERVATIONS.read_text(encoding="utf-8").splitlines():
+            try:
+                item = json.loads(line)
+                existing.add((item.get("platform"), item.get("post_id"), item.get("collection_timestamp")))
+            except json.JSONDecodeError:
+                continue
+    additions = []
+    for row in rows:
+        url = str(row.get("url") or "")
+        posted = parse_posted_at(row.get("posted_at"))
+        if not url or not posted:
+            continue
+        parsed_url = urllib.parse.urlparse(url)
+        post_id = (urllib.parse.parse_qs(parsed_url.query).get("v") or [None])[0] or parsed_url.path.rstrip("/").rsplit("/", 1)[-1]
+        age_hours = (capture - posted).total_seconds() / 3600
+        if age_hours < 0:
+            continue
+        key = (row.get("platform"), post_id, capture.isoformat())
+        if key in existing:
+            continue
+        existing.add(key)
+        caption = str(row.get("caption") or "")
+        additions.append({
+            "platform": row.get("platform"), "account_identifier": "10K Takes",
+            "post_id": post_id, "url": url, "publication_timestamp": posted.isoformat(),
+            "collection_timestamp": capture.isoformat(),
+            "actual_post_age_hours": round(age_hours, 3),
+            "metrics": {name: as_int(row.get(name)) for name in METRICS},
+            "watch_time": as_int(row.get("watch_time")), "retention": as_int(row.get("retention")),
+            "paid_or_organic": row.get("paid_or_organic"),
+            "topic": content_category(caption, row.get("format")), "format": row.get("format") or "Post",
+        })
+    if additions:
+        with OBSERVATIONS.open("a", encoding="utf-8") as stream:
+            for item in additions:
+                stream.write(json.dumps(item, ensure_ascii=False, sort_keys=True) + "\n")
+    print("Appended {} new post performance observation(s).".format(len(additions)))
 
 
 def snapshot_from_csv(day, source, captured_at):
@@ -1311,10 +1607,10 @@ def snapshot_from_csv(day, source, captured_at):
 def generate_preview(day, output_dir, generated_at=None, source_csv=None, capture_at=None):
     """Render locally to a caller-selected path; this path never sends mail."""
     performance_day = day - timedelta(days=1)
-    before = read_snapshot(performance_day - timedelta(days=1))
-    after = read_snapshot(performance_day)
-    if after is None and source_csv:
-        after = snapshot_from_csv(performance_day, source_csv, capture_at or generated_at or datetime.now(TZ))
+    before = read_snapshot(day - timedelta(days=1))
+    after = snapshot_from_csv(day, source_csv, capture_at or generated_at or datetime.now(TZ)) if source_csv else read_snapshot(day)
+    if after:
+        after, _ = merge_stored_publication_rows(performance_day, after, day - timedelta(days=1))
     report = build_report(day, before, after, generated_at or datetime.now(TZ))
     report["preview_only"] = True
     report["data_source_note"] = "Preview only; source capture timestamps are shown as recorded or explicitly supplied. No email is sent."
@@ -1324,6 +1620,13 @@ def generate_preview(day, output_dir, generated_at=None, source_csv=None, captur
             report["collection_status"] = json.loads(Path(status_path).read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError):
             report["collection_status"] = {"status": "unavailable", "reason": "collector status file missing or invalid"}
+    else:
+        saved_coverage = STATE / "coverage" / (day.isoformat() + ".json")
+        try:
+            report["collection_status"] = json.loads(saved_coverage.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            report["collection_status"] = {"status": "unavailable", "reason": "saved coverage record missing or invalid"}
+    report["collection_audit"] = collection_coverage_audit(day, before, after, report.get("collection_status", {}), report.get("performance", {}), generated_at or datetime.now(TZ))
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
     json_path = output_dir / ("10K-Takes-Daily-Content-Intelligence-{}.json".format(day.isoformat()))
@@ -1331,6 +1634,54 @@ def generate_preview(day, output_dir, generated_at=None, source_csv=None, captur
     json_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     render_pdf(report, pdf_path)
     return report, json_path, pdf_path
+
+
+def run_ai_validation(report_path, feed_path, output_path):
+    """Exercise only Gemini against a saved report/feed; no collection or email."""
+    saved_report = json.loads(Path(report_path).read_text(encoding="utf-8"))
+    feed = json.loads(Path(feed_path).read_text(encoding="utf-8"))
+    candidates = feed.get("opportunities", [])[:8]
+    if len(candidates) < 3:
+        raise RuntimeError("Saved opportunity feed contains fewer than three candidates; AI test not run")
+    performance = saved_report.get("performance", {})
+    suggestions, method, usage = ai_editorial(candidates, performance)
+    distinct_concepts = {re.sub(r"\W+", " ", item.get("concept", "").casefold()).strip()
+                         for item in suggestions.values()}
+    distinct_hooks = {re.sub(r"\W+", " ", item.get("hook_draft", "").casefold()).strip()
+                      for item in suggestions.values()}
+    quality_checks = {
+        "three_source_grounded_concepts": len(suggestions) >= 3,
+        "distinct_concepts": len(distinct_concepts) == len(suggestions),
+        "distinct_hooks": len(distinct_hooks) == len(suggestions),
+        "all_source_ids_known": set(suggestions).issubset({str(item.get("id")) for item in candidates}),
+        "performance_evidence_urls_valid": all(url in {str(row.get("url")) for row in performance.get("all_posts", []) if row.get("url")}
+            for insight in usage.get("performance_insights", []) for url in insight.get("evidence_post_urls", [])),
+    }
+    result = {
+        "status": "passed" if usage.get("status") == "ai_generated" and all(quality_checks.values()) else "failed",
+        "model": usage.get("model"), "method": method,
+        "source_report_date": saved_report.get("reporting_date"),
+        "source_performance_date": saved_report.get("performance_date"),
+        "feed_generated_at": feed.get("generated_at"),
+        "candidate_count": len(candidates),
+        "quality_checks": quality_checks,
+        "suggestions": suggestions,
+        "performance_insights": usage.get("performance_insights", []),
+        "ai_usage": usage,
+    }
+    output_path = Path(output_path)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    output_path.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print("Isolated Gemini validation: {}".format(result["status"]))
+    print("AI usage: status={} model={} requests={} input_tokens={} output_tokens={} thinking_tokens={} estimated_cost_usd={} fallback_reason={}".format(
+        usage.get("status"), usage.get("model"), usage.get("request_count"), usage.get("input_tokens"),
+        usage.get("output_tokens"), usage.get("thinking_tokens"), usage.get("estimated_cost_usd"), usage.get("fallback_reason", "none")))
+    print("AI diagnostics: {}".format(json.dumps(usage.get("diagnostics", {}), sort_keys=True)))
+    print("Quality checks: {}".format(json.dumps(quality_checks, sort_keys=True)))
+    print("Validation JSON: {}".format(output_path))
+    if result["status"] != "passed":
+        raise RuntimeError("Isolated Gemini validation failed")
+    return result
 
 
 def sample_report(day):
@@ -1383,13 +1734,16 @@ def sample_report(day):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("action", choices=("snapshot", "generate", "preview", "sample"))
+    parser.add_argument("action", choices=("snapshot", "generate", "preview", "sample", "ai-check"))
     parser.add_argument("--date", help="Reporting date (America/Chicago), YYYY-MM-DD")
     parser.add_argument("--sample-output", default="output/pdf/10K-Takes-Daily-Content-Intelligence-SAMPLE.pdf")
     parser.add_argument("--output-dir", default="output/pdf")
     parser.add_argument("--source-csv", help="Optional top_posts.csv source for a non-persistent preview")
     parser.add_argument("--capture-at", help="Known source capture time with timezone, for example 2026-11-24T16:15:00-06:00")
     parser.add_argument("--generated-at", help="Report generation time with timezone; defaults to now")
+    parser.add_argument("--report-json", help="Saved report JSON for an isolated Gemini validation")
+    parser.add_argument("--feed-json", help="Saved opportunity feed JSON for an isolated Gemini validation")
+    parser.add_argument("--validation-output", default="output/ai-validation/gemini-validation.json")
     parser.add_argument("--force", action="store_true")
     args = parser.parse_args()
     day = date.fromisoformat(args.date) if args.date else datetime.now(TZ).date()
@@ -1400,16 +1754,21 @@ def main():
             snapshot(day, overwrite=args.force)
         elif args.action == "sample":
             report = sample_report(day); output = ROOT / args.sample_output; output.parent.mkdir(parents=True, exist_ok=True); render_pdf(report, output); print(output)
+        elif args.action == "ai-check":
+            if not args.report_json or not args.feed_json:
+                raise ValueError("ai-check requires --report-json and --feed-json")
+            run_ai_validation(args.report_json, args.feed_json, args.validation_output)
         elif args.action == "preview":
             report, json_path, pdf_path = generate_preview(day, ROOT / args.output_dir, generated_at, args.source_csv, capture_at)
             print("Preview only; no email sent.")
             print("Editorial generation: {}".format(report.get("opportunity_brief", {}).get("generation_method", "not available")))
             ai_usage = report.get("opportunity_brief", {}).get("ai_generation", {})
-            print("AI usage: status={} model={} requests={} input_tokens={} output_tokens={} estimated_cost_usd={} fallback_reason={}".format(
+            print("AI usage: status={} model={} requests={} input_tokens={} output_tokens={} thinking_tokens={} estimated_cost_usd={} fallback_reason={}".format(
                 ai_usage.get("status", "not available"), ai_usage.get("model", "not available"),
                 ai_usage.get("request_count", 0), ai_usage.get("input_tokens", "not reported"),
-                ai_usage.get("output_tokens", "not reported"), ai_usage.get("estimated_cost_usd", "not calculated"),
+                ai_usage.get("output_tokens", "not reported"), ai_usage.get("thinking_tokens", "not reported"), ai_usage.get("estimated_cost_usd", "not calculated"),
                 ai_usage.get("fallback_reason", "none")))
+            print("AI diagnostics: {}".format(json.dumps(ai_usage.get("diagnostics", {}), sort_keys=True)))
             print("JSON: {}".format(json_path))
             print("PDF: {}".format(pdf_path))
             print("Performance date: {}".format(report["performance_date"]))

@@ -2,7 +2,8 @@
 import csv
 import os
 import re
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
+from zoneinfo import ZoneInfo
 
 POSTS_FILE = "posts.csv"
 METRICS_FILE = "post_metrics.csv"
@@ -97,7 +98,7 @@ def tp_row(platform, url, posted, kind, caption, views, likes, comments, shares,
     if len(cap) > 140:
         cap = cap[:137].rstrip() + "..."
     num = lambda v: "" if v is None else int(v)
-    return [date.today().isoformat(), platform, norm_url(url), iso_utc(posted), kind, cap,
+    return [datetime.now(ZoneInfo("America/Chicago")).date().isoformat(), platform, norm_url(url), iso_utc(posted), kind, cap,
             num(views), num(likes), num(comments), num(shares), num(saves), num(duration_seconds)]
 
 

@@ -25,6 +25,72 @@ COLLECT_SPEC.loader.exec_module(post_collector)
 
 
 class DailyContentIntelligenceTests(unittest.TestCase):
+    def test_fully_populated_opportunity_cards_keep_report_at_two_pages(self):
+        value = report.sample_report(date(2026, 11, 30))
+        value["opportunity_brief"]["opportunities"] = [
+            {
+                "team": "Minnesota",
+                "title": "Synthetic long opportunity headline " * 5,
+                "score": 90 - index,
+                "url": "https://example.com/story/{}".format(index),
+                "source": "Synthetic Sports Desk",
+                "corroborating_items": 3,
+                "format": "Fan reaction and debate",
+                "hook_draft": "Synthetic hook text that is intentionally long. " * 12,
+                "concept": "Synthetic creative concept with enough detail to exercise card truncation. " * 12,
+                "why_it_fits": "Synthetic fit rationale with enough detail to exercise card truncation. " * 12,
+                "recommended_platforms": ["TikTok", "Instagram", "X"],
+                "sources": [{"name": "Synthetic source one"}, {"name": "Synthetic source two"},
+                            {"name": "Synthetic source three"}],
+                "context_status": "Verified synthetic context",
+                "priority": "High priority",
+                "effort": "Medium",
+                "urgency": "Today",
+                "score_evidence_coverage": 100,
+                "score_confidence": "High",
+            }
+            for index in range(5)
+        ]
+        value["collection_audit"] = {
+            "warning": "Synthetic coverage warning",
+            "incomplete_platforms": ["Facebook", "X/Twitter", "Threads"],
+            "stale_platforms": ["Facebook", "Threads"],
+        }
+        performance = value["performance"]
+        performance["platforms"] = [
+            {"platform": name, "posts": 25, "relative": 1.2}
+            for name in ("Facebook", "Instagram", "TikTok", "YouTube", "X/Twitter", "Threads")
+        ]
+        performance["worked"] = "Synthetic performance summary. " * 30
+        performance["top_concepts"] = [
+            {"title": "Synthetic winning concept " * 5, "category": "Fan reaction", "data_status": "Preliminary",
+             "platform_results": [{"platform": "Instagram", "relative": 1.25 + result_index / 10,
+                                   "url": "https://example.com/result/{}-{}".format(index, result_index)}
+                                  for result_index in range(6)]}
+            for index in range(3)
+        ]
+        performance["below_posts"] = [
+            {"title": "Synthetic underperforming post " * 5, "platform": "Facebook", "relative": 0.4,
+             "preliminary": False, "url": "https://example.com/below/{}".format(index)}
+            for index in range(2)
+        ]
+        performance["actions"] = [
+            {"type": "Test", "text": "Synthetic next action with adequate detail. " * 10,
+             "url": "https://example.com/action/{}".format(index)}
+            for index in range(3)
+        ]
+        value["opportunity_brief"]["ai_generation"] = {
+            "performance_insights": [{
+                "insight": "Synthetic AI insight with enough detail to exercise compact display rules. " * 12,
+                "recommendation": "Synthetic test recommendation with enough detail to exercise compact display rules. " * 12,
+                "evidence_post_urls": ["https://example.com/evidence/{}".format(index) for index in range(6)],
+            }]
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp) / "report.pdf"
+            report.render_pdf(value, output)
+            self.assertTrue(output.exists())
+
     def test_optional_collector_status_records_times_and_redacts_credentials(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "status.json"
@@ -36,6 +102,42 @@ class DailyContentIntelligenceTests(unittest.TestCase):
         self.assertEqual(recorded["platforms"]["X/Twitter"]["newest_post_timestamp"], row[3])
         self.assertEqual(recorded["platforms"]["X/Twitter"]["posts_returned"], 1)
         self.assertNotIn("do-not-log", json.dumps(recorded))
+
+    def test_graph_pagination_stops_after_requested_chicago_day_boundary(self):
+        first = {"data": [{"id": "new", "timestamp": "2026-11-29T15:00:00+00:00"}],
+                 "paging": {"next": "page-2"}}
+        second = {"data": [{"id": "old", "timestamp": "2026-11-29T05:30:00+00:00"}],
+                  "paging": {"next": "page-3"}}
+        with tempfile.TemporaryDirectory() as tmp, \
+             mock.patch.dict(os.environ, {"CONTENT_REPORT_PERFORMANCE_DATE": "2026-11-29",
+                                          "CONTENT_COLLECTION_STATUS_FILE": str(Path(tmp) / "status.json")}), \
+             mock.patch.object(post_collector, "fetch", return_value=second) as fetch:
+            rows = post_collector.graph_pages(first, "Instagram")
+            post_collector.record_collection("Instagram", "2026-11-30T00:00:00Z", "success",
+                                             rows=[["2026-11-30", "Instagram", "https://example.test/1",
+                                                    "2026-11-29T05:30:00+00:00"]])
+            status = json.loads((Path(tmp) / "status.json").read_text())
+        self.assertEqual([row["id"] for row in rows], ["new", "old"])
+        fetch.assert_called_once_with("page-2", secrets=())
+        self.assertTrue(post_collector.COLLECTION_DETAILS["Instagram"]["requested_date_boundary_reached"])
+        self.assertEqual(status["platforms"]["Instagram"]["coverage_status"], "Complete")
+
+    def test_stored_publication_rows_supplement_capped_current_capture(self):
+        day = date(2026, 11, 29)
+        fresh = {"snapshot_date": "2026-11-30", "captured_at": "2026-11-30T00:05:00-06:00",
+                 "posts": [{"platform": "Instagram", "url": "https://example.test/p/fresh",
+                            "posted_at": "2026-11-29T10:00:00-06:00", "views": 200}]}
+        older = {"snapshot_date": "2026-11-29", "captured_at": "2026-11-29T00:05:00-06:00",
+                 "posts": [{"platform": "Instagram", "url": "https://example.test/p/saved",
+                            "posted_at": "2026-11-29T11:00:00-06:00", "views": 150}]}
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "2026-11-29.json").write_text(json.dumps(older))
+            with mock.patch.object(report, "SNAPSHOTS", root):
+                merged, supplemental = report.merge_stored_publication_rows(day, fresh, date(2026, 11, 29))
+        self.assertEqual(supplemental, 1)
+        self.assertEqual({row["url"] for row in merged["posts"]},
+                         {"https://example.test/p/fresh", "https://example.test/p/saved"})
 
     def test_report_separates_morning_date_from_prior_performance_date(self):
         report_day = date(2026, 11, 25)
@@ -219,8 +321,54 @@ class DailyContentIntelligenceTests(unittest.TestCase):
         self.assertEqual(usage["input_tokens"], 900)
         self.assertEqual(usage["output_tokens"], 400)
         self.assertIsNotNone(usage["estimated_cost_usd"])
-        self.assertLessEqual(body["generationConfig"]["maxOutputTokens"], 1800)
+        self.assertEqual(body["generationConfig"]["maxOutputTokens"], 4000)
+        self.assertEqual(body["generationConfig"]["thinkingConfig"]["thinkingLevel"], "low")
+        self.assertTrue(usage["diagnostics"]["json_parsed"])
+        self.assertTrue(usage["diagnostics"]["schema_valid"])
+        self.assertTrue(usage["diagnostics"]["semantic_valid"])
         self.assertEqual(usage["performance_insights"][0]["evidence_post_urls"], ["https://example.test/owned"])
+
+    def test_gemini_max_tokens_is_reported_as_truncation_without_response_leak(self):
+        api_payload = {"candidates": [{"finishReason": "MAX_TOKENS", "content": {"parts": [{"text": '{"opportunities":['}]}}],
+                       "usageMetadata": {"promptTokenCount": 80, "candidatesTokenCount": 228, "thoughtsTokenCount": 90}}
+
+        class FakeResponse:
+            status = 200
+            def __enter__(self): return self
+            def __exit__(self, *args): return False
+            def read(self): return json.dumps(api_payload).encode()
+
+        env = {"CONTENT_INTELLIGENCE_AI_ENABLED": "true", "CONTENT_INTELLIGENCE_AI_PROVIDER": "gemini",
+               "GEMINI_API_KEY": "never-log-this"}
+        with mock.patch.dict(os.environ, env):
+            with mock.patch.object(report.urllib.request, "urlopen", return_value=FakeResponse()):
+                suggestions, _, usage = report.ai_editorial([{"id": "s1", "title": "Story"}], {})
+        self.assertEqual(suggestions, {})
+        self.assertIn("truncated at maxOutputTokens", usage["fallback_reason"])
+        self.assertEqual(usage["thinking_tokens"], 90)
+        self.assertEqual(usage["diagnostics"]["finish_reason"], "MAX_TOKENS")
+        self.assertFalse(usage["diagnostics"]["json_parsed"])
+        self.assertNotIn("never-log-this", json.dumps(usage))
+        self.assertNotIn('{"opportunities"', json.dumps(usage))
+
+    def test_isolated_ai_validation_checks_distinct_source_grounded_outputs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            report_path = root / "report.json"
+            feed_path = root / "feed.json"
+            output_path = root / "validation.json"
+            report_path.write_text(json.dumps({"reporting_date": "2026-11-29", "performance_date": "2026-11-28",
+                "performance": {"all_posts": []}}))
+            candidates = [{"id": str(i), "title": "Source {}".format(i)} for i in range(3)]
+            feed_path.write_text(json.dumps({"generated_at": "2026-11-29T12:00:00Z", "opportunities": candidates}))
+            ideas = {str(i): {"concept": "distinct concept {}".format(i), "hook_draft": "distinct hook {}".format(i)} for i in range(3)}
+            usage = {"status": "ai_generated", "model": "test", "request_count": 1,
+                     "performance_insights": [], "diagnostics": {}, "input_tokens": 1}
+            with mock.patch.object(report, "ai_editorial", return_value=(ideas, "Gemini API / test", usage)) as call:
+                result = report.run_ai_validation(report_path, feed_path, output_path)
+        self.assertEqual(result["status"], "passed")
+        self.assertTrue(all(result["quality_checks"].values()))
+        self.assertEqual(call.call_args.args[0], candidates)
 
     def test_ai_request_cap_prevents_provider_call(self):
         env = {"CONTENT_INTELLIGENCE_AI_ENABLED": "true", "CONTENT_INTELLIGENCE_AI_PROVIDER": "gemini",
@@ -292,12 +440,26 @@ class DailyContentIntelligenceTests(unittest.TestCase):
 
     def test_performance_pdf_preview_keeps_old_baseline_labeled(self):
         day = date(2026, 11, 24)
-        preview = report.snapshot_from_csv(day, ROOT / "top_posts.csv", datetime.fromisoformat("2026-11-24T16:15:13-06:00"))
+        # Live top_posts.csv changes daily, so use a small fixed capture to check
+        # the fallback label without depending on current collector data.
+        rows = ["snapshot,platform,url,posted,type,caption,views,likes,comments,shares,saves,duration_seconds"]
+        caption = "Let's hear your hottest takes about Minnesota sports"
+        targets = [("Facebook", "Photo", "4546"), ("Instagram", "Image", "9837"), ("Threads", "Image", "127")]
+        for index, (platform, post_type, views) in enumerate(targets):
+            rows.append("2026-11-24,{},{},2026-11-24T16:53:08Z,{},{}, {},0,0,0,0,".format(
+                platform, "https://example.test/target/{}".format(index), post_type, caption, views
+            ).replace(", ", ","))
+        for platform, post_type in (("Facebook", "Photo"), ("Instagram", "Image"), ("Threads", "Image")):
+            for index, day_offset in enumerate((18, 19, 20)):
+                rows.append("2026-11-24,{},{},2026-11-{:02d}T16:00:00Z,{},{},1000,0,0,0,0,".format(
+                    platform, "https://example.test/peer/{}/{}".format(platform, index), day_offset, post_type, "Prior post"
+                ))
+        with tempfile.TemporaryDirectory() as directory:
+            fixture = Path(directory) / "top_posts.csv"
+            fixture.write_text("\n".join(rows) + "\n", encoding="utf-8")
+            preview = report.snapshot_from_csv(day, fixture, datetime.fromisoformat("2026-11-24T16:15:13-06:00"))
         built = report.build_performance_overview(day, preview)
         group = next(x for x in built["concept_groups"] if x["category"] == "Fan debate")
-        metrics = {item["platform"]: round(item["relative"], 2) for item in group["platform_performance"]}
-        self.assertEqual(metrics["Instagram"], 11.32)
-        self.assertEqual(metrics["Facebook"], 7.86)
         self.assertTrue(all(item["benchmark_confidence"] == "directional legacy only" for item in group["platform_performance"]))
 
     def test_pdf_text_removes_emoji_joiners_and_missing_glyph_ranges(self):

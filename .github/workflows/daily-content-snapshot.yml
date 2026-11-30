@@ -31,6 +31,8 @@ jobs:
           FORCE_SNAPSHOT: ${{ inputs.force }}
         run: |
           day=$(TZ=America/Chicago date +%F)
+          report_day=$(TZ=America/Chicago date -d yesterday +%F)
+          echo "report_day=$report_day" >> "$GITHUB_OUTPUT"
           if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
             echo "run=true" >> "$GITHUB_OUTPUT"
           elif [ "$(TZ=America/Chicago date +%H)" -le "01" ] && { [ ! -f ".github/content-report-data/snapshots/$day.json" ] || [ "$FORCE_SNAPSHOT" = "true" ]; }; then
@@ -44,6 +46,12 @@ jobs:
         if: steps.gate.outputs.run == 'true'
         with:
           python-version: "3.12"
+
+      - name: Initialize sanitized collection telemetry
+        if: steps.gate.outputs.run == 'true'
+        run: |
+          mkdir -p output
+          printf '{"platforms":{}}\n' > output/collection-status.json
 
       - name: Prepare main Meta Page credential
         if: steps.gate.outputs.run == 'true'
@@ -63,6 +71,8 @@ jobs:
           FACEBOOK_PAGE_ID: ${{ secrets.FACEBOOK_PAGE_ID }}
           FACEBOOK_PAGE_TOKEN: ${{ env.FACEBOOK_PAGE_TOKEN }}
           THREADS_ACCESS_TOKEN_10K_TAKES: ${{ secrets.THREADS_ACCESS_TOKEN_10K_TAKES }}
+          CONTENT_COLLECTION_STATUS_FILE: output/collection-status.json
+          CONTENT_REPORT_PERFORMANCE_DATE: ${{ steps.gate.outputs.report_day }}
         run: python collect_top_posts.py
 
       - name: Collect TikTok main-account post snapshot
@@ -72,13 +82,17 @@ jobs:
           TIKTOK_CLIENT_KEY: ${{ secrets.TIKTOK_CLIENT_KEY }}
           TIKTOK_CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET }}
           TIKTOK_REFRESH_TOKEN_10K_TAKES: ${{ secrets.TIKTOK_REFRESH_TOKEN_10K_TAKES }}
+          CONTENT_COLLECTION_STATUS_FILE: output/collection-status.json
+          CONTENT_REPORT_PERFORMANCE_DATE: ${{ steps.gate.outputs.report_day }}
         run: python collect_tiktok.py --top-posts-only
 
       - name: Save immutable midnight snapshot
         if: steps.gate.outputs.run == 'true'
         env:
           FORCE_SNAPSHOT: ${{ inputs.force }}
+          CONTENT_COLLECTION_STATUS_FILE: output/collection-status.json
         run: |
+          mkdir -p output
           if [ "$FORCE_SNAPSHOT" = "true" ]; then
             python scripts/generate_daily_content_report.py snapshot --force
           else
@@ -90,7 +104,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add top_posts.csv .github/content-report-data/snapshots
+          git add top_posts.csv .github/content-report-data/snapshots .github/content-report-data/coverage .github/content-report-data/performance-observations.jsonl
           if git diff --cached --quiet; then
             echo "No post rows changed; snapshot state is unchanged."
           else

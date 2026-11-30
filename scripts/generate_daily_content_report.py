@@ -3,16 +3,23 @@
 import argparse
 import base64
 import csv
+import importlib.util
 import json
 import os
 import statistics
 import sys
 import time as time_module
 import urllib.error
+from urllib.parse import parse_qs, urlparse
 import urllib.request
 from datetime import date, datetime, time, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
+
+_HANDOFF_SPEC = importlib.util.spec_from_file_location(
+    "daily_report_file_handoff", Path(__file__).resolve().with_name("report_file_handoff.py"))
+HANDOFF = importlib.util.module_from_spec(_HANDOFF_SPEC)
+_HANDOFF_SPEC.loader.exec_module(HANDOFF)
 
 ROOT = Path(__file__).resolve().parents[1]
 STATE = ROOT / ".github" / "content-report-data"
@@ -25,6 +32,7 @@ MEASUREMENTS = {
     "X/Twitter": "impressions", "YouTube": "views", "Threads": "views",
 }
 METRICS = ("views", "likes", "comments", "shares", "saves")
+OBSERVATIONS = STATE / "performance-observations.jsonl"
 
 
 def reporting_date(now=None):
@@ -374,10 +382,65 @@ def snapshot(day, source=ROOT / "top_posts.csv", captured_at=None, overwrite=Fal
             for metric in METRICS:
                 post[metric] = as_int(post.get(metric))
             rows.append(post)
-    value = {"snapshot_date": day.isoformat(), "captured_at": (captured_at or datetime.now(TZ)).isoformat(), "posts": rows}
+    capture = captured_at or datetime.now(TZ)
+    value = {"snapshot_date": day.isoformat(), "captured_at": capture.isoformat(), "posts": rows}
     path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    append_performance_observations(rows, capture)
+    coverage_path = os.environ.get("CONTENT_COLLECTION_STATUS_FILE", "").strip()
+    if coverage_path and Path(coverage_path).exists():
+        target = STATE / "coverage" / (day.isoformat() + ".json")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(Path(coverage_path).read_text(encoding="utf-8"), encoding="utf-8")
     print("Saved {} post rows for {}.".format(len(rows), day.isoformat()))
     return path
+
+
+def append_performance_observations(rows, captured_at):
+    """Append observed counters with their real timestamps; no synthetic age samples."""
+    OBSERVATIONS.parent.mkdir(parents=True, exist_ok=True)
+    capture = captured_at if captured_at.tzinfo else captured_at.replace(tzinfo=TZ)
+    seen = set()
+    if OBSERVATIONS.exists():
+        for line in OBSERVATIONS.read_text(encoding="utf-8").splitlines():
+            try:
+                item = json.loads(line)
+                seen.add((item.get("platform"), item.get("post_id"), item.get("collection_timestamp")))
+            except json.JSONDecodeError:
+                continue
+    additions = []
+    for row in rows:
+        url = str(row.get("url") or "")
+        posted = row.get("posted_at")
+        try:
+            published = datetime.fromisoformat(str(posted).replace("Z", "+00:00"))
+            if published.tzinfo is None:
+                continue
+        except (TypeError, ValueError):
+            continue
+        parsed_url = urlparse(url)
+        post_id = (parse_qs(parsed_url.query).get("v") or [None])[0] or parsed_url.path.rstrip("/").rsplit("/", 1)[-1]
+        age_hours = (capture - published).total_seconds() / 3600
+        if age_hours < 0:
+            continue
+        key = (row.get("platform"), post_id, capture.isoformat())
+        if not url or key in seen:
+            continue
+        seen.add(key)
+        additions.append({
+            "platform": row.get("platform"), "account_identifier": "10K Takes", "post_id": post_id,
+            "url": url, "publication_timestamp": published.isoformat(),
+            "collection_timestamp": capture.isoformat(),
+            "actual_post_age_hours": round(age_hours, 3),
+            "metrics": {name: as_int(row.get(name)) for name in METRICS},
+            "watch_time": as_int(row.get("watch_time")), "retention": as_int(row.get("retention")),
+            "paid_or_organic": row.get("paid_or_organic"),
+            "topic": str(row.get("caption") or "")[:160], "format": row.get("format") or "Post",
+        })
+    if additions:
+        with OBSERVATIONS.open("a", encoding="utf-8") as stream:
+            for item in additions:
+                stream.write(json.dumps(item, ensure_ascii=False, sort_keys=True) + "\n")
+    print("Appended {} new post performance observation(s).".format(len(additions)))
 
 
 def sample_report(day):
@@ -409,7 +472,69 @@ def sample_report(day):
     return report
 
 
-def deliver(day, status_path, pdf_path, authorized_resend=False):
+def prepare_delivery_payload(day, pdf_path, report_json_path, daily_intelligence=False,
+                             attachment_filename=None):
+    """Build and validate the exact attachment/email payload, without sending it."""
+    api_key = os.environ.get("RESEND_API_KEY", "").strip()
+    recipient = (os.environ.get("DAILY_CONTENT_REPORT_TO", "").strip() or os.environ.get("OPPORTUNITIES_EMAIL_TO", "").strip())
+    sender = os.environ.get("RESEND_FROM", "").strip()
+    missing = [name for name, value in (("RESEND_API_KEY", api_key),
+                                        ("DAILY_CONTENT_REPORT_TO or OPPORTUNITIES_EMAIL_TO", recipient),
+                                        ("RESEND_FROM", sender)) if not value]
+    if missing:
+        raise RuntimeError("Delivery configuration is incomplete: " + ", ".join(missing))
+    pdf_bytes = Path(pdf_path).read_bytes()
+    if not pdf_bytes:
+        raise RuntimeError("PDF attachment is empty")
+    try:
+        saved_report = json.loads(Path(report_json_path).read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as error:
+        raise RuntimeError("Report JSON is unreadable: " + str(error))
+    if saved_report.get("reporting_date") != day.isoformat():
+        raise RuntimeError("Report JSON date does not match the requested delivery date")
+    window = saved_report.get("window", {})
+    material_gaps = [note.rstrip(".") for note in saved_report.get("measurement_notes", [])
+                     if any(term in note.casefold() for term in ("missing", "unavailable", "does not include", "require"))]
+    gap_text = "; ".join(material_gaps[:3]) if material_gaps else "No major gap was detected in the available feeds; coverage is not a full-account guarantee"
+    if daily_intelligence:
+        email_body = ("Your daily content intelligence report is attached.\n\nInside:\n"
+                      "- Today's top content opportunities.\n"
+                      "- Yesterday's content performance.\n"
+                      "- Winning creative concepts.\n"
+                      "- Recommended next actions.")
+        if not window.get("start_capture") or not window.get("end_capture"):
+            # Editorial recommendations may still be useful when the snapshot
+            # workflow missed its capture window, but no performance change can
+            # be calculated without both daily captures. The PDF also reports
+            # collection freshness and platform coverage on its performance page.
+            email_body += ("\n\nPerformance data warning: one or both daily snapshots are missing. "
+                           "Platform performance changes are unavailable for this report.")
+        elif saved_report.get("collection_audit", {}).get("warning"):
+            email_body += ("\n\nPerformance data warning: collection coverage is incomplete or stale. "
+                           "Review the report's collection notes before comparing platform results.")
+        subject = "10K Takes Daily Content Intelligence | " + day.strftime("%B %-d, %Y")
+        filename = attachment_filename or "10K-Takes-Daily-Content-Intelligence-{}.pdf".format(day.isoformat())
+    else:
+        email_body = "Attached is the 10K Takes daily content report for yesterday. Reporting date: {}. Material data gaps: {}.".format(day.strftime("%A, %B %-d, %Y"), gap_text)
+        subject = "10K Takes Daily Content Report - " + day.strftime("%B %-d, %Y")
+        filename = attachment_filename or "10K_Takes_Daily_Content_Report_{}.pdf".format(day.isoformat())
+    encoded = base64.b64encode(pdf_bytes).decode("ascii")
+    payload = json.dumps({"from": sender, "to": [x.strip() for x in recipient.split(",") if x.strip()],
+                          "subject": subject, "text": email_body,
+                          "attachments": [{"filename": filename, "content": encoded}]}).encode()
+    if not json.loads(payload).get("attachments", [{}])[0].get("content"):
+        raise RuntimeError("Attachment encoding validation failed")
+    if not daily_intelligence and (not window.get("start_capture") or not window.get("end_capture")):
+        raise RuntimeError("Attachment files were readable and encoded, but both daily snapshots are required before email delivery.")
+    if daily_intelligence and (not window.get("start_capture") or not window.get("end_capture")):
+        audit = saved_report.get("collection_audit", {})
+        if not audit.get("warning"):
+            raise RuntimeError("Daily Content Intelligence cannot be delivered without snapshots unless the report explicitly warns about missing collection data.")
+    return payload, filename, len(pdf_bytes), len(encoded), len(recipient.split(","))
+
+
+def deliver(day, status_path, pdf_path, authorized_resend=False, daily_intelligence=False,
+            report_json_path=None, attachment_filename=None):
     status = json.loads(status_path.read_text(encoding="utf-8")) if status_path.exists() else {"state": "ready", "reporting_date": day.isoformat()}
     state = status.get("state")
     if state == "sent" and not authorized_resend:
@@ -417,38 +542,25 @@ def deliver(day, status_path, pdf_path, authorized_resend=False):
     if state in ("sending", "delivery_unknown") and not authorized_resend:
         print("Delivery state is ambiguous; check the Resend dashboard before authorizing a resend."); return
     api_key = os.environ.get("RESEND_API_KEY", "").strip()
-    recipient = (os.environ.get("DAILY_CONTENT_REPORT_TO", "").strip() or os.environ.get("OPPORTUNITIES_EMAIL_TO", "").strip())
-    sender = os.environ.get("RESEND_FROM", "").strip()
-    if not api_key or not recipient or not sender:
-        status.update({"state": "needs_configuration", "updated_at": datetime.now(timezone.utc).isoformat(), "missing": [key for key, value in (("RESEND_API_KEY", api_key), ("DAILY_CONTENT_REPORT_TO or OPPORTUNITIES_EMAIL_TO", recipient), ("RESEND_FROM", sender)) if not value]})
+    missing = [key for key, value in (("RESEND_API_KEY", api_key),
+               ("DAILY_CONTENT_REPORT_TO or OPPORTUNITIES_EMAIL_TO", os.environ.get("DAILY_CONTENT_REPORT_TO", "").strip() or os.environ.get("OPPORTUNITIES_EMAIL_TO", "").strip()),
+               ("RESEND_FROM", os.environ.get("RESEND_FROM", "").strip())) if not value]
+    if missing:
+        status.update({"state": "needs_configuration", "updated_at": datetime.now(timezone.utc).isoformat(), "missing": missing})
         status_path.write_text(json.dumps(status, indent=2) + "\n", encoding="utf-8")
         print("Report generated but not emailed. Configure the listed existing Resend settings."); return
+    report_json_path = report_json_path or report_paths(day)[1]
     try:
-        attachment = base64.b64encode(pdf_path.read_bytes()).decode("ascii")
-    except OSError as error:
-        raise RuntimeError("Saved PDF attachment is unavailable: " + str(error))
+        payload, filename, pdf_size, encoded_size, recipient_count = prepare_delivery_payload(
+            day, pdf_path, report_json_path, daily_intelligence, attachment_filename)
+    except (OSError, ValueError, RuntimeError) as error:
+        raise RuntimeError("Pre-delivery validation failed: " + str(error))
+    print("Pre-delivery payload validated: PDF={} bytes, encoded_attachment={} bytes, recipients={}.".format(
+        pdf_size, encoded_size, recipient_count))
     attempt = int(status.get("attempt", 0)) + 1
     idem = "10k-daily-content-report-{}-{}".format(day.isoformat(), attempt if authorized_resend else 1)
     status.update({"state": "sending", "attempt": attempt, "updated_at": datetime.now(timezone.utc).isoformat(), "idempotency_key": idem})
     status_path.write_text(json.dumps(status, indent=2) + "\n", encoding="utf-8")
-    saved_report = {}
-    try:
-        saved_report = json.loads(report_paths(day)[1].read_text(encoding="utf-8"))
-    except OSError:
-        pass
-    window = saved_report.get("window", {})
-    if not window.get("start_capture") or not window.get("end_capture"):
-        status.update({"state": "delivery_blocked", "error": "Both daily snapshots are required before email delivery.", "updated_at": datetime.now(timezone.utc).isoformat()})
-        status_path.write_text(json.dumps(status, indent=2) + "\n", encoding="utf-8")
-        raise RuntimeError("Report email blocked: one or both daily snapshots are missing. Generate a preview after both snapshots are saved.")
-    material_gaps = [note.rstrip(".") for note in saved_report.get("measurement_notes", [])
-                     if any(term in note.casefold() for term in ("missing", "unavailable", "does not include", "require"))]
-    gap_text = "; ".join(material_gaps[:3]) if material_gaps else "No major gap was detected in the available feeds; coverage is not a full-account guarantee"
-    email_body = "Attached is the 10K Takes daily content report for yesterday. Reporting date: {}. Material data gaps: {}.".format(day.strftime("%A, %B %-d, %Y"), gap_text)
-    payload = json.dumps({"from": sender, "to": [x.strip() for x in recipient.split(",") if x.strip()],
-                         "subject": "10K Takes Daily Content Report - " + day.strftime("%B %-d, %Y"),
-                         "text": email_body,
-                         "attachments": [{"filename": "10K_Takes_Daily_Content_Report_{}.pdf".format(day.isoformat()), "content": attachment}]}).encode()
     request = urllib.request.Request(
         "https://api.resend.com/emails",
         data=payload,
@@ -496,12 +608,13 @@ def deliver(day, status_path, pdf_path, authorized_resend=False):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("action", choices=("snapshot", "generate", "deliver", "sample"))
+    parser.add_argument("action", choices=("snapshot", "generate", "deliver", "deliver-intelligence", "validate-intelligence", "sample"))
     parser.add_argument("--date", help="Reporting date (America/Chicago), YYYY-MM-DD")
     parser.add_argument("--sample-output", default="output/pdf/10K_Takes_Daily_Content_Report_SAMPLE.pdf")
     parser.add_argument("--preview", action="store_true", help="Generate/save only; never email")
     parser.add_argument("--authorized-resend", action="store_true")
     parser.add_argument("--force", action="store_true")
+    parser.add_argument("--manifest", help="Generator-produced report manifest for Daily Content Intelligence delivery")
     args = parser.parse_args()
     day = date.fromisoformat(args.date) if args.date else (datetime.now(TZ).date() if args.action == "snapshot" else reporting_date())
     try:
@@ -509,6 +622,31 @@ def main():
             snapshot(day, overwrite=args.force)
         elif args.action == "sample":
             report = sample_report(day); output = ROOT / args.sample_output; output.parent.mkdir(parents=True, exist_ok=True); render_pdf(report, output); print(output)
+        elif args.action == "deliver-intelligence":
+            if not args.manifest:
+                raise RuntimeError("Daily Content Intelligence delivery requires the generator's report manifest.")
+            resolved = HANDOFF.validate_manifest(args.manifest, day)
+            deliver(day, resolved["status_path"], resolved["pdf_path"], args.authorized_resend,
+                    daily_intelligence=True, report_json_path=resolved["json_path"],
+                    attachment_filename=resolved["manifest"]["pdf"]["filename"])
+        elif args.action == "validate-intelligence":
+            if not args.manifest:
+                raise RuntimeError("Daily Content Intelligence validation requires the generator's report manifest.")
+            resolved = HANDOFF.validate_manifest(args.manifest, day)
+            state = resolved["status"].get("state")
+            if state == "sent":
+                raise RuntimeError("A report for this date is already sent; no email will be sent.")
+            if state in ("sending", "delivery_unknown"):
+                raise RuntimeError("Delivery state is ambiguous; check Resend before any resend.")
+            if state not in ("ready", "needs_configuration", "delivery_failed", "delivery_blocked"):
+                raise RuntimeError("Report delivery status does not permit a controlled send.")
+            HANDOFF.log_validation(resolved)
+            payload, filename, pdf_size, encoded_size, recipient_count = prepare_delivery_payload(
+                day, resolved["pdf_path"], resolved["json_path"], True,
+                resolved["manifest"]["pdf"]["filename"])
+            print("No-email handoff validation passed: report_date={} performance_date={} filename={} pages={} pdf_bytes={} encoded_attachment_bytes={} recipient_count={}. Resend was not called.".format(
+                resolved["manifest"]["report_date"], resolved["manifest"]["performance_date"],
+                filename, resolved["page_count"], pdf_size, encoded_size, recipient_count))
         else:
             report, json_path, pdf_path, status_path = load_or_create(day, args.force)
             print("Saved report {} using {} publication-cohort post(s).".format(json_path, report["publication_cohort_total"]))

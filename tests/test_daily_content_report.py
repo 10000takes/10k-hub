@@ -52,7 +52,8 @@ class DailyReportTests(unittest.TestCase):
             snapshot_root = Path(tmp)
             path = snapshot_root / (day.isoformat() + ".json")
             path.write_text(json.dumps({"snapshot_date": "2026-11-10", "posts": []}))
-            with mock.patch.object(report, "SNAPSHOTS", snapshot_root):
+            with mock.patch.object(report, "SNAPSHOTS", snapshot_root), \
+                 mock.patch.object(report, "OBSERVATIONS", snapshot_root / "performance-observations.jsonl"):
                 with self.assertRaises(ValueError):
                     report.read_snapshot(day)
                 path.unlink()
@@ -66,6 +67,22 @@ class DailyReportTests(unittest.TestCase):
                 saved = report.read_snapshot(day)
                 self.assertEqual(len(saved["posts"]), 1)
                 self.assertEqual(saved["posts"][0]["views"], 20)
+
+    def test_performance_observations_keep_actual_age_and_are_idempotent(self):
+        captured = datetime(2026, 11, 30, 7, 0, tzinfo=report.TZ)
+        post = row(platform="YouTube", url="https://youtube.com/watch?v=video-123",
+                   posted_at="2026-11-30T06:00:00-06:00", views=120)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "observations.jsonl"
+            with mock.patch.object(report, "OBSERVATIONS", path):
+                report.append_performance_observations([post, post], captured)
+                report.append_performance_observations([post], captured)
+            records = [json.loads(line) for line in path.read_text().splitlines()]
+        self.assertEqual(len(records), 1)
+        self.assertEqual(records[0]["post_id"], "video-123")
+        self.assertEqual(records[0]["collection_timestamp"], captured.isoformat())
+        self.assertEqual(records[0]["actual_post_age_hours"], 1.0)
+        self.assertEqual(records[0]["metrics"]["views"], 120)
 
     @mock.patch.object(report, "read_snapshot", return_value=None)
     def test_publication_cohort_uses_since_publication_totals_not_lifetime_comparison(self, _read):
@@ -119,7 +136,7 @@ class DailyReportTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             status_path, pdf_path = Path(tmp) / "status.json", Path(tmp) / "report.pdf"
             report_json = Path(tmp) / "report.json"
-            report_json.write_text(json.dumps({"window": {"start_capture": "2026-11-11T00:05:00-06:00", "end_capture": "2026-11-12T00:05:00-06:00"}, "measurement_notes": ["No complete account-wide total is available."]}))
+            report_json.write_text(json.dumps({"reporting_date": day.isoformat(), "performance_date": "2026-11-10", "window": {"start_capture": "2026-11-11T00:05:00-06:00", "end_capture": "2026-11-12T00:05:00-06:00"}, "measurement_notes": ["No complete account-wide total is available."]}))
             status_path.write_text(json.dumps({"state": "ready"}))
             pdf_path.write_bytes(b"sample attachment")
             def fake_send(request, timeout):
@@ -146,7 +163,7 @@ class DailyReportTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             status_path, pdf_path = Path(tmp) / "status.json", Path(tmp) / "report.pdf"
             report_json = Path(tmp) / "report.json"
-            report_json.write_text(json.dumps({"window": {"start_capture": "2026-11-11T00:05:00-06:00", "end_capture": "2026-11-12T00:05:00-06:00"}, "measurement_notes": ["No complete account-wide total is available."]}))
+            report_json.write_text(json.dumps({"reporting_date": day.isoformat(), "performance_date": "2026-11-10", "window": {"start_capture": "2026-11-11T00:05:00-06:00", "end_capture": "2026-11-12T00:05:00-06:00"}, "measurement_notes": ["No complete account-wide total is available."]}))
             status_path.write_text(json.dumps({"state": "ready"}))
             pdf_path.write_bytes(b"sample attachment")
             headers = []
