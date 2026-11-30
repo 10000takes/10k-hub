@@ -19,9 +19,24 @@ OPP_SPEC = importlib.util.spec_from_file_location(
 )
 opportunity_generator = importlib.util.module_from_spec(OPP_SPEC)
 OPP_SPEC.loader.exec_module(opportunity_generator)
+COLLECT_SPEC = importlib.util.spec_from_file_location("collect_top_posts", ROOT / "collect_top_posts.py")
+post_collector = importlib.util.module_from_spec(COLLECT_SPEC)
+COLLECT_SPEC.loader.exec_module(post_collector)
 
 
 class DailyContentIntelligenceTests(unittest.TestCase):
+    def test_optional_collector_status_records_times_and_redacts_credentials(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "status.json"
+            row = ["2026-11-29", "X/Twitter", "https://x.test/1", "2026-11-29T12:00:00Z"]
+            with mock.patch.dict(os.environ, {"CONTENT_COLLECTION_STATUS_FILE": str(path), "X_BEARER_TOKEN": "do-not-log"}):
+                post_collector.record_collection("X/Twitter", "2026-11-29T11:59:00Z", "success", rows=[row])
+                post_collector.record_collection("Instagram", "2026-11-29T11:58:00Z", "failed", error="bad do-not-log")
+            recorded = json.loads(path.read_text())
+        self.assertEqual(recorded["platforms"]["X/Twitter"]["newest_post_timestamp"], row[3])
+        self.assertEqual(recorded["platforms"]["X/Twitter"]["posts_returned"], 1)
+        self.assertNotIn("do-not-log", json.dumps(recorded))
+
     def test_report_separates_morning_date_from_prior_performance_date(self):
         report_day = date(2026, 11, 25)
         capture = {"snapshot_date": "2026-11-24", "captured_at": "2026-11-24T16:00:00-06:00",
@@ -139,9 +154,11 @@ class DailyContentIntelligenceTests(unittest.TestCase):
 
     def test_ai_editorial_is_opt_in_and_falls_back_without_key(self):
         with mock.patch.dict(os.environ, {"CONTENT_INTELLIGENCE_AI_ENABLED": "true"}, clear=True):
-            suggestions, method = report.ai_editorial([{"id": "x", "title": "Story"}], {})
+            suggestions, method, usage = report.ai_editorial([{"id": "x", "title": "Story"}], {})
         self.assertEqual(suggestions, {})
         self.assertIn("fallback", method)
+        self.assertEqual(usage["status"], "fallback")
+        self.assertIn("GEMINI_API_KEY", usage["fallback_reason"])
 
     def test_ai_request_receives_story_excerpt_and_is_schema_constrained(self):
         suggestions = [{"source_id": str(i), "short_title": "Short story {}".format(i),
@@ -149,7 +166,7 @@ class DailyContentIntelligenceTests(unittest.TestCase):
                         "format": "Fan skit", "opening_hook": "Minnesota fans, how would you react to this?",
                         "resonance_reason": "It connects a current Minnesota story to a familiar fan reaction.",
                         "platforms": ["Instagram"]} for i in range(3)]
-        response_bytes = json.dumps({"output_text": json.dumps({"opportunities": suggestions})}).encode()
+        response_bytes = json.dumps({"output_text": json.dumps({"opportunities": suggestions, "performance_insights": []})}).encode()
 
         class FakeResponse:
             def __enter__(self): return self
@@ -161,20 +178,25 @@ class DailyContentIntelligenceTests(unittest.TestCase):
                   "url": "https://news.test/{}".format(i), "source": "Publisher"} for i in range(3)]
         with mock.patch.dict(os.environ, {"CONTENT_INTELLIGENCE_AI_ENABLED": "true", "CONTENT_INTELLIGENCE_AI_PROVIDER": "openai", "OPENAI_API_KEY": "test-only"}):
             with mock.patch.object(report.urllib.request, "urlopen", return_value=FakeResponse()) as urlopen:
-                accepted, method = report.ai_editorial(items, {"all_posts": []})
+                accepted, method, usage = report.ai_editorial(items, {"all_posts": []})
         body = json.loads(urlopen.call_args.args[0].data.decode())
         self.assertFalse(body["store"])
         self.assertIn("Publisher excerpt gives additional sourced context 1.", body["input"][0]["content"])
         self.assertEqual(len(accepted), 3)
         self.assertIn("OpenAI Responses API", method)
+        self.assertEqual(usage["request_count"], 1)
 
     def test_existing_gemini_provider_accepts_structured_json_without_logging_key(self):
         result = {"opportunities": [{"source_id": str(i), "short_title": "Short story {}".format(i),
                   "concept": "Create a story-specific Minnesota fan skit with a clear audience action {}.".format(i),
                   "format": "Fan skit", "opening_hook": "Minnesota fans, what would you do here?",
                   "resonance_reason": "This gives fans a clear, familiar reaction to share.", "platforms": ["Instagram"]}
-                  for i in range(3)]}
-        payload = {"candidates": [{"content": {"parts": [{"text": json.dumps(result)}]}}]}
+                  for i in range(3)],
+                  "performance_insights": [{"insight": "Cross-posted question-led clips show strong relative views in this sample.",
+                      "evidence_post_urls": ["https://example.test/owned"],
+                      "recommendation": "Repeat the concept once with a distinct opening and compare matched-age results."}]}
+        payload = {"candidates": [{"content": {"parts": [{"text": json.dumps(result)}]}}],
+                   "usageMetadata": {"promptTokenCount": 900, "candidatesTokenCount": 400, "totalTokenCount": 1300}}
 
         class FakeResponse:
             headers = {}
@@ -185,7 +207,8 @@ class DailyContentIntelligenceTests(unittest.TestCase):
         items = [{"id": str(i), "title": "Story title {}".format(i), "description": "Public excerpt {}".format(i)} for i in range(3)]
         with mock.patch.dict(os.environ, {"CONTENT_INTELLIGENCE_AI_ENABLED": "true", "CONTENT_INTELLIGENCE_AI_PROVIDER": "gemini", "GEMINI_API_KEY": "test-only"}):
             with mock.patch.object(report.urllib.request, "urlopen", return_value=FakeResponse()) as urlopen:
-                approved, method = report.ai_editorial(items, {})
+                approved, method, usage = report.ai_editorial(items, {"all_posts": [{"url": "https://example.test/owned", "title": "A useful post", "relative": 1.7}],
+                    "worked": "A supported comparison", "posts_analyzed": 3, "benchmarked": 3, "above": 2, "below": 1})
         request = urlopen.call_args.args[0]
         body = json.loads(request.data.decode())
         self.assertEqual(request.get_header("X-goog-api-key"), "test-only")
@@ -193,6 +216,22 @@ class DailyContentIntelligenceTests(unittest.TestCase):
         self.assertIn("responseJsonSchema", body["generationConfig"])
         self.assertEqual(len(approved), 3)
         self.assertIn("Gemini API", method)
+        self.assertEqual(usage["input_tokens"], 900)
+        self.assertEqual(usage["output_tokens"], 400)
+        self.assertIsNotNone(usage["estimated_cost_usd"])
+        self.assertLessEqual(body["generationConfig"]["maxOutputTokens"], 1800)
+        self.assertEqual(usage["performance_insights"][0]["evidence_post_urls"], ["https://example.test/owned"])
+
+    def test_ai_request_cap_prevents_provider_call(self):
+        env = {"CONTENT_INTELLIGENCE_AI_ENABLED": "true", "CONTENT_INTELLIGENCE_AI_PROVIDER": "gemini",
+               "GEMINI_API_KEY": "test-only", "CONTENT_INTELLIGENCE_MAX_REQUESTS": "0"}
+        with mock.patch.dict(os.environ, env):
+            with mock.patch.object(report.urllib.request, "urlopen") as urlopen:
+                suggestions, method, usage = report.ai_editorial([{"id": "x", "title": "Story"}], {})
+        urlopen.assert_not_called()
+        self.assertEqual(suggestions, {})
+        self.assertIn("limit", method)
+        self.assertEqual(usage["request_count"], 0)
 
     def test_age_matched_first_capture_peers_take_precedence(self):
         day = date(2026, 11, 24)

@@ -1,0 +1,98 @@
+name: Daily Content Intelligence live validation
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: daily-content-intelligence-live-validation
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install PDF renderer
+        run: python -m pip install reportlab
+
+      - name: Prepare main Meta Page credential
+        continue-on-error: true
+        env:
+          FACEBOOK_SYSTEM_USER_TOKEN: ${{ secrets.FACEBOOK_SYSTEM_USER_TOKEN }}
+          FACEBOOK_PAGE_ID: ${{ secrets.FACEBOOK_PAGE_ID }}
+        run: python scripts/prepare_meta_token.py
+
+      - name: Start clean, temporary collection snapshot
+        run: |
+          mkdir -p output/live-validation
+          rm -f output/live-validation/collection-status.json
+          python - <<'PY'
+          import csv
+          from campaign_common import THEADER
+          with open("top_posts.csv", "w", newline="", encoding="utf-8") as handle:
+              csv.writer(handle).writerow(THEADER)
+          PY
+
+      - name: Collect recent main-account posts
+        continue-on-error: true
+        env:
+          CONTENT_COLLECTION_STATUS_FILE: output/live-validation/collection-status.json
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}
+          INSTAGRAM_ACCOUNT_ID: ${{ secrets.INSTAGRAM_ACCOUNT_ID }}
+          FACEBOOK_PAGE_ID: ${{ secrets.FACEBOOK_PAGE_ID }}
+          THREADS_ACCESS_TOKEN_10K_TAKES: ${{ secrets.THREADS_ACCESS_TOKEN_10K_TAKES }}
+        run: python collect_top_posts.py
+
+      - name: Collect TikTok main-account posts
+        continue-on-error: true
+        env:
+          CONTENT_COLLECTION_STATUS_FILE: output/live-validation/collection-status.json
+          TIKTOK_CLIENT_KEY: ${{ secrets.TIKTOK_CLIENT_KEY }}
+          TIKTOK_CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET }}
+          TIKTOK_REFRESH_TOKEN_10K_TAKES: ${{ secrets.TIKTOK_REFRESH_TOKEN_10K_TAKES }}
+        run: python collect_tiktok.py --top-posts-only
+
+      - name: Refresh news and public source context
+        run: python scripts/generate_content_opportunities.py
+
+      - name: Generate AI-assisted live report (no email)
+        env:
+          CONTENT_COLLECTION_STATUS_FILE: output/live-validation/collection-status.json
+          CONTENT_INTELLIGENCE_AI_ENABLED: "true"
+          CONTENT_INTELLIGENCE_AI_PROVIDER: gemini
+          CONTENT_INTELLIGENCE_MODEL: gemini-3.8-flash
+          CONTENT_INTELLIGENCE_MAX_REQUESTS: "1"
+          CONTENT_INTELLIGENCE_MAX_INPUT_TOKENS: "20000"
+          CONTENT_INTELLIGENCE_MAX_OUTPUT_TOKENS: "1800"
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          report_date=$(TZ=America/Chicago date +%F)
+          generated_at=$(TZ=America/Chicago date --iso-8601=seconds)
+          capture_at=$(date -u --iso-8601=seconds)
+          python scripts/generate_daily_content_intelligence.py preview \
+            --date "$report_date" \
+            --generated-at "$generated_at" \
+            --capture-at "$capture_at" \
+            --source-csv top_posts.csv \
+            --output-dir output/live-validation
+
+      - name: Upload live report and structured evidence
+        uses: actions/upload-artifact@v6
+        with:
+          name: 10K-Takes-Daily-Content-Intelligence-live-${{ github.run_id }}
+          path: |
+            output/live-validation/*.pdf
+            output/live-validation/*.json
+            content-opportunities.json
+          if-no-files-found: error
+          retention-days: 30
