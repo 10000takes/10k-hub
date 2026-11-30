@@ -37,6 +37,17 @@ jobs:
           DAILY_CONTENT_REPORT_TIME: '07:00'
         run: python3 scripts/daily_report_schedule_gate.py >> "$GITHUB_OUTPUT"
 
+      - name: Resolve report date
+        id: report-date
+        if: ${{ github.event_name == 'workflow_dispatch' || steps.gate.outputs.run == 'true' }}
+        env:
+          REQUESTED_REPORT_DATE: ${{ inputs.report_date }}
+        run: |
+          report_date="$REQUESTED_REPORT_DATE"
+          if [ -z "$report_date" ]; then report_date=$(TZ=America/Chicago date +%F); fi
+          python3 -c 'from datetime import date; import sys; date.fromisoformat(sys.argv[1])' "$report_date"
+          echo "report_date=$report_date" >> "$GITHUB_OUTPUT"
+
       - uses: actions/setup-python@v6
         if: ${{ github.event_name == 'workflow_dispatch' || steps.gate.outputs.run == 'true' }}
         with:
@@ -49,7 +60,7 @@ jobs:
       - name: Generate report from saved snapshots
         if: ${{ github.event_name == 'workflow_dispatch' || steps.gate.outputs.run == 'true' }}
         env:
-          REPORT_DATE: ${{ inputs.report_date }}
+          REPORT_DATE: ${{ steps.report-date.outputs.report_date }}
           CONTENT_INTELLIGENCE_AI_ENABLED: "true"
           CONTENT_INTELLIGENCE_AI_PROVIDER: gemini
           CONTENT_INTELLIGENCE_MODEL: gemini-3.8-flash
@@ -72,7 +83,7 @@ jobs:
         if: ${{ github.event_name == 'workflow_dispatch' || steps.gate.outputs.run == 'true' }}
         uses: actions/upload-artifact@v6
         with:
-          name: 10K-Takes-Daily-Content-Intelligence-${{ inputs.report_date || 'scheduled' }}-${{ github.run_id }}
+          name: 10K-Takes-Daily-Content-Intelligence-${{ steps.report-date.outputs.report_date }}-${{ github.run_id }}
           path: output/daily-content-intelligence/*
           if-no-files-found: error
           retention-days: 30
@@ -98,11 +109,10 @@ jobs:
           DAILY_CONTENT_REPORT_TO: ${{ secrets.DAILY_CONTENT_REPORT_TO }}
           OPPORTUNITIES_EMAIL_TO: ${{ secrets.OPPORTUNITIES_EMAIL_TO }}
           RESEND_FROM: ${{ secrets.RESEND_FROM }}
-          REPORT_DATE: ${{ inputs.report_date }}
+          REPORT_DATE: ${{ steps.report-date.outputs.report_date }}
           AUTHORIZED_RESEND: ${{ inputs.mode == 'resend' }}
         run: |
-          args=()
-          if [ -n "$REPORT_DATE" ]; then args+=(--date "$REPORT_DATE"); fi
+          args=(--date "$REPORT_DATE")
           if [ "$AUTHORIZED_RESEND" = "true" ]; then args+=(--authorized-resend); fi
           python scripts/generate_daily_content_report.py deliver-intelligence "${args[@]}"
 
