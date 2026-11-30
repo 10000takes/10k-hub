@@ -1,0 +1,193 @@
+import importlib.util
+import json
+import os
+import tempfile
+import unittest
+from datetime import date, datetime, timedelta
+from pathlib import Path
+from unittest import mock
+
+
+ROOT = Path(__file__).resolve().parents[1]
+SPEC = importlib.util.spec_from_file_location(
+    "daily_intelligence", ROOT / "scripts" / "generate_daily_content_intelligence.py"
+)
+report = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(report)
+OPP_SPEC = importlib.util.spec_from_file_location(
+    "content_opportunities", ROOT / "scripts" / "generate_content_opportunities.py"
+)
+opportunity_generator = importlib.util.module_from_spec(OPP_SPEC)
+OPP_SPEC.loader.exec_module(opportunity_generator)
+
+
+class DailyContentIntelligenceTests(unittest.TestCase):
+    def test_report_separates_morning_date_from_prior_performance_date(self):
+        report_day = date(2026, 11, 25)
+        capture = {"snapshot_date": "2026-11-24", "captured_at": "2026-11-24T16:00:00-06:00",
+                   "posts": [{"platform": "Instagram", "url": "https://example.test/p/1",
+                              "posted_at": "2026-11-24T11:00:00-06:00", "views": 700,
+                              "likes": 20, "comments": 3, "shares": 4, "saves": 1, "format": "Reel"}]}
+        before = {"snapshot_date": "2026-11-23", "captured_at": "2026-11-23T14:00:00-06:00", "posts": []}
+        built = report.build_report(report_day, before, capture,
+                                    datetime(2026, 11, 25, 7, tzinfo=report.TZ))
+        self.assertEqual(built["reporting_date"], "2026-11-25")
+        self.assertEqual(built["performance_date"], "2026-11-24")
+        self.assertEqual(built["performance"]["posts_analyzed"], 1)
+        self.assertEqual(built["publication_cohort_total"], 1)
+
+    def test_duplicate_headlines_consolidate_without_losing_source_links(self):
+        items = [
+            {"team": "Vikings", "title": "Falcons vs. Vikings game discussion", "url": "https://news.test/a", "source": "Outlet A", "score": 72},
+            {"team": "Vikings", "title": "How to watch Falcons vs Vikings", "url": "https://news.test/b", "source": "Outlet B", "score": 80},
+            {"team": "Vikings", "title": "Falcons vs Vikings game summary", "url": "https://news.test/d", "source": "Outlet D", "score": 75},
+            {"team": "Wild", "title": "Falcons vs Vikings game discussion", "url": "https://news.test/c", "source": "Outlet C", "score": 90},
+        ]
+        consolidated = report.consolidate_opportunities(items)
+        self.assertEqual(len(consolidated), 2)
+        vikings = next(item for item in consolidated if item["team"] == "Vikings")
+        self.assertEqual(vikings["score"], 80)
+        self.assertEqual(vikings["corroborating_items"], 3)
+        self.assertEqual(len(vikings["sources"]), 3)
+
+    def test_stale_and_undated_opportunities_are_excluded(self):
+        now = datetime(2026, 11, 25, 7, tzinfo=report.TZ)
+        feed = {
+            "generated_at": "2026-11-25T06:00:00-06:00", "status": "ok", "opportunities": [
+                {"team": "Wild", "title": "Current story", "score": 80,
+                 "published_at": "2026-11-25T05:00:00-06:00", "url": "https://news.test/current", "source": "News", "source_kind": "news"},
+                {"team": "Wild", "title": "Old story", "score": 90,
+                 "published_at": "2026-11-22T05:00:00-06:00", "url": "https://news.test/old", "source": "News", "source_kind": "news"},
+                {"team": "Wild", "title": "No date", "score": 90,
+                 "url": "https://news.test/undated", "source": "News", "source_kind": "news"},
+            ]}
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "feed.json"
+            path.write_text(json.dumps(feed))
+            with mock.patch.object(report, "OPPORTUNITIES_PATH", path):
+                brief = report.read_opportunity_brief(date(2026, 11, 25), now)
+        self.assertEqual([item["title"] for item in brief["opportunities"]], ["Current story"])
+        self.assertIn("2 old or undated", brief["coverage_note"])
+
+    def test_csv_snapshot_preview_is_read_only_and_uses_explicit_capture_time(self):
+        day = date(2026, 11, 24)
+        with tempfile.TemporaryDirectory() as tmp:
+            csv_path = Path(tmp) / "posts.csv"
+            csv_path.write_text(
+                "snapshot,platform,url,posted,type,caption,views,likes,comments,shares,saves\n"
+                "2026-11-24,Instagram,https://example.test/p/1,2026-11-24T11:00:00-06:00,Reel,Test,700,20,3,4,1\n",
+                encoding="utf-8")
+            capture = datetime(2026, 11, 24, 16, 15, tzinfo=report.TZ)
+            snapshot = report.snapshot_from_csv(day, csv_path, capture)
+            self.assertEqual(snapshot["captured_at"], capture.isoformat())
+            self.assertEqual(len(snapshot["posts"]), 1)
+            self.assertFalse((Path(tmp) / "2026-11-24.json").exists())
+
+    def test_editorial_scoring_uses_declared_weights_and_missing_history_is_zero(self):
+        item = {"team": "Wild", "title": "NHL Rumor Roundup: Wild Center Options",
+                "description": "Minnesota considers center options in trade rumors.",
+                "published_at": "2026-11-25T05:00:00-06:00", "corroborating_items": 2}
+        now = datetime(2026, 11, 25, 7, tzinfo=report.TZ)
+        score, parts, priority, matched = report.editorial_score(item, now, {"all_posts": []})
+        self.assertEqual(sum(report.EDITORIAL_WEIGHTS.values()), 100)
+        self.assertIsNone(parts["historical_performance"]["points"])
+        self.assertEqual(parts["historical_performance"]["possible"], 10)
+        self.assertEqual(matched, [])
+        self.assertGreaterEqual(score, 60)
+        self.assertEqual(priority, "Worth testing")
+
+    def test_story_fallback_creates_a_new_hook_and_concise_title(self):
+        item = {"team": "Wild", "title": "NHL Rumor Roundup: Wild Center Options, Jets Shopping Niederreiter, Rangers' Schneider Emerging As Trade Chip",
+                "description": "", "corroborating_items": 2}
+        creative = report.fallback_creative(item)
+        self.assertEqual(report.shorten_opportunity_title(item), "Wild center trade chatter")
+        self.assertNotIn("Rumor Roundup", creative["hook_draft"])
+        self.assertIn("group-chat", creative["concept"])
+        self.assertIn("TikTok", creative["recommended_platforms"])
+
+    def test_identical_captions_group_cross_platform_and_keep_metrics(self):
+        posts = [
+            {"platform": "Instagram", "title": "Let's hear your hottest takes about Minnesota sports 👇", "format": "Image", "relative": 11.32, "url": "https://example.test/ig"},
+            {"platform": "Facebook", "title": "Let's hear your hottest takes about Minnesota sports", "format": "Photo", "relative": 7.86, "url": "https://example.test/fb"},
+            {"platform": "Threads", "title": "Totally different post about Minnesota", "format": "Post", "relative": 1.0, "url": "https://example.test/th"},
+        ]
+        groups = report.group_creative_concepts(posts)
+        self.assertEqual(len(groups), 1)
+        self.assertEqual(groups[0]["category"], "Fan debate")
+        self.assertEqual(groups[0]["platforms"], ["Instagram", "Facebook"])
+
+    def test_ai_editorial_is_opt_in_and_falls_back_without_key(self):
+        with mock.patch.dict(os.environ, {"CONTENT_INTELLIGENCE_AI_ENABLED": "true"}, clear=True):
+            suggestions, method = report.ai_editorial([{"id": "x", "title": "Story"}], {})
+        self.assertEqual(suggestions, {})
+        self.assertIn("fallback", method)
+
+    def test_ai_request_receives_story_excerpt_and_is_schema_constrained(self):
+        suggestions = [{"source_id": str(i), "short_title": "Short story {}".format(i),
+                        "concept": "Create a Minnesota fan skit with a clear audience prompt for story {}.".format(i),
+                        "format": "Fan skit", "opening_hook": "Minnesota fans, how would you react to this?",
+                        "resonance_reason": "It connects a current Minnesota story to a familiar fan reaction.",
+                        "platforms": ["Instagram"]} for i in range(3)]
+        response_bytes = json.dumps({"output_text": json.dumps({"opportunities": suggestions})}).encode()
+
+        class FakeResponse:
+            def __enter__(self): return self
+            def __exit__(self, *args): return False
+            def read(self): return response_bytes
+
+        items = [{"id": str(i), "team": "Wild", "title": "Story {} title".format(i),
+                  "description": "Publisher excerpt gives additional sourced context {}.".format(i),
+                  "url": "https://news.test/{}".format(i), "source": "Publisher"} for i in range(3)]
+        with mock.patch.dict(os.environ, {"CONTENT_INTELLIGENCE_AI_ENABLED": "true", "OPENAI_API_KEY": "test-only"}):
+            with mock.patch.object(report.urllib.request, "urlopen", return_value=FakeResponse()) as urlopen:
+                accepted, method = report.ai_editorial(items, {"all_posts": []})
+        body = json.loads(urlopen.call_args.args[0].data.decode())
+        self.assertFalse(body["store"])
+        self.assertIn("Publisher excerpt gives additional sourced context 1.", body["input"][0]["content"])
+        self.assertEqual(len(accepted), 3)
+        self.assertIn("OpenAI Responses API", method)
+
+    def test_age_matched_first_capture_peers_take_precedence(self):
+        day = date(2026, 11, 24)
+        with tempfile.TemporaryDirectory() as tmp:
+            capture_day = Path(tmp) / "2026-11-23.json"
+            peer_rows = []
+            for index, views in enumerate((1000, 1100, 1200)):
+                peer_rows.append({"platform": "Instagram", "format": "Reel", "url": "https://example.test/peer{}".format(index),
+                                  "posted_at": "2026-11-22T11:{:02d}:00-06:00".format(15 + index), "views": views})
+            capture_day.write_text(json.dumps({"snapshot_date": "2026-11-23", "captured_at": "2026-11-23T16:15:00-06:00", "posts": peer_rows}))
+            # Compare a target at 29 hours old to peer first captures at the same age.
+            after = {"snapshot_date": "2026-11-25", "captured_at": "2026-11-25T16:15:00-06:00", "posts": [
+                {"platform": "Instagram", "format": "Reel", "url": "https://example.test/current",
+                 "posted_at": "2026-11-24T11:15:00-06:00", "views": 2200, "caption": "Minnesota fan reaction"}]}
+            with mock.patch.object(report, "SNAPSHOTS", Path(tmp)):
+                result = report.build_performance_overview(day, after)
+        current = result["all_posts"][0]
+        self.assertEqual(current["benchmark_confidence"], "age matched")
+        self.assertEqual(current["benchmark_peers"], 3)
+        self.assertEqual(current["relative"], 2.0)
+
+    def test_opportunity_generator_preserves_rss_excerpt_for_future_ai(self):
+        item = {"id": "abc", "title": "Wild trade rumor", "team": "Wild", "url": "https://news.test/story",
+                "published_at": "2026-11-25T05:00:00+00:00", "source": "Publisher", "source_kind": "news",
+                "description": "A publisher excerpt with sourced detail about the rumor.", "corroborating_items": 1}
+        saved = opportunity_generator.score_opportunity(item, None)
+        self.assertEqual(saved["description"], item["description"])
+
+    def test_performance_pdf_preview_keeps_old_baseline_labeled(self):
+        day = date(2026, 11, 24)
+        preview = report.snapshot_from_csv(day, ROOT / "top_posts.csv", datetime.fromisoformat("2026-11-24T16:15:13-06:00"))
+        built = report.build_performance_overview(day, preview)
+        group = next(x for x in built["concept_groups"] if x["category"] == "Fan debate")
+        metrics = {item["platform"]: round(item["relative"], 2) for item in group["platform_performance"]}
+        self.assertEqual(metrics["Instagram"], 11.32)
+        self.assertEqual(metrics["Facebook"], 7.86)
+        self.assertTrue(all(item["benchmark_confidence"] == "directional legacy only" for item in group["platform_performance"]))
+
+    def test_pdf_text_removes_emoji_joiners_and_missing_glyph_ranges(self):
+        text = report.sanitize_pdf_text("PriceIsRight🏄🏽‍♂️ knows the play ■")
+        self.assertEqual(text, "PriceIsRight knows the play ")
+
+
+if __name__ == "__main__":
+    unittest.main()
