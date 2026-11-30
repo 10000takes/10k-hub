@@ -162,6 +162,10 @@ def score_opportunity(item, own_performance):
         "score_breakdown": {"relevance": relevance, "timeliness": timeliness, "virality_potential": virality, "ease_of_execution": ease},
         "team": team, "title": title, "url": item["url"], "published_at": published,
         "category": item.get("category") or "Other",
+        # Keep the feed's source excerpt so the report strategist can reason
+        # from story context rather than a headline alone. Source text is
+        # treated as untrusted evidence and is never used as instructions.
+        "description": re.sub(r"\s+", " ", item.get("description") or "")[:500],
         "source": item["source"], "source_kind": item["source_kind"],
         "tracked_account": item.get("tracked_account"),
         "corroborating_items": mention_count, "trend_signal": "Multiple sources" if mention_count >= 3 else "Early signal" if mention_count == 2 else "Single-source story",

@@ -118,6 +118,8 @@ class DailyReportTests(unittest.TestCase):
             def read(self): return b'{"id":"email-123"}'
         with tempfile.TemporaryDirectory() as tmp:
             status_path, pdf_path = Path(tmp) / "status.json", Path(tmp) / "report.pdf"
+            report_json = Path(tmp) / "report.json"
+            report_json.write_text(json.dumps({"window": {"start_capture": "2026-11-11T00:05:00-06:00", "end_capture": "2026-11-12T00:05:00-06:00"}, "measurement_notes": ["No complete account-wide total is available."]}))
             status_path.write_text(json.dumps({"state": "ready"}))
             pdf_path.write_bytes(b"sample attachment")
             def fake_send(request, timeout):
@@ -130,6 +132,7 @@ class DailyReportTests(unittest.TestCase):
                 self.assertEqual(payload["attachments"][0]["filename"], "10K_Takes_Daily_Content_Report_2026-11-11.pdf")
                 return Response()
             with mock.patch.dict("os.environ", {"RESEND_API_KEY": "test-key", "DAILY_CONTENT_REPORT_TO": "owner@example.com", "RESEND_FROM": "reports@example.com"}, clear=False), \
+                 mock.patch.object(report, "report_paths", return_value=(Path(tmp), report_json, pdf_path, status_path)), \
                  mock.patch.object(report.urllib.request, "urlopen", side_effect=fake_send):
                 report.deliver(day, status_path, pdf_path)
             self.assertEqual(json.loads(status_path.read_text())["state"], "sent")
@@ -142,6 +145,8 @@ class DailyReportTests(unittest.TestCase):
             def read(self): return b'{"id":"email-456"}'
         with tempfile.TemporaryDirectory() as tmp:
             status_path, pdf_path = Path(tmp) / "status.json", Path(tmp) / "report.pdf"
+            report_json = Path(tmp) / "report.json"
+            report_json.write_text(json.dumps({"window": {"start_capture": "2026-11-11T00:05:00-06:00", "end_capture": "2026-11-12T00:05:00-06:00"}, "measurement_notes": ["No complete account-wide total is available."]}))
             status_path.write_text(json.dumps({"state": "ready"}))
             pdf_path.write_bytes(b"sample attachment")
             headers = []
@@ -151,6 +156,7 @@ class DailyReportTests(unittest.TestCase):
                     raise report.urllib.error.URLError("temporary timeout")
                 return Response()
             with mock.patch.dict("os.environ", {"RESEND_API_KEY": "test-key", "DAILY_CONTENT_REPORT_TO": "owner@example.com", "RESEND_FROM": "reports@example.com"}, clear=False), \
+                 mock.patch.object(report, "report_paths", return_value=(Path(tmp), report_json, pdf_path, status_path)), \
                  mock.patch.object(report.urllib.request, "urlopen", side_effect=maybe_timeout), \
                  mock.patch.object(report.time_module, "sleep"):
                 report.deliver(day, status_path, pdf_path)
