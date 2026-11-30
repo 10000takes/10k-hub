@@ -9,7 +9,7 @@ event = os.environ.get("GITHUB_EVENT_NAME", "schedule")
 if event == "workflow_dispatch":
     should_run = True
 else:
-    requested = os.environ.get("DAILY_CONTENT_REPORT_TIME", "08:00").strip()
+    requested = os.environ.get("DAILY_CONTENT_REPORT_TIME", "07:00").strip()
     try:
         hour, minute = (int(x) for x in requested.split(":"))
         if not (0 <= hour <= 23 and minute == 0):

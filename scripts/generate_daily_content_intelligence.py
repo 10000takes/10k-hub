@@ -29,8 +29,10 @@ MEASUREMENTS = {
     "X/Twitter": "impressions", "YouTube": "views", "Threads": "views",
 }
 METRICS = ("views", "likes", "comments", "shares", "saves")
+OBSERVATIONS = STATE / "performance-observations.jsonl"
 OPPORTUNITIES_PATH = ROOT / "content-opportunities.json"
 MIN_BENCHMARK_PEERS = 3
+AGE_CHECKPOINT_TOLERANCES = {1: 0.5, 3: 1, 6: 1.5, 12: 2, 24: 6, 48: 8, 168: 24}
 MIN_TOP_POST_VIEWS = 500
 EDITORIAL_WEIGHTS = {
     "audience_relevance": 25,
@@ -660,8 +662,33 @@ def parse_posted_at(value):
 
 
 def age_matched_peer_views(day, target, target_age_hours):
-    """Find prior first-capture counters within six hours of the target age."""
-    values = []
+    """Return one nearest observation per prior post at a supported age checkpoint."""
+    checkpoint = min(AGE_CHECKPOINT_TOLERANCES, key=lambda value: abs(value - target_age_hours))
+    tolerance = AGE_CHECKPOINT_TOLERANCES[checkpoint]
+    values = {}
+    if OBSERVATIONS.exists():
+        for line in OBSERVATIONS.read_text(encoding="utf-8").splitlines():
+            try:
+                observation = json.loads(line)
+                posted = parse_posted_at(observation.get("publication_timestamp"))
+                captured = parse_posted_at(observation.get("collection_timestamp"))
+                published_day = local_post_date(observation.get("publication_timestamp"))
+                if not posted or not captured or not published_day or published_day >= day:
+                    continue
+                if observation.get("platform") != target.get("platform") or observation.get("format", "Post").casefold() != str(target.get("format", "Post")).casefold():
+                    continue
+                age = (captured - posted).total_seconds() / 3600
+                views = as_int((observation.get("metrics") or {}).get("views"))
+                if views is not None and age >= 0 and abs(age - checkpoint) <= tolerance:
+                    key = observation.get("url") or observation.get("post_id")
+                    candidate = {"views": views, "age_hours": age, "url": observation.get("url", "")}
+                    prior = values.get(key)
+                    if not prior or abs(age - checkpoint) < abs(prior["age_hours"] - checkpoint):
+                        values[key] = candidate
+            except (ValueError, TypeError, json.JSONDecodeError):
+                continue
+        if values:
+            return list(values.values())
     for path in sorted(SNAPSHOTS.glob("*.json")):
         try:
             snapshot_day = date.fromisoformat(path.stem)
@@ -682,11 +709,15 @@ def age_matched_peer_views(day, target, target_age_hours):
                     continue
                 age = (captured - posted).total_seconds() / 3600
                 views = as_int(row.get("views"))
-                if views is not None and age >= 0 and abs(age - target_age_hours) <= 6:
-                    values.append({"views": views, "age_hours": age, "url": row.get("url", "")})
+                if views is not None and age >= 0 and abs(age - checkpoint) <= tolerance:
+                    key = row.get("url")
+                    candidate = {"views": views, "age_hours": age, "url": row.get("url", "")}
+                    prior = values.get(key)
+                    if not prior or abs(age - checkpoint) < abs(prior["age_hours"] - checkpoint):
+                        values[key] = candidate
         except (OSError, ValueError, TypeError, json.JSONDecodeError):
             continue
-    return values
+    return list(values.values())
 
 
 def content_category(caption, fmt_name=""):
@@ -901,7 +932,11 @@ def build_performance_overview(day, after):
             "concept_groups": concepts, "cross_platform_wins": cross_platform_wins,
             "worked": worked, "needs_improvement": needs,
             "actions": actions[:3], "capture_at": captured_at.isoformat(), "all_posts": yesterday,
-            "method_note": "Prefer first-capture counters for same-platform and format peers within ±6 hours of post age. If fewer than 3 peers exist, legacy lifetime views/day is only an exploratory, not age-matched, reference. Posts younger than 24 hours are preliminary. Results do not prove causation."}
+            "snapshot_policy": {"age_checkpoints_hours": list(AGE_CHECKPOINT_TOLERANCES),
+                                "age_tolerances_hours": {str(key): value for key, value in AGE_CHECKPOINT_TOLERANCES.items()},
+                                "minimum_age_matched_peers": MIN_BENCHMARK_PEERS,
+                                "observation_source": "actual stored collection timestamps; no interpolated observations"},
+            "method_note": "Use the nearest supported age checkpoint with its stated tolerance and at least 3 distinct prior posts. If fewer than 3 peers exist, legacy lifetime views/day is only an exploratory, not age-matched, reference. Posts younger than 24 hours are preliminary. Results do not prove causation."}
 
 
 def historical_baselines(day, current_snapshot):
@@ -920,6 +955,84 @@ def historical_baselines(day, current_snapshot):
     return {platform: {"median": statistics.median(values) if len(values) >= 7 else None,
                        "days": len(values), "method": "median of daily changes in tracked-post counters"}
             for platform, values in by_platform.items()}
+
+
+def merge_stored_publication_rows(performance_day, current_snapshot, through_day):
+    """Union available saved observations for yesterday, preferring today's capture."""
+    fresh = list((current_snapshot or {}).get("posts", []))
+    keys = {post_key(row) for row in fresh}
+    saved = {}
+    for path in sorted(SNAPSHOTS.glob("*.json")):
+        try:
+            snapshot_day = date.fromisoformat(path.stem)
+            if snapshot_day > through_day:
+                continue
+            snapshot_value = json.loads(path.read_text(encoding="utf-8"))
+            captured = parse_posted_at(snapshot_value.get("captured_at"))
+            if not captured:
+                continue
+            for row in snapshot_value.get("posts", []):
+                if local_post_date(row.get("posted_at")) != performance_day:
+                    continue
+                key = post_key(row)
+                if key in keys:
+                    continue
+                prior = saved.get(key)
+                if not prior or captured > prior[0]:
+                    saved[key] = (captured, dict(row))
+        except (OSError, ValueError, TypeError, json.JSONDecodeError):
+            continue
+    result = {"snapshot_date": (current_snapshot or {}).get("snapshot_date"),
+              "captured_at": (current_snapshot or {}).get("captured_at"),
+              "posts": fresh + [row for _, row in saved.values()]}
+    result["previously_stored_posts_available"] = len(saved)
+    return result, len(saved)
+
+
+def collection_coverage_audit(report_day, before, after, collection_status, performance, generated_at=None):
+    performance_day = report_day - timedelta(days=1)
+    per_platform = {}
+    generated_at = generated_at or datetime.now(TZ)
+    collector_states = (collection_status or {}).get("platforms", {})
+    old_rows = (before or {}).get("posts", [])
+    current_rows = (after or {}).get("posts", [])
+    for platform in PLATFORMS:
+        state = collector_states.get(platform, {})
+        rows = [row for row in current_rows if row.get("platform") == platform and local_post_date(row.get("posted_at")) == performance_day]
+        old_yesterday = {post_key(row) for row in old_rows if row.get("platform") == platform and local_post_date(row.get("posted_at")) == performance_day}
+        all_yesterday = {post_key(row): row for row in rows}
+        _, valid_changes = platform_deltas(before, after) if before and after else ({}, {})
+        comparisons = sum(1 for key in all_yesterday if key in valid_changes)
+        coverage_status = state.get("coverage_status", "Unknown")
+        if state.get("status") == "failed":
+            coverage_status = "Failed"
+        completed_at = parse_posted_at(state.get("completed_at"))
+        age_hours = round(max(0, (generated_at.astimezone(timezone.utc) - completed_at.astimezone(timezone.utc)).total_seconds() / 3600), 2) if completed_at else None
+        stale = age_hours is None or age_hours > 12
+        per_platform[platform] = {
+            "total_api_rows_retrieved": state.get("total_api_rows_retrieved"),
+            "unique_posts_retrieved": state.get("unique_posts_retrieved"),
+            "previously_stored_posts_available": (after or {}).get("previously_stored_posts_available", len(old_yesterday)),
+            "posts_published_yesterday": len(all_yesterday),
+            "posts_included_in_report": sum(1 for row in all_yesterday.values() if row.get("views") is not None),
+            "posts_with_usable_performance_metrics": sum(1 for row in all_yesterday.values() if any(row.get(m) is not None for m in METRICS)),
+            "posts_with_valid_historical_comparisons": comparisons,
+            "earliest_retrieved_publication_timestamp": state.get("earliest_retrieved_publication_timestamp"),
+            "latest_retrieved_publication_timestamp": state.get("latest_retrieved_publication_timestamp"),
+            "collection_started_at": state.get("started_at"), "collection_completed_at": state.get("completed_at"),
+            "collection_age_hours_at_report": age_hours, "materially_stale": stale,
+            "collector_cap_reached": state.get("collector_cap_reached"),
+            "requested_date_boundary_reached": state.get("requested_date_boundary_reached"),
+            "coverage_status": coverage_status,
+            "coverage_reason": state.get("coverage_reason", "No collector evidence was available for this report run"),
+        }
+    incomplete = [name for name, item in per_platform.items() if item["coverage_status"] != "Complete"]
+    stale = [name for name, item in per_platform.items() if item["materially_stale"]]
+    return {"performance_date": performance_day.isoformat(), "timezone": "America/Chicago",
+            "platforms": per_platform, "incomplete_platforms": incomplete, "stale_platforms": stale,
+            "warning": "; ".join(value for value in (
+                ("Coverage is " + ", ".join("{}: {}".format(name, per_platform[name]["coverage_status"]) for name in incomplete)) if incomplete else None,
+                ("Collection is materially stale or missing for " + ", ".join(stale)) if stale else None) if value)}
 
 
 def build_report(day, before, after, generated_at=None):
@@ -1003,6 +1116,7 @@ def build_report(day, before, after, generated_at=None):
         "measurement_notes": notes,
     }
     data["performance"] = build_performance_overview(performance_day, after)
+    data["collection_audit"] = collection_coverage_audit(day, before, after, {}, data["performance"], generated_at)
     data["opportunity_brief"] = read_opportunity_brief(day, generated_at, data["performance"])
     data["diagnosis"] = diagnosis(data)
     data["actions"] = recommendations(data, end_rows, changes)
@@ -1074,7 +1188,15 @@ def load_or_create(day, force=False):
         report = json.loads(json_path.read_text(encoding="utf-8"))
     else:
         before, after = read_snapshot(day - timedelta(days=1)), read_snapshot(day)
+        if after:
+            after, _ = merge_stored_publication_rows(day - timedelta(days=1), after, day - timedelta(days=1))
         report = build_report(day, before, after)
+        coverage_path = STATE / "coverage" / (day.isoformat() + ".json")
+        try:
+            report["collection_status"] = json.loads(coverage_path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            report["collection_status"] = {"status": "unavailable", "reason": "saved coverage record missing or invalid"}
+        report["collection_audit"] = collection_coverage_audit(day, before, after, report["collection_status"], report.get("performance", {}), datetime.now(TZ))
         json_path.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         # Rebuilding a report must not erase a prior delivery state. Otherwise a
         # preview could reset "sent" to "ready" and accidentally permit a duplicate.
@@ -1260,6 +1382,9 @@ def render_pdf(report, output):
             len(collector_ok), len(collector_states),
             ("; not current: " + ", ".join(collector_failed)) if collector_failed else "")
     story.append(paragraph(freshness_note + capture_display + ". Yesterday's rows reflect the collector's available recent-post window; this does not guarantee every post was returned by each platform.", small))
+    coverage_warning = report.get("collection_audit", {}).get("warning")
+    if coverage_warning:
+        story.append(paragraph("COVERAGE WARNING: " + coverage_warning + ". See the structured JSON for per-platform counts and reasons.", small))
     performance = report.get("performance", {})
     benchmarked = performance.get("benchmarked", 0)
     kpis = [
@@ -1382,10 +1507,64 @@ def snapshot(day, source=ROOT / "top_posts.csv", captured_at=None, overwrite=Fal
             for metric in METRICS:
                 post[metric] = as_int(post.get(metric))
             rows.append(post)
-    value = {"snapshot_date": day.isoformat(), "captured_at": (captured_at or datetime.now(TZ)).isoformat(), "posts": rows}
+    capture_time = captured_at or datetime.now(TZ)
+    value = {"snapshot_date": day.isoformat(), "captured_at": capture_time.isoformat(), "posts": rows}
     path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    append_performance_observations(rows, capture_time)
+    coverage_path = os.environ.get("CONTENT_COLLECTION_STATUS_FILE", "").strip()
+    if coverage_path:
+        coverage_file = Path(coverage_path)
+        if coverage_file.exists():
+            destination = STATE / "coverage" / (day.isoformat() + ".json")
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            destination.write_text(coverage_file.read_text(encoding="utf-8"), encoding="utf-8")
     print("Saved {} post rows for {}.".format(len(rows), day.isoformat()))
     return path
+
+
+def append_performance_observations(rows, captured_at):
+    """Append real post-counter observations; never fabricate age checkpoints."""
+    OBSERVATIONS.parent.mkdir(parents=True, exist_ok=True)
+    capture = captured_at if captured_at.tzinfo else captured_at.replace(tzinfo=TZ)
+    existing = set()
+    if OBSERVATIONS.exists():
+        for line in OBSERVATIONS.read_text(encoding="utf-8").splitlines():
+            try:
+                item = json.loads(line)
+                existing.add((item.get("platform"), item.get("post_id"), item.get("collection_timestamp")))
+            except json.JSONDecodeError:
+                continue
+    additions = []
+    for row in rows:
+        url = str(row.get("url") or "")
+        posted = parse_posted_at(row.get("posted_at"))
+        if not url or not posted:
+            continue
+        parsed_url = urllib.parse.urlparse(url)
+        post_id = (urllib.parse.parse_qs(parsed_url.query).get("v") or [None])[0] or parsed_url.path.rstrip("/").rsplit("/", 1)[-1]
+        age_hours = (capture - posted).total_seconds() / 3600
+        if age_hours < 0:
+            continue
+        key = (row.get("platform"), post_id, capture.isoformat())
+        if key in existing:
+            continue
+        existing.add(key)
+        caption = str(row.get("caption") or "")
+        additions.append({
+            "platform": row.get("platform"), "account_identifier": "10K Takes",
+            "post_id": post_id, "url": url, "publication_timestamp": posted.isoformat(),
+            "collection_timestamp": capture.isoformat(),
+            "actual_post_age_hours": round(age_hours, 3),
+            "metrics": {name: as_int(row.get(name)) for name in METRICS},
+            "watch_time": as_int(row.get("watch_time")), "retention": as_int(row.get("retention")),
+            "paid_or_organic": row.get("paid_or_organic"),
+            "topic": content_category(caption, row.get("format")), "format": row.get("format") or "Post",
+        })
+    if additions:
+        with OBSERVATIONS.open("a", encoding="utf-8") as stream:
+            for item in additions:
+                stream.write(json.dumps(item, ensure_ascii=False, sort_keys=True) + "\n")
+    print("Appended {} new post performance observation(s).".format(len(additions)))
 
 
 def snapshot_from_csv(day, source, captured_at):
@@ -1408,10 +1587,10 @@ def snapshot_from_csv(day, source, captured_at):
 def generate_preview(day, output_dir, generated_at=None, source_csv=None, capture_at=None):
     """Render locally to a caller-selected path; this path never sends mail."""
     performance_day = day - timedelta(days=1)
-    before = read_snapshot(performance_day - timedelta(days=1))
-    after = read_snapshot(performance_day)
-    if after is None and source_csv:
-        after = snapshot_from_csv(performance_day, source_csv, capture_at or generated_at or datetime.now(TZ))
+    before = read_snapshot(day - timedelta(days=1))
+    after = snapshot_from_csv(day, source_csv, capture_at or generated_at or datetime.now(TZ)) if source_csv else read_snapshot(day)
+    if after:
+        after, _ = merge_stored_publication_rows(performance_day, after, day - timedelta(days=1))
     report = build_report(day, before, after, generated_at or datetime.now(TZ))
     report["preview_only"] = True
     report["data_source_note"] = "Preview only; source capture timestamps are shown as recorded or explicitly supplied. No email is sent."
@@ -1421,6 +1600,13 @@ def generate_preview(day, output_dir, generated_at=None, source_csv=None, captur
             report["collection_status"] = json.loads(Path(status_path).read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError):
             report["collection_status"] = {"status": "unavailable", "reason": "collector status file missing or invalid"}
+    else:
+        saved_coverage = STATE / "coverage" / (day.isoformat() + ".json")
+        try:
+            report["collection_status"] = json.loads(saved_coverage.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            report["collection_status"] = {"status": "unavailable", "reason": "saved coverage record missing or invalid"}
+    report["collection_audit"] = collection_coverage_audit(day, before, after, report.get("collection_status", {}), report.get("performance", {}), generated_at or datetime.now(TZ))
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
     json_path = output_dir / ("10K-Takes-Daily-Content-Intelligence-{}.json".format(day.isoformat()))

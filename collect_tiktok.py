@@ -29,7 +29,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 
 ACCOUNTS = {
     "10K Takes": "TIKTOK_REFRESH_TOKEN_10K_TAKES",
@@ -177,16 +177,31 @@ def top_post_rows(access_token):
         return []
     url = ("https://open.tiktokapis.com/v2/video/list/?fields=id,create_time,video_description,title,duration,"
            "view_count,like_count,comment_count,share_count")
-    cutoff, rows, cursor, pages = time.time() - 30 * 86400, [], None, 0
-    while pages < 3:
+    from collect_top_posts import reporting_day_start, COLLECTION_DETAILS
+    cutoff, rows, cursor, pages, api_rows = time.time() - 30 * 86400, [], None, 0, 0
+    boundary, retrieved_timestamps, pagination_error = False, [], None
+    while pages < 25:
         body = {"max_count": 20}
         if cursor:
             body["cursor"] = cursor
         req = urllib.request.Request(url, data=json.dumps(body).encode(), headers={
             "Authorization": "Bearer " + access_token, "Content-Type": "application/json"})
-        page = http(req, "Video list").get("data") or {}
+        try:
+            response = http(req, "Video list")
+        except RuntimeError as error:
+            if not pages:
+                raise
+            pagination_error = "API error while fetching a later page"
+            print("::warning::TikTok pagination stopped: {}".format(pagination_error))
+            break
+        page = response.get("data") or {}
         old = False
         for v in page.get("videos", []):
+            api_rows += 1
+            if v.get("create_time"):
+                retrieved_timestamps.append(datetime.fromtimestamp(v["create_time"], timezone.utc).isoformat())
+                if datetime.fromtimestamp(v["create_time"], timezone.utc) < reporting_day_start():
+                    boundary = True
             if v.get("create_time", 0) < cutoff:
                 old = True
                 continue
@@ -196,8 +211,15 @@ def top_post_rows(access_token):
                                v.get("comment_count"), v.get("share_count"), 0, v.get("duration")))
         pages += 1
         cursor = page.get("cursor")
-        if old or not page.get("has_more"):
+        if old or boundary or not page.get("has_more"):
             break
+    COLLECTION_DETAILS["TikTok"] = {"total_api_rows_retrieved": api_rows, "page_count": pages,
+        "unique_posts_retrieved": len({row[2] for row in rows}),
+        "earliest_retrieved_publication_timestamp": min(retrieved_timestamps, default=None),
+        "latest_retrieved_publication_timestamp": max(retrieved_timestamps, default=None),
+        "requested_date_boundary_reached": boundary, "api_exhausted": not bool(page.get("has_more")) and not pagination_error,
+        "collector_cap_reached": pages >= 25 and bool(page.get("has_more")) and not boundary,
+        "pagination_stopped_reason": pagination_error}
     return rows
 
 

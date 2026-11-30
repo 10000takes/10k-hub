@@ -9,6 +9,7 @@ import statistics
 import sys
 import time as time_module
 import urllib.error
+from urllib.parse import parse_qs, urlparse
 import urllib.request
 from datetime import date, datetime, time, timedelta, timezone
 from pathlib import Path
@@ -25,6 +26,7 @@ MEASUREMENTS = {
     "X/Twitter": "impressions", "YouTube": "views", "Threads": "views",
 }
 METRICS = ("views", "likes", "comments", "shares", "saves")
+OBSERVATIONS = STATE / "performance-observations.jsonl"
 
 
 def reporting_date(now=None):
@@ -374,10 +376,65 @@ def snapshot(day, source=ROOT / "top_posts.csv", captured_at=None, overwrite=Fal
             for metric in METRICS:
                 post[metric] = as_int(post.get(metric))
             rows.append(post)
-    value = {"snapshot_date": day.isoformat(), "captured_at": (captured_at or datetime.now(TZ)).isoformat(), "posts": rows}
+    capture = captured_at or datetime.now(TZ)
+    value = {"snapshot_date": day.isoformat(), "captured_at": capture.isoformat(), "posts": rows}
     path.write_text(json.dumps(value, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    append_performance_observations(rows, capture)
+    coverage_path = os.environ.get("CONTENT_COLLECTION_STATUS_FILE", "").strip()
+    if coverage_path and Path(coverage_path).exists():
+        target = STATE / "coverage" / (day.isoformat() + ".json")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(Path(coverage_path).read_text(encoding="utf-8"), encoding="utf-8")
     print("Saved {} post rows for {}.".format(len(rows), day.isoformat()))
     return path
+
+
+def append_performance_observations(rows, captured_at):
+    """Append observed counters with their real timestamps; no synthetic age samples."""
+    OBSERVATIONS.parent.mkdir(parents=True, exist_ok=True)
+    capture = captured_at if captured_at.tzinfo else captured_at.replace(tzinfo=TZ)
+    seen = set()
+    if OBSERVATIONS.exists():
+        for line in OBSERVATIONS.read_text(encoding="utf-8").splitlines():
+            try:
+                item = json.loads(line)
+                seen.add((item.get("platform"), item.get("post_id"), item.get("collection_timestamp")))
+            except json.JSONDecodeError:
+                continue
+    additions = []
+    for row in rows:
+        url = str(row.get("url") or "")
+        posted = row.get("posted_at")
+        try:
+            published = datetime.fromisoformat(str(posted).replace("Z", "+00:00"))
+            if published.tzinfo is None:
+                continue
+        except (TypeError, ValueError):
+            continue
+        parsed_url = urlparse(url)
+        post_id = (parse_qs(parsed_url.query).get("v") or [None])[0] or parsed_url.path.rstrip("/").rsplit("/", 1)[-1]
+        age_hours = (capture - published).total_seconds() / 3600
+        if age_hours < 0:
+            continue
+        key = (row.get("platform"), post_id, capture.isoformat())
+        if not url or key in seen:
+            continue
+        seen.add(key)
+        additions.append({
+            "platform": row.get("platform"), "account_identifier": "10K Takes", "post_id": post_id,
+            "url": url, "publication_timestamp": published.isoformat(),
+            "collection_timestamp": capture.isoformat(),
+            "actual_post_age_hours": round(age_hours, 3),
+            "metrics": {name: as_int(row.get(name)) for name in METRICS},
+            "watch_time": as_int(row.get("watch_time")), "retention": as_int(row.get("retention")),
+            "paid_or_organic": row.get("paid_or_organic"),
+            "topic": str(row.get("caption") or "")[:160], "format": row.get("format") or "Post",
+        })
+    if additions:
+        with OBSERVATIONS.open("a", encoding="utf-8") as stream:
+            for item in additions:
+                stream.write(json.dumps(item, ensure_ascii=False, sort_keys=True) + "\n")
+    print("Appended {} new post performance observation(s).".format(len(additions)))
 
 
 def sample_report(day):
@@ -409,7 +466,7 @@ def sample_report(day):
     return report
 
 
-def deliver(day, status_path, pdf_path, authorized_resend=False):
+def deliver(day, status_path, pdf_path, authorized_resend=False, daily_intelligence=False):
     status = json.loads(status_path.read_text(encoding="utf-8")) if status_path.exists() else {"state": "ready", "reporting_date": day.isoformat()}
     state = status.get("state")
     if state == "sent" and not authorized_resend:
@@ -444,11 +501,22 @@ def deliver(day, status_path, pdf_path, authorized_resend=False):
     material_gaps = [note.rstrip(".") for note in saved_report.get("measurement_notes", [])
                      if any(term in note.casefold() for term in ("missing", "unavailable", "does not include", "require"))]
     gap_text = "; ".join(material_gaps[:3]) if material_gaps else "No major gap was detected in the available feeds; coverage is not a full-account guarantee"
-    email_body = "Attached is the 10K Takes daily content report for yesterday. Reporting date: {}. Material data gaps: {}.".format(day.strftime("%A, %B %-d, %Y"), gap_text)
+    if daily_intelligence:
+        email_body = ("Your daily content intelligence report is attached.\n\nInside:\n"
+                      "- Today's top content opportunities.\n"
+                      "- Yesterday's content performance.\n"
+                      "- Winning creative concepts.\n"
+                      "- Recommended next actions.")
+        subject = "10K Takes Daily Content Intelligence | " + day.strftime("%B %-d, %Y")
+        filename = "10K-Takes-Daily-Content-Intelligence-{}.pdf".format(day.isoformat())
+    else:
+        email_body = "Attached is the 10K Takes daily content report for yesterday. Reporting date: {}. Material data gaps: {}.".format(day.strftime("%A, %B %-d, %Y"), gap_text)
+        subject = "10K Takes Daily Content Report - " + day.strftime("%B %-d, %Y")
+        filename = "10K_Takes_Daily_Content_Report_{}.pdf".format(day.isoformat())
     payload = json.dumps({"from": sender, "to": [x.strip() for x in recipient.split(",") if x.strip()],
-                         "subject": "10K Takes Daily Content Report - " + day.strftime("%B %-d, %Y"),
+                         "subject": subject,
                          "text": email_body,
-                         "attachments": [{"filename": "10K_Takes_Daily_Content_Report_{}.pdf".format(day.isoformat()), "content": attachment}]}).encode()
+                         "attachments": [{"filename": filename, "content": attachment}]}).encode()
     request = urllib.request.Request(
         "https://api.resend.com/emails",
         data=payload,
@@ -496,7 +564,7 @@ def deliver(day, status_path, pdf_path, authorized_resend=False):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("action", choices=("snapshot", "generate", "deliver", "sample"))
+    parser.add_argument("action", choices=("snapshot", "generate", "deliver", "deliver-intelligence", "sample"))
     parser.add_argument("--date", help="Reporting date (America/Chicago), YYYY-MM-DD")
     parser.add_argument("--sample-output", default="output/pdf/10K_Takes_Daily_Content_Report_SAMPLE.pdf")
     parser.add_argument("--preview", action="store_true", help="Generate/save only; never email")
@@ -509,6 +577,13 @@ def main():
             snapshot(day, overwrite=args.force)
         elif args.action == "sample":
             report = sample_report(day); output = ROOT / args.sample_output; output.parent.mkdir(parents=True, exist_ok=True); render_pdf(report, output); print(output)
+        elif args.action == "deliver-intelligence":
+            directory, json_path, pdf_path, status_path = report_paths(day)
+            if not json_path.exists() or not pdf_path.exists():
+                raise RuntimeError("Daily Content Intelligence report files are missing; generate and validate the report first.")
+            if not json.loads(json_path.read_text(encoding="utf-8")).get("collection_audit"):
+                raise RuntimeError("Daily Content Intelligence coverage audit is missing; delivery blocked.")
+            deliver(day, status_path, pdf_path, args.authorized_resend, daily_intelligence=True)
         else:
             report, json_path, pdf_path, status_path = load_or_create(day, args.force)
             print("Saved report {} using {} publication-cohort post(s).".format(json_path, report["publication_cohort_total"]))

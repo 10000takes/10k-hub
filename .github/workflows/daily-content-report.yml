@@ -34,7 +34,7 @@ jobs:
         env:
           GITHUB_EVENT_NAME: ${{ github.event_name }}
           REPORT_MODE: ${{ inputs.mode || 'scheduled' }}
-          DAILY_CONTENT_REPORT_TIME: ${{ vars.DAILY_CONTENT_REPORT_TIME || '08:00' }}
+          DAILY_CONTENT_REPORT_TIME: '07:00'
         run: python3 scripts/daily_report_schedule_gate.py >> "$GITHUB_OUTPUT"
 
       - uses: actions/setup-python@v6
@@ -50,14 +50,32 @@ jobs:
         if: ${{ github.event_name == 'workflow_dispatch' || steps.gate.outputs.run == 'true' }}
         env:
           REPORT_DATE: ${{ inputs.report_date }}
+          CONTENT_INTELLIGENCE_AI_ENABLED: "true"
+          CONTENT_INTELLIGENCE_AI_PROVIDER: gemini
+          CONTENT_INTELLIGENCE_MODEL: gemini-3.8-flash
+          CONTENT_INTELLIGENCE_MAX_REQUESTS: "1"
+          CONTENT_INTELLIGENCE_MAX_INPUT_TOKENS: "20000"
+          CONTENT_INTELLIGENCE_MAX_OUTPUT_TOKENS: "4000"
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
         run: |
-          # Manual previews and sends must rebuild from the latest saved snapshots;
-          # otherwise a cached empty report can be reused after new data arrives.
-          if [ -n "$REPORT_DATE" ]; then
-            python scripts/generate_daily_content_report.py generate --date "$REPORT_DATE" --force
-          else
-            python scripts/generate_daily_content_report.py generate --force
-          fi
+          # Replace the previous daily report in this same workflow so the old and new
+          # PDF cannot both be delivered on the same scheduled run.
+          report_date="$REPORT_DATE"
+          if [ -z "$report_date" ]; then report_date=$(TZ=America/Chicago date +%F); fi
+          echo "Generating Daily Content Intelligence for $report_date (America/Chicago)."
+          python scripts/generate_daily_content_intelligence.py generate --date "$report_date" --force
+          mkdir -p output/daily-content-intelligence
+          cp ".github/content-report-data/reports/$report_date/10K-Takes-Daily-Content-Intelligence-$report_date.pdf" output/daily-content-intelligence/
+          cp ".github/content-report-data/reports/$report_date/report.json" "output/daily-content-intelligence/10K-Takes-Daily-Content-Intelligence-$report_date.json"
+
+      - name: Upload validated report artifact
+        if: ${{ github.event_name == 'workflow_dispatch' || steps.gate.outputs.run == 'true' }}
+        uses: actions/upload-artifact@v6
+        with:
+          name: 10K-Takes-Daily-Content-Intelligence-${{ inputs.report_date || 'scheduled' }}-${{ github.run_id }}
+          path: output/daily-content-intelligence/*
+          if-no-files-found: error
+          retention-days: 30
 
       - name: Save report snapshot before delivery
         if: ${{ github.event_name == 'schedule' && steps.gate.outputs.run == 'true' || github.event_name == 'workflow_dispatch' && (inputs.mode == 'send' || inputs.mode == 'resend') }}
@@ -86,7 +104,7 @@ jobs:
           args=()
           if [ -n "$REPORT_DATE" ]; then args+=(--date "$REPORT_DATE"); fi
           if [ "$AUTHORIZED_RESEND" = "true" ]; then args+=(--authorized-resend); fi
-          python scripts/generate_daily_content_report.py deliver "${args[@]}"
+          python scripts/generate_daily_content_report.py deliver-intelligence "${args[@]}"
 
       - name: Persist delivery status
         if: ${{ always() && (github.event_name == 'schedule' && steps.gate.outputs.run == 'true' || github.event_name == 'workflow_dispatch' && (inputs.mode == 'send' || inputs.mode == 'resend')) }}
@@ -105,7 +123,7 @@ jobs:
       - uses: actions/upload-artifact@v6
         if: ${{ github.event_name == 'workflow_dispatch' || steps.gate.outputs.run == 'true' }}
         with:
-          name: 10K-Takes-Daily-Content-Report
-          path: .github/content-report-data/reports/**
+          name: 10K-Takes-Daily-Content-Intelligence-delivery-status-${{ github.run_id }}
+          path: .github/content-report-data/reports/**/status.json
           if-no-files-found: error
           retention-days: 90

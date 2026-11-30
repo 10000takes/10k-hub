@@ -37,6 +37,42 @@ class DailyContentIntelligenceTests(unittest.TestCase):
         self.assertEqual(recorded["platforms"]["X/Twitter"]["posts_returned"], 1)
         self.assertNotIn("do-not-log", json.dumps(recorded))
 
+    def test_graph_pagination_stops_after_requested_chicago_day_boundary(self):
+        first = {"data": [{"id": "new", "timestamp": "2026-11-29T15:00:00+00:00"}],
+                 "paging": {"next": "page-2"}}
+        second = {"data": [{"id": "old", "timestamp": "2026-11-29T05:30:00+00:00"}],
+                  "paging": {"next": "page-3"}}
+        with tempfile.TemporaryDirectory() as tmp, \
+             mock.patch.dict(os.environ, {"CONTENT_REPORT_PERFORMANCE_DATE": "2026-11-29",
+                                          "CONTENT_COLLECTION_STATUS_FILE": str(Path(tmp) / "status.json")}), \
+             mock.patch.object(post_collector, "fetch", return_value=second) as fetch:
+            rows = post_collector.graph_pages(first, "Instagram")
+            post_collector.record_collection("Instagram", "2026-11-30T00:00:00Z", "success",
+                                             rows=[["2026-11-30", "Instagram", "https://example.test/1",
+                                                    "2026-11-29T05:30:00+00:00"]])
+            status = json.loads((Path(tmp) / "status.json").read_text())
+        self.assertEqual([row["id"] for row in rows], ["new", "old"])
+        fetch.assert_called_once_with("page-2", secrets=())
+        self.assertTrue(post_collector.COLLECTION_DETAILS["Instagram"]["requested_date_boundary_reached"])
+        self.assertEqual(status["platforms"]["Instagram"]["coverage_status"], "Complete")
+
+    def test_stored_publication_rows_supplement_capped_current_capture(self):
+        day = date(2026, 11, 29)
+        fresh = {"snapshot_date": "2026-11-30", "captured_at": "2026-11-30T00:05:00-06:00",
+                 "posts": [{"platform": "Instagram", "url": "https://example.test/p/fresh",
+                            "posted_at": "2026-11-29T10:00:00-06:00", "views": 200}]}
+        older = {"snapshot_date": "2026-11-29", "captured_at": "2026-11-29T00:05:00-06:00",
+                 "posts": [{"platform": "Instagram", "url": "https://example.test/p/saved",
+                            "posted_at": "2026-11-29T11:00:00-06:00", "views": 150}]}
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "2026-11-29.json").write_text(json.dumps(older))
+            with mock.patch.object(report, "SNAPSHOTS", root):
+                merged, supplemental = report.merge_stored_publication_rows(day, fresh, date(2026, 11, 29))
+        self.assertEqual(supplemental, 1)
+        self.assertEqual({row["url"] for row in merged["posts"]},
+                         {"https://example.test/p/fresh", "https://example.test/p/saved"})
+
     def test_report_separates_morning_date_from_prior_performance_date(self):
         report_day = date(2026, 11, 25)
         capture = {"snapshot_date": "2026-11-24", "captured_at": "2026-11-24T16:00:00-06:00",
