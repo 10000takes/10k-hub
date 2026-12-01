@@ -11,6 +11,7 @@ interface D1Database {
 }
 interface Env {
   DB: D1Database;
+  CF_VERSION_METADATA?: { id?: string; tag?: string; timestamp?: string };
   SALES_API_TOKEN?: string;
   SALES_JACK_TOKEN?: string;
   SALES_CODY_TOKEN?: string;
@@ -209,6 +210,42 @@ async function crmRoute(request: Request, env: Env, url: URL): Promise<Response>
   const path = url.pathname.replace(/\/+$/, "");
   const requireScope = (scope: string) => crmScope(actor, scope) ? null : json({ error: `Missing required scope: ${scope}` }, 403);
   try {
+    if (path === "/v1/crm/gmail-connection" && method === "GET") {
+      const denied = requireScope("communications:read"); if (denied) return denied;
+      const result = await env.DB.prepare(`WITH mailbox AS (SELECT 'partnerships@10ktakesmn.com' AS mailbox_email)
+        SELECT m.mailbox_email,c.status AS credential_status,c.connected_at,
+          s.status AS sync_status,s.initial_sync_complete,s.last_attempt_at,s.last_success_at,s.error_summary
+        FROM mailbox m
+        LEFT JOIN sales_gmail_oauth_credentials c ON c.mailbox_email=m.mailbox_email
+        LEFT JOIN sales_gmail_sync_state s ON s.mailbox_email=m.mailbox_email`).all<Record<string, unknown>>();
+      const row = result.results?.[0];
+      const messageId = salesString(url.searchParams.get("gmail_message_id"), "", 200);
+      let draftCheck: Record<string, unknown> | null = null;
+      if (messageId) {
+        try {
+          const draft = await verifyGmailDraft(env, messageId);
+          draftCheck = { verified: true, message_id: draft.messageId, thread_id: draft.threadId };
+        } catch (error) {
+          draftCheck = { verified: false, error: error instanceof Error ? error.message : "Could not verify the Gmail draft." };
+        }
+      }
+      return json({
+        environment: env.MCP_ENVIRONMENT || "unconfigured",
+        api_origin: url.origin,
+        deployment_version: env.CF_VERSION_METADATA?.id || "unavailable",
+        mailbox: row ? {
+          email: row.mailbox_email,
+          credential_status: row.credential_status || null,
+          connected_at: row.connected_at || null,
+          sync_status: row.sync_status || null,
+          initial_sync_complete: Number(row.initial_sync_complete || 0) === 1,
+          last_attempt_at: row.last_attempt_at || null,
+          last_success_at: row.last_success_at || null,
+          error: row.error_summary || null,
+        } : null,
+        draft_check: draftCheck,
+      });
+    }
     if (path === "/v1/crm/companies" && method === "GET") {
       const denied = requireScope("companies:read"); if (denied) return denied;
       const q = salesString(url.searchParams.get("q"), "", 160).toLowerCase();
