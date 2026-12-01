@@ -4,7 +4,11 @@ const AUTHORIZATION_ENDPOINT = "https://accounts.google.com/o/oauth2/v2/auth";
 const TOKEN_ENDPOINT = "https://oauth2.googleapis.com/token";
 const GMAIL_API = "https://gmail.googleapis.com/gmail/v1/users/me";
 const PAGE_SIZE = 100;
-const MESSAGE_BUDGET_PER_RUN = 30;
+const DEFAULT_INITIAL_PAGE_BUDGET_PER_RUN = 1;
+const DEFAULT_MESSAGE_BUDGET_PER_RUN = 30;
+const STAGING_INITIAL_PAGE_BUDGET_PER_RUN = 3;
+const STAGING_MESSAGE_BUDGET_PER_RUN = 300;
+const STAGING_SYNC_TIME_BUDGET_MS = 8 * 60_000;
 
 interface D1Result<T = unknown> { results?: T[] }
 interface D1Statement {
@@ -14,6 +18,7 @@ interface D1Statement {
 }
 interface GmailEnv {
   DB: { prepare(sql: string): D1Statement };
+  MCP_ENVIRONMENT?: string;
   PUBLIC_READ_ORIGIN?: string;
   GOOGLE_OAUTH_CLIENT_ID?: string;
   GOOGLE_OAUTH_CLIENT_SECRET?: string;
@@ -353,39 +358,49 @@ async function enqueueHistory(env: GmailEnv, accessToken: string): Promise<numbe
   return ids.size;
 }
 
-async function fillInitialQueue(env: GmailEnv, accessToken: string): Promise<number> {
+async function fillInitialQueue(env: GmailEnv, accessToken: string, pageBudget: number, deadline: number): Promise<number> {
   const state = await env.DB.prepare("SELECT initial_page_token FROM sales_gmail_sync_state WHERE mailbox_email=?").bind(MAILBOX).all<Record<string, unknown>>();
-  const cursor = String(state.results?.[0]?.initial_page_token ?? "");
-  const url = new URL(`${GMAIL_API}/messages`);
-  url.searchParams.set("maxResults", String(PAGE_SIZE));
-  if (cursor) url.searchParams.set("pageToken", cursor);
-  const page = await googleRequest<{ messages?: Array<{ id: string }>; nextPageToken?: string }>(accessToken, url);
-  const now = new Date().toISOString();
-  for (const message of page.messages ?? []) {
-    if (message.id) await env.DB.prepare("INSERT OR IGNORE INTO sales_gmail_sync_queue(mailbox_email,gmail_message_id,created_at) VALUES(?,?,?)").bind(MAILBOX, message.id, now).run();
+  let cursor = String(state.results?.[0]?.initial_page_token ?? "");
+  let queued = 0;
+  for (let pageNumber = 0; pageNumber < pageBudget; pageNumber++) {
+    const url = new URL(`${GMAIL_API}/messages`);
+    url.searchParams.set("maxResults", String(PAGE_SIZE));
+    if (cursor) url.searchParams.set("pageToken", cursor);
+    const page = await googleRequest<{ messages?: Array<{ id: string }>; nextPageToken?: string }>(accessToken, url);
+    const now = new Date().toISOString();
+    for (const message of page.messages ?? []) {
+      if (message.id) await env.DB.prepare("INSERT OR IGNORE INTO sales_gmail_sync_queue(mailbox_email,gmail_message_id,created_at) VALUES(?,?,?)").bind(MAILBOX, message.id, now).run();
+    }
+    queued += page.messages?.length ?? 0;
+    cursor = page.nextPageToken ?? "";
+    await env.DB.prepare(`UPDATE sales_gmail_sync_state SET initial_page_token=?,initial_sync_complete=?,status=?,updated_at=? WHERE mailbox_email=?`)
+      .bind(cursor, cursor ? 0 : 1, cursor ? "syncing" : "connected", now, MAILBOX).run();
+    if (!cursor || Date.now() >= deadline) break;
   }
-  const next = page.nextPageToken ?? "";
-  await env.DB.prepare(`UPDATE sales_gmail_sync_state SET initial_page_token=?,initial_sync_complete=?,status=?,updated_at=? WHERE mailbox_email=?`)
-    .bind(next, next ? 0 : 1, next ? "syncing" : "connected", now, MAILBOX).run();
-  return page.messages?.length ?? 0;
+  return queued;
 }
 
 export async function runGmailSync(env: GmailEnv): Promise<Record<string, number | string>> {
   if (!oauthReady(env)) throw new Error("Gmail OAuth and encryption secrets are not configured.");
+  const staging = env.MCP_ENVIRONMENT === "staging";
+  const messageBudget = staging ? STAGING_MESSAGE_BUDGET_PER_RUN : DEFAULT_MESSAGE_BUDGET_PER_RUN;
+  const pageBudget = staging ? STAGING_INITIAL_PAGE_BUDGET_PER_RUN : DEFAULT_INITIAL_PAGE_BUDGET_PER_RUN;
+  const deadline = staging ? Date.now() + STAGING_SYNC_TIME_BUDGET_MS : Number.POSITIVE_INFINITY;
   const stamp = new Date().toISOString();
   const state = await env.DB.prepare("SELECT status,initial_sync_complete,history_page_token FROM sales_gmail_sync_state WHERE mailbox_email=?").bind(MAILBOX).all<Record<string, unknown>>();
   if (!state.results?.length) throw new Error("Gmail mailbox is not connected.");
   await env.DB.prepare("UPDATE sales_gmail_sync_state SET status='syncing',last_attempt_at=?,error_summary='',updated_at=? WHERE mailbox_email=?").bind(stamp, stamp, MAILBOX).run();
   const { accessToken } = await refreshAccessToken(env);
   let queuedFromGmail = 0;
-  if (Number(state.results[0].initial_sync_complete) !== 1) queuedFromGmail = await fillInitialQueue(env, accessToken);
+  if (Number(state.results[0].initial_sync_complete) !== 1) queuedFromGmail = await fillInitialQueue(env, accessToken, pageBudget, deadline);
   else if (String(state.results[0].history_page_token ?? "") || (await env.DB.prepare("SELECT COUNT(*) AS count FROM sales_gmail_sync_queue WHERE mailbox_email=?").bind(MAILBOX).all<{ count: number }>()).results?.[0]?.count === 0) {
     queuedFromGmail = await enqueueHistory(env, accessToken);
   }
   const pending = await env.DB.prepare("SELECT gmail_message_id FROM sales_gmail_sync_queue WHERE mailbox_email=? ORDER BY created_at,gmail_message_id LIMIT ?")
-    .bind(MAILBOX, MESSAGE_BUDGET_PER_RUN).all<{ gmail_message_id: string }>();
+    .bind(MAILBOX, messageBudget).all<{ gmail_message_id: string }>();
   let matched = 0, processed = 0, deleted = 0, unmatched = 0;
   for (const item of pending.results ?? []) {
+    if (Date.now() >= deadline) break;
     const outcome = await syncOneMessage(env, accessToken, item.gmail_message_id);
     if (outcome.matched) matched++;
     else if (!outcome.deleted) unmatched++;
