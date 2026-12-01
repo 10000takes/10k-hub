@@ -288,6 +288,31 @@ async function syncOneMessage(env: GmailEnv, accessToken: string, messageId: str
   return { matched: Boolean(link.companyId || link.contactId), direction, deleted: false };
 }
 
+export async function verifyGmailDraft(env: GmailEnv, messageId: string): Promise<{ messageId: string; threadId: string; fromEmail: string; toEmails: string[]; ccEmails: string[]; subject: string; occurredAt: string }> {
+  if (!messageId || messageId.length > 200) throw new Error("A valid Gmail message ID is required.");
+  const { accessToken } = await refreshAccessToken(env);
+  const url = new URL(`${GMAIL_API}/messages/${encodeURIComponent(messageId)}`);
+  url.searchParams.set("format", "metadata");
+  for (const name of ["From", "To", "Cc", "Subject", "Date"]) url.searchParams.append("metadataHeaders", name);
+  const message = await googleRequest<GmailMessage>(accessToken, url);
+  if (!(message.labelIds ?? []).includes("DRAFT")) throw new Error("Gmail confirms this message is not an active draft.");
+  const headers = getHeaders(message);
+  const fromEmails = addressEmails(headers.get("from") ?? "");
+  if (!fromEmails.includes(MAILBOX)) throw new Error("The draft is not from the connected partnerships mailbox.");
+  const toEmails = [...new Set(addressEmails(headers.get("to") ?? "").filter((email) => email !== MAILBOX))];
+  const ccEmails = [...new Set(addressEmails(headers.get("cc") ?? "").filter((email) => email !== MAILBOX))];
+  if (!toEmails.length && !ccEmails.length) throw new Error("The Gmail draft has no external recipients to associate with CRM.");
+  return {
+    messageId: message.id,
+    threadId: message.threadId ?? message.id,
+    fromEmail: MAILBOX,
+    toEmails,
+    ccEmails,
+    subject: (headers.get("subject") ?? "").slice(0, 500),
+    occurredAt: isoDate(message, headers.get("date") ?? ""),
+  };
+}
+
 async function enqueueHistory(env: GmailEnv, accessToken: string): Promise<number> {
   const state = await env.DB.prepare("SELECT history_id,history_page_token FROM sales_gmail_sync_state WHERE mailbox_email=?").bind(MAILBOX).all<Record<string, unknown>>();
   const row = state.results?.[0];

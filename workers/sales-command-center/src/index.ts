@@ -1,4 +1,4 @@
-import { handleGmailCallback, handleGmailRoute, scheduledGmailSync } from "./gmail";
+import { handleGmailCallback, handleGmailRoute, scheduledGmailSync, verifyGmailDraft } from "./gmail";
 
 interface D1Result<T = unknown> { results?: T[] }
 interface D1PreparedStatement {
@@ -81,7 +81,7 @@ async function audit(env: Env, actor: SalesActor, action: string, entityType = "
 const CRM_SCOPES = new Set([
   "companies:read", "companies:write", "contacts:read", "contacts:write",
   "prospects:read", "prospects:write",
-  "communications:read", "research:read", "research:write", "opportunities:read",
+  "communications:read", "communications:write", "research:read", "research:write", "opportunities:read",
   "opportunities:write", "tasks:read", "tasks:write",
 ]);
 const CRM_USER_SCOPES = [...CRM_SCOPES];
@@ -564,6 +564,49 @@ async function crmRoute(request: Request, env: Env, url: URL): Promise<Response>
         WHERE e.contact_id=? ORDER BY o.sent_at DESC LIMIT 200`).bind(contactId).all<Record<string, unknown>>();
       const communications = [...(gmail.results ?? []), ...(resend.results ?? [])].sort((a, b) => String(b.occurred_at).localeCompare(String(a.occurred_at))).slice(0, 200);
       return json({ communications, sources: ["gmail", "resend"], note: "Gmail message status is authoritative for Gmail messages; Resend entries remain separate and are not converted into Gmail send events." });
+    }
+    if (path === "/v1/crm/communications/drafts" && method === "POST") {
+      const denied = requireScope("communications:write"); if (denied) return denied;
+      return idempotentCrmWrite(request, env, actor, path, async (body) => {
+        const companyId = salesString(body.company_id, "", 80);
+        const contactId = salesString(body.contact_id, "", 80);
+        const recordId = salesString(body.record_id, "", 80);
+        const messageId = salesString(body.gmail_message_id, "", 200);
+        if (!companyId || !messageId) return json({ error: "company_id and Gmail message ID are required." }, 400);
+        let verifiedDraft: Awaited<ReturnType<typeof verifyGmailDraft>>;
+        try { verifiedDraft = await verifyGmailDraft(env, messageId); }
+        catch (error) { return json({ error: error instanceof Error ? error.message : "Could not verify the Gmail draft." }, 422); }
+        const company = await env.DB.prepare("SELECT id FROM sales_companies WHERE id=?").bind(companyId).all();
+        if (!company.results?.length) return json({ error: "Company not found." }, 404);
+        if (contactId) {
+          const linked = await env.DB.prepare("SELECT 1 AS linked FROM sales_company_contacts WHERE company_id=? AND contact_id=?").bind(companyId, contactId).all();
+          if (!linked.results?.length) return json({ error: "contact_id is not linked to the selected company." }, 400);
+          const recipientEmails = new Set([...verifiedDraft.toEmails, ...verifiedDraft.ccEmails]);
+          const contactEmails = await env.DB.prepare("SELECT lower(normalized_email) AS email FROM sales_contact_emails WHERE contact_id=?").bind(contactId).all<{ email: string }>();
+          if (!(contactEmails.results ?? []).some((row) => recipientEmails.has(String(row.email).toLowerCase()))) {
+            return json({ error: "The selected contact has no saved email matching this draft's direct or CC recipients. Link it at company level or verify the contact email first." }, 400);
+          }
+        }
+        if (recordId) {
+          const linked = await env.DB.prepare("SELECT 1 AS linked FROM sales_record_companies WHERE record_id=? AND company_id=?").bind(recordId, companyId).all();
+          if (!linked.results?.length) return json({ error: "record_id is not linked to the selected company." }, 400);
+        }
+        const priorQuery = env.DB.prepare(`SELECT id,company_id,contact_id,record_id,direction,gmail_message_id,gmail_draft_id FROM sales_communications WHERE provider='gmail' AND gmail_message_id=? LIMIT 1`).bind(messageId);
+        const prior = await priorQuery.all<Record<string, unknown>>();
+        const existing = prior.results?.[0];
+        if (existing && (existing.company_id !== companyId || (existing.contact_id || null) !== (contactId || null) || (existing.record_id || null) !== (recordId || null))) {
+          return json({ error: "This Gmail draft is already linked to a different CRM association." }, 409);
+        }
+        if (existing && existing.direction !== "draft") return json({ error: "This Gmail message is already recorded as sent or received; it was not changed back to a draft." }, 409);
+        const id = existing ? String(existing.id) : `gmail:${messageId}`;
+        const now = new Date().toISOString();
+        await env.DB.prepare(`INSERT INTO sales_communications (id,provider,gmail_message_id,gmail_thread_id,gmail_draft_id,company_id,record_id,contact_id,direction,from_email,to_emails_json,cc_emails_json,subject,snippet,body_ciphertext,body_nonce,occurred_at,synced_at,gmail_label_ids_json,deleted_at)
+          VALUES (?,'gmail',?,?,?,?,?,?,'draft',?,?,?,?,'','','',?,?,'["DRAFT"]',NULL)
+          ON CONFLICT(provider,gmail_message_id) DO UPDATE SET gmail_thread_id=excluded.gmail_thread_id,company_id=excluded.company_id,record_id=excluded.record_id,contact_id=excluded.contact_id,direction='draft',from_email=excluded.from_email,to_emails_json=excluded.to_emails_json,cc_emails_json=excluded.cc_emails_json,subject=excluded.subject,occurred_at=excluded.occurred_at,synced_at=excluded.synced_at,gmail_label_ids_json='["DRAFT"]',deleted_at=NULL`)
+          .bind(id, verifiedDraft.messageId, verifiedDraft.threadId, "", companyId, recordId || null, contactId || null, verifiedDraft.fromEmail, JSON.stringify(verifiedDraft.toEmails), JSON.stringify(verifiedDraft.ccEmails), verifiedDraft.subject, verifiedDraft.occurredAt, now).run();
+        await auditCrm(env, actor, existing ? "crm_gmail_draft_linked" : "crm_gmail_draft_recorded", "gmail_communication", id, { company_id: companyId, record_id: recordId || null, contact_id: contactId || null, gmail_message_id: verifiedDraft.messageId, gmail_thread_id: verifiedDraft.threadId, direct_recipient_count: verifiedDraft.toEmails.length, cc_recipient_count: verifiedDraft.ccEmails.length });
+        return json({ id, provider: "gmail", direction: "draft", company_id: companyId, record_id: recordId || null, contact_id: contactId || null, gmail_message_id: verifiedDraft.messageId, gmail_thread_id: verifiedDraft.threadId, created_at: now }, existing ? 200 : 201);
+      });
     }
     if (path === "/v1/crm/opportunities" && method === "GET") {
       const denied = requireScope("opportunities:read"); if (denied) return denied;

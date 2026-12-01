@@ -251,6 +251,31 @@ paths:
             application/json:
               schema: { type: object, properties: { communications: { type: array, items: { type: object, additionalProperties: true } }, sources: { type: array, items: { type: string } }, note: { type: string } } }
         '400': { $ref: '#/components/responses/BadRequest' }
+  /v1/crm/communications/drafts:
+    post:
+      operationId: recordGmailDraft
+      summary: Record an already-created Gmail draft in CRM
+      description: Stores metadata-only Gmail draft linkage to an existing canonical company and optional company-linked contact/opportunity. Requires the Gmail message ID returned by Gmail and verifies that the message is still an active draft in the connected mailbox. Recipient lists, subject, thread ID, and timestamp are read directly from Gmail metadata. This action does not create drafts or send messages.
+      parameters: [{ $ref: '#/components/parameters/IdempotencyKey' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [company_id, gmail_message_id]
+              properties:
+                company_id: { type: string }
+                contact_id: { type: string }
+                record_id: { type: string }
+                gmail_message_id: { type: string, maxLength: 200 }
+      responses:
+        '201': { $ref: '#/components/responses/Created' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422':
+          description: Gmail did not confirm an active draft from the connected partnerships mailbox
   /v1/crm/opportunities:
     get:
       operationId: searchOpportunities
