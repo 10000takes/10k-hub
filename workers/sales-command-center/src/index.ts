@@ -155,6 +155,7 @@ async function idempotentCrmWrite(
   actor: CrmPrincipal,
   routeKey: string,
   execute: (body: Record<string, unknown>) => Promise<Response>,
+  cacheNonSuccessResponses = true,
 ): Promise<Response> {
   const key = request.headers.get("Idempotency-Key")?.trim() ?? "";
   if (!/^[A-Za-z0-9._:-]{12,128}$/.test(key)) return json({ error: "A unique Idempotency-Key (12–128 characters) is required for CRM writes." }, 400);
@@ -185,6 +186,10 @@ async function idempotentCrmWrite(
   let response: Response;
   try {
     response = await execute(body);
+    if (!response.ok && !cacheNonSuccessResponses) {
+      await env.DB.prepare("DELETE FROM sales_crm_idempotency WHERE principal_id=? AND idempotency_key=? AND state='processing'").bind(actor.id, key).run();
+      return response;
+    }
     const responseText = await response.clone().text();
     const safeResponse = responseText.length <= 30_000 ? responseText : JSON.stringify({ error: "Response exceeds idempotency cache limit." });
     await env.DB.prepare(`UPDATE sales_crm_idempotency SET state='complete',response_status=?,response_json=?,updated_at=?
@@ -643,7 +648,7 @@ async function crmRoute(request: Request, env: Env, url: URL): Promise<Response>
           .bind(id, verifiedDraft.messageId, verifiedDraft.threadId, "", companyId, recordId || null, contactId || null, verifiedDraft.fromEmail, JSON.stringify(verifiedDraft.toEmails), JSON.stringify(verifiedDraft.ccEmails), verifiedDraft.subject, verifiedDraft.occurredAt, now).run();
         await auditCrm(env, actor, existing ? "crm_gmail_draft_linked" : "crm_gmail_draft_recorded", "gmail_communication", id, { company_id: companyId, record_id: recordId || null, contact_id: contactId || null, gmail_message_id: verifiedDraft.messageId, gmail_thread_id: verifiedDraft.threadId, direct_recipient_count: verifiedDraft.toEmails.length, cc_recipient_count: verifiedDraft.ccEmails.length });
         return json({ id, provider: "gmail", direction: "draft", company_id: companyId, record_id: recordId || null, contact_id: contactId || null, gmail_message_id: verifiedDraft.messageId, gmail_thread_id: verifiedDraft.threadId, created_at: now }, existing ? 200 : 201);
-      });
+      }, false);
     }
     if (path === "/v1/crm/opportunities" && method === "GET") {
       const denied = requireScope("opportunities:read"); if (denied) return denied;

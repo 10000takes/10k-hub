@@ -169,7 +169,10 @@ function makeMcpServer(env: Env, scope: string[], metadataUrl: string, authentic
         _meta: { "mcp/www_authenticate": [`Bearer resource_metadata="${metadataUrl}", error="insufficient_scope", error_description="The selected CRM tool needs additional authorization scopes."`] },
       };
       try {
-        const result = await crmCall(env, path(args), method, buildBody?.(args), name);
+        // Gmail draft verification may fail temporarily before a later retry succeeds.
+        // Give this action a new idempotency namespace so a previously cached 422 is bypassed.
+        const idempotencyName = name === "record_gmail_draft" ? `${name}:retryable-v2` : name;
+        const result = await crmCall(env, path(args), method, buildBody?.(args), idempotencyName);
         const text = JSON.stringify(result.payload);
         return { isError: !result.ok, content: [{ type: "text", text: text.slice(0, 12000) }] };
       } catch (error) {
