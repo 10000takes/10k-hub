@@ -120,7 +120,7 @@ npx wrangler d1 execute 10k-takes-sales-command-center --remote --command "INSER
 
 Do not run `wrangler secret put` before the release deployment: Cloudflare documents that it immediately creates and deploys a Worker version. Instead, place `MCP_AUTH_PASSWORD` and `MCP_CRM_API_TOKEN` in a temporary JSON secrets file on the encrypted volume, and pass that file to the single release deployment in Step 8. Delete the temporary file after the deployment succeeds. Revoke the credential row and replace the Worker secret together during rotation.
 
-The MCP tool allowlist contains no outbound-email, record-delete, or Gmail-credential management tools. The staging warning about the root `_10k_takes_sales_command_center` D1 binding is non-fatal: Wrangler does not inherit root D1 bindings into staging, staging explicitly binds `DB` to D1 `0b960090-30e9-43ed-bd15-1ad7dfe05f81`, and application code uses `DB` only. The root alias points to production but is not present in staging and is not referenced by source. No staging-to-production D1 path was found.
+The MCP tool allowlist contains no outbound-email, record-delete, or Gmail-credential management tools. Staging explicitly binds `DB` to D1 `0b960090-30e9-43ed-bd15-1ad7dfe05f81`, and application code uses `DB` only. No unused root D1 alias is configured, and no staging-to-production D1 path was found.
 
 ## 8. Validate config, then deploy the Worker
 

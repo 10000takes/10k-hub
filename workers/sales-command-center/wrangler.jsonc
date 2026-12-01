@@ -35,12 +35,6 @@
 			"database_id": "3823f4a6-0ba4-449b-81a5-5fb6a9225b3d",
 			"preview_database_id": "10k-takes-sales-command-center-local"
 		},
-		{
-			"binding": "_10k_takes_sales_command_center",
-			"database_name": "10k-takes-sales-command-center",
-			"database_id": "3823f4a6-0ba4-449b-81a5-5fb6a9225b3d",
-			"remote": true
-		}
 	],
 	"env": {
 		"staging": {
@@ -53,6 +47,12 @@
 				"crons": [
 					"*/15 * * * *"
 				]
+			},
+			"observability": {
+				"logs": {
+					"enabled": true,
+					"invocation_logs": true
+				}
 			},
 			"vars": {
 				"PUBLIC_READ_ORIGIN": "https://10000takes.github.io",
