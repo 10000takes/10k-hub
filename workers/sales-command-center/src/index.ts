@@ -820,18 +820,65 @@ async function salesRoute(request: Request, env: Env, url: URL): Promise<Respons
       return json({ id, created_at: now }, 201, salesCors(request, env));
     }
     if (path === "/v1/sales/deliverables" && request.method === "GET") {
-      const month = url.searchParams.get("month") || new Date().toISOString().slice(0, 7);
+      const parts = new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", year: "numeric", month: "2-digit" }).formatToParts(new Date());
+      const currentMonth = `${parts.find((part) => part.type === "year")?.value}-${parts.find((part) => part.type === "month")?.value}`;
+      const month = url.searchParams.get("month") || currentMonth;
       if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) return json({ error: "month must use YYYY-MM" }, 400, salesCors(request, env));
-      const rows = await env.DB.prepare(`SELECT d.*, r.name AS client_name, COALESCE(m.completed_units,0) AS completed_units, m.completed_at, m.published_url, m.notes AS completion_notes FROM deliverable_definitions d JOIN sales_records r ON r.id=d.client_id LEFT JOIN deliverable_monthly m ON m.definition_id=d.id AND m.month=? WHERE d.active=1 ORDER BY r.name, d.name`).bind(month).all();
+      const plan = await env.DB.prepare("SELECT month FROM deliverable_monthly_plans WHERE month=?").bind(month).all();
+      let rows;
+      if (plan.results?.length) {
+        rows = await env.DB.prepare(`SELECT d.id,d.client_id,d.name,p.monthly_commitment,d.active,d.notes,d.created_at,
+          r.name AS client_name, COALESCE(m.completed_units,0) AS completed_units, m.completed_at, m.published_url, m.notes AS completion_notes
+          FROM deliverable_monthly_plan_items p JOIN deliverable_definitions d ON d.id=p.definition_id
+          JOIN sales_records r ON r.id=d.client_id
+          LEFT JOIN deliverable_monthly m ON m.definition_id=d.id AND m.month=p.month
+          WHERE p.month=? AND p.active=1 AND d.active=1 ORDER BY r.name,d.name`).bind(month).all();
+      } else if (month > currentMonth) {
+        rows = { results: [] };
+      } else {
+        rows = await env.DB.prepare(`SELECT d.*, r.name AS client_name, COALESCE(m.completed_units,0) AS completed_units, m.completed_at, m.published_url, m.notes AS completion_notes FROM deliverable_definitions d JOIN sales_records r ON r.id=d.client_id LEFT JOIN deliverable_monthly m ON m.definition_id=d.id AND m.month=? WHERE d.active=1 ORDER BY r.name, d.name`).bind(month).all();
+      }
       return json({ month, deliverables: rows.results ?? [] }, 200, salesCors(request, env));
     }
     if (path === "/v1/sales/deliverables/definitions" && request.method === "POST") {
       const body = salesObject(await request.json()), clientId = salesString(body.client_id, "", 80), name = salesString(body.name, "", 160);
+      const month = salesString(body.month, "", 7);
       if (!clientId || !name) return json({ error: "client_id and name are required" }, 400, salesCors(request, env));
-      const id = crypto.randomUUID(), now = new Date().toISOString();
-      await env.DB.prepare("INSERT INTO deliverable_definitions (id, client_id, name, monthly_commitment, notes, created_at) VALUES (?, ?, ?, ?, ?, ?)").bind(id, clientId, name, Math.round(salesNumber(body.monthly_commitment, 1)), salesString(body.notes, "", 1000), now).run();
-      await audit(env, actor, "deliverable_created", "deliverable", id, { client_id: clientId, name });
+      if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) return json({ error: "month must use YYYY-MM" }, 400, salesCors(request, env));
+      const commitment = Math.round(salesNumber(body.monthly_commitment, 1));
+      if (commitment < 0) return json({ error: "monthly_commitment must be zero or greater" }, 400, salesCors(request, env));
+      const now = new Date().toISOString();
+      const existing = await env.DB.prepare("SELECT id FROM deliverable_definitions WHERE client_id=? AND name=? LIMIT 1").bind(clientId, name).all<{ id: string }>();
+      const id = existing.results?.[0]?.id ?? crypto.randomUUID();
+      if (!existing.results?.length) {
+        await env.DB.prepare("INSERT INTO deliverable_definitions (id, client_id, name, monthly_commitment, notes, created_at) VALUES (?, ?, ?, ?, ?, ?)").bind(id, clientId, name, commitment, salesString(body.notes, "", 1000), now).run();
+      }
+      const parts = new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", year: "numeric", month: "2-digit" }).formatToParts(new Date());
+      const currentMonth = `${parts.find((part) => part.type === "year")?.value}-${parts.find((part) => part.type === "month")?.value}`;
+      const priorPlan = await env.DB.prepare("SELECT month FROM deliverable_monthly_plans WHERE month=?").bind(month).all();
+      await env.DB.prepare("INSERT INTO deliverable_monthly_plans (month,created_at,updated_at) VALUES (?,?,?) ON CONFLICT(month) DO UPDATE SET updated_at=excluded.updated_at").bind(month, now, now).run();
+      if (!priorPlan.results?.length && month <= currentMonth) {
+        await env.DB.prepare(`INSERT OR IGNORE INTO deliverable_monthly_plan_items (month,definition_id,monthly_commitment,active,updated_at)
+          SELECT ?,id,monthly_commitment,1,? FROM deliverable_definitions WHERE active=1`).bind(month, now).run();
+      }
+      await env.DB.prepare(`INSERT INTO deliverable_monthly_plan_items (month,definition_id,monthly_commitment,active,updated_at) VALUES (?,?,?,1,?)
+        ON CONFLICT(month,definition_id) DO UPDATE SET monthly_commitment=excluded.monthly_commitment,active=1,updated_at=excluded.updated_at`).bind(month, id, commitment, now).run();
+      await audit(env, actor, "deliverable_monthly_commitment_created", "deliverable", id, { client_id: clientId, name, month, monthly_commitment: commitment });
       return json({ id }, 201, salesCors(request, env));
+    }
+    if (path === "/v1/sales/deliverables/plans/items" && request.method === "DELETE") {
+      const body = salesObject(await request.json()), definitionId = salesString(body.definition_id, "", 80), month = salesString(body.month, "", 7);
+      if (!definitionId || !/^\d{4}-(0[1-9]|1[0-2])$/.test(month)) return json({ error: "definition_id and month (YYYY-MM) are required" }, 400, salesCors(request, env));
+      const now = new Date().toISOString();
+      const priorPlan = await env.DB.prepare("SELECT month FROM deliverable_monthly_plans WHERE month=?").bind(month).all();
+      if (!priorPlan.results?.length) {
+        await env.DB.prepare("INSERT INTO deliverable_monthly_plans (month,created_at,updated_at) VALUES (?,?,?)").bind(month, now, now).run();
+        await env.DB.prepare(`INSERT OR IGNORE INTO deliverable_monthly_plan_items (month,definition_id,monthly_commitment,active,updated_at)
+          SELECT ?,id,monthly_commitment,1,? FROM deliverable_definitions WHERE active=1`).bind(month, now).run();
+      }
+      await env.DB.prepare("UPDATE deliverable_monthly_plan_items SET active=0,updated_at=? WHERE month=? AND definition_id=?").bind(now, month, definitionId).run();
+      await audit(env, actor, "deliverable_removed_from_month", "deliverable", definitionId, { month });
+      return json({ saved: true, month }, 200, salesCors(request, env));
     }
     if (path === "/v1/sales/deliverables/completions" && request.method === "POST") {
       const body = salesObject(await request.json()), definitionId = salesString(body.definition_id, "", 80), month = salesString(body.month, "", 7);
