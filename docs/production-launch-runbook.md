@@ -1,6 +1,27 @@
 # 10K Hub Production Launch Runbook
 
-**Status:** Preparation only. No production migration, Worker deployment, API key, OAuth secret, import, or Gmail connection has been created or changed.
+**Status:** Production-readiness review in progress (2026-12-01). No Production writes, migrations, or deployments were performed during this review. The user’s decisions are to keep Production Gmail connected and use separate Google OAuth clients for staging and Production. Production already has CRM/Gmail migrations through `0007`, a connected Gmail credential, and Google OAuth/Gmail Worker secrets recorded in deployment history. Do not follow the original migration steps below without reconciling this live state.
+
+## Verified Production snapshot (read-only)
+
+Checked against Production D1 database `3823f4a6-0ba4-449b-81a5-5fb6a9225b3d` on 2026-12-01:
+
+| Check | Observed |
+| --- | --- |
+| `sales_records` | 27 clients, 1 lead, 10 prospects (38 total) |
+| `sales_activities` | 28 |
+| `outreach_log` | 0 |
+| Lead stage | `Contacted` in both `stage` and `data_json` |
+| Migration ledger | `0002` through `0007` recorded; Wrangler says no migrations pending |
+| CRM tables | Companies, contacts, communications, follow-up tasks, Gmail credentials, and Gmail sync queue exist |
+| Companies / contacts / communications | 38 / 15 / 56 |
+| Gmail OAuth credential rows / sync queue rows | 1 / 0 |
+| Production Gmail status | `connected`; initial sync complete; no credential or sync error |
+| Latest Production Gmail attempt / success | `2026-12-01T19:15:31.719Z` / `2026-12-01T19:15:33.341Z` |
+| Monthly deliverable plans | 1 |
+| Active Production Worker version | `0f552bcd-91cd-4eda-a471-0e3a39a66abe` (100% traffic), version 25, created `2026-12-01T01:49:29Z` |
+
+Every D1 query reported `rows_written: 0` and `changed_db: false`. Cloudflare's active-version metadata confirms Production bindings for `DB`, Production `OAUTH_KV`, the Production MCP variables, and secret names including `MCP_AUTH_PASSWORD`, `MCP_CRM_API_TOKEN`, `GOOGLE_OAUTH_CLIENT_SECRET`, `GMAIL_TOKEN_ENCRYPTION_KEY`, and the legacy sales tokens. Secret values were not retrieved. A direct D1 status read (no token refresh) confirmed the Production Gmail mailbox is connected, initial sync is complete, and the last attempt/success had no reported error.
 
 ## Stop conditions
 
@@ -8,7 +29,11 @@ Stop immediately if a production schema, migration-ledger entry, CRM count, Work
 
 ## 1. Pin and validate the release
 
-The application release is commit `6cdc427` on `codex/prod-release-candidate`, based on `b0da3a4439803c81ad369d92c6acb2689f98ea29`. It contains only `src/index.ts`, `src/mcp.ts`, and `test/crm-api.test.mjs`. The staging-only `wrangler.jsonc` change is not in that commit.
+The previous candidate was commit `6cdc427` on `codex/prod-release-candidate`. It is an ancestor of current `main` (`bffd716`), but it is no longer the full current Worker source. Current `main` includes later Worker changes through `bffd716`, including Gmail draft recording and verification, a Gmail connection diagnostic, retryable draft-write idempotency behavior, and monthly deliverable migration `0007`.
+
+Cloudflare confirms version `0f552bcd-91cd-4eda-a471-0e3a39a66abe` is active at 100% traffic. Its metadata has no Git SHA; it says source `wrangler` and trigger `version_upload`. It includes the old duplicate D1 alias `_10k_takes_sales_command_center` as well as `DB`, both pointing to Production D1. The alias was removed from current `main` and application code does not use it.
+
+Commit chronology and the deployed alias configuration point to a likely repository baseline around `8efb4fd`: that Worker commit predates this version, while the later Gmail draft action commit `5ec948a` postdates it. This is still an inference because the uploaded version has no source commit attached. The Worker diff from `8efb4fd` to current `main` changes `src/gmail.ts`, `src/index.ts`, `src/mcp.ts`, the OpenAPI action file, and `wrangler.jsonc`. Do not deploy until the target commit is selected and the source gap is accepted.
 
 From `workers/sales-command-center`:
 
@@ -18,7 +43,7 @@ python3 -m unittest discover -s scripts -p 'test*.py' -v
 npx wrangler deploy --dry-run --env=""
 ```
 
-The production dry run is valid only after the real production `OAUTH_KV` binding and production MCP variables are present. Do not treat a dry run that omits those bindings as deployment approval.
+The Production dry run completed on current `main` and showed Production MCP variables and OAuth KV ID `0aba0c53dcc443b7975c9086b09fe78a`. Root `DB` is configured with the Production D1 ID above; the dry-run output displays its local preview database name. The dedicated staging client ID `328529685065-hutt461qk0tad9np4hu1ci5iinu8o5fg.apps.googleusercontent.com` is set only in `env.staging.vars`. Wrangler’s secret-only update created staging version 28 while preserving the previously deployed client ID; a subsequent config deployment created version 29, which is active at 100% and contains the new ID and staging D1/KV bindings. Production OAuth settings remain unchanged. Tests have not been run as part of this review.
 
 ## 2. Create an encrypted local backup destination
 
@@ -35,19 +60,19 @@ umask 077
 ```sh
 cd /Users/jackleverentz/Documents/GitHub/10k-takes-data/workers/sales-command-center
 npx wrangler d1 migrations list 10k-takes-sales-command-center --remote
-npx wrangler d1 execute 10k-takes-sales-command-center --remote --command "SELECT entity_type,COUNT(*) AS n FROM sales_records GROUP BY entity_type ORDER BY entity_type; SELECT COUNT(*) AS n FROM sales_activities; SELECT COUNT(*) AS n FROM outreach_log; SELECT id,stage,json_extract(data_json,'$.stage') AS json_stage FROM sales_records WHERE entity_type='lead'; SELECT name FROM sqlite_master WHERE type='table' AND name IN ('sales_companies','sales_contacts','sales_communications','sales_follow_up_tasks','sales_gmail_oauth_credentials','sales_gmail_sync_queue') ORDER BY name; SELECT name FROM d1_migrations ORDER BY name;"
+npx wrangler d1 execute 10k-takes-sales-command-center --remote --command "SELECT entity_type,COUNT(*) AS n FROM sales_records GROUP BY entity_type ORDER BY entity_type; SELECT COUNT(*) AS n FROM sales_activities; SELECT COUNT(*) AS n FROM outreach_log; SELECT id,stage,json_extract(data_json,'$.stage') AS json_stage FROM sales_records WHERE entity_type='lead'; SELECT name FROM sqlite_master WHERE type='table' AND name IN ('sales_companies','sales_contacts','sales_communications','sales_follow_up_tasks','sales_gmail_oauth_credentials','sales_gmail_sync_queue','deliverable_monthly_plans','deliverable_monthly_plan_items') ORDER BY name; SELECT name FROM d1_migrations ORDER BY name; SELECT (SELECT COUNT(*) FROM sales_companies) AS companies,(SELECT COUNT(*) FROM sales_contacts) AS contacts,(SELECT COUNT(*) FROM sales_communications) AS communications,(SELECT COUNT(*) FROM sales_gmail_oauth_credentials) AS gmail_oauth_credentials,(SELECT COUNT(*) FROM sales_gmail_sync_queue) AS gmail_sync_queue,(SELECT COUNT(*) FROM deliverable_monthly_plans) AS monthly_deliverable_plans;"
 ```
 
-Expected: 27 clients, one lead, 28 total sales records; 28 activities; no existing outreach log rows; the lead stage is `Contacted` in both locations; no 0005/0006 tables; and no migration-ledger rows. If any result differs, stop and reconcile against the new live state.
+Observed baseline: 27 clients, one lead, 10 prospects; 28 activities; no outreach rows; lead stage `Contacted` in both locations; 0005–0007 tables and migration records present. These values replace the old expectations. Re-run the query immediately before any future Production write and stop if the state changes unexpectedly.
 
 ## 4. Capture the recovery point and encrypted export
 
-Do this immediately before the first production write (including the migration-ledger correction):
+Do this immediately before the first future Production write:
 
 ```sh
 npx wrangler d1 time-travel info 10k-takes-sales-command-center
 npx wrangler d1 export 10k-takes-sales-command-center --remote --output="/Volumes/10K Hub Production Backup/10k-hub-production-prelaunch.sql"
-npx wrangler d1 export 10k-takes-sales-command-center --remote --table sales_records --table sales_activities --table outreach_log --table revenue_entries --table deliverable_definitions --table deliverable_monthly --table sales_users --table sales_discovery_sources --table sales_agent_settings --table sales_research_sources --table sales_record_relationships --table sales_audit_log --table sales_suppressions --table outreach_send_guards --table sales_agent_runs --output="/Volumes/10K Hub Production Backup/legacy-tables-before.sql"
+npx wrangler d1 export 10k-takes-sales-command-center --remote --table sales_records --table sales_activities --table outreach_log --table revenue_entries --table deliverable_definitions --table deliverable_monthly --table deliverable_monthly_plans --table deliverable_monthly_plan_items --table sales_users --table sales_discovery_sources --table sales_agent_settings --table sales_research_sources --table sales_record_relationships --table sales_audit_log --table sales_suppressions --table outreach_send_guards --table sales_agent_runs --output="/Volumes/10K Hub Production Backup/legacy-tables-before.sql"
 test -s "/Volumes/10K Hub Production Backup/10k-hub-production-prelaunch.sql"
 shasum -a 256 "/Volumes/10K Hub Production Backup/10k-hub-production-prelaunch.sql" > "/Volumes/10K Hub Production Backup/10k-hub-production-prelaunch.sha256"
 ```
@@ -59,93 +84,25 @@ sqlite3 "/Volumes/10K Hub Production Backup/restore-check.db" < "/Volumes/10K Hu
 sqlite3 "/Volumes/10K Hub Production Backup/restore-check.db" "PRAGMA integrity_check; SELECT entity_type,COUNT(*) FROM sales_records GROUP BY entity_type ORDER BY entity_type;"
 ```
 
-Expected integrity result: `ok`; counts must be 27 clients and one lead. Preserve the export, checksum, and bookmark in the encrypted volume; eject it after use.
+Expected integrity result: `ok`; restored counts should match the current snapshot in the table above. Preserve the export, checksum, and bookmark in the encrypted volume; eject it after use.
 
-## 5. Reconcile the ledger without replaying 0002–0004
+## 5. Resolve readiness questions before planning any Production change
 
-Only after Step 3 matches and Step 4 passes, insert the exact migration filenames as already satisfied. This changes the ledger only; it does not execute their SQL:
+The original steps to reconcile the migration ledger, apply migrations `0005`/`0006`, create a new Production KV namespace, and configure a disconnected Gmail state are superseded by the verified live Production snapshot. **Do not run those old commands.** The current config already has a Production-only `OAUTH_KV` ID and the expected Production MCP variables; the staging namespace remains separate.
 
-```sh
-npx wrangler d1 execute 10k-takes-sales-command-center --remote --command "INSERT OR IGNORE INTO d1_migrations(name) VALUES ('0002_partnerships_features.sql'), ('0003_sales_foundation.sql'), ('0004_simplify_sales_stages.sql');"
-npx wrangler d1 migrations list 10k-takes-sales-command-center --remote
-```
+Before proposing a release:
 
-Stop unless the list shows **only** `0005_crm_integration_foundation.sql` and `0006_gmail_internal_metadata_sync.sql` pending. This ledger repair is the first production write and requires explicit approval.
+1. Establish which source commit produced Worker version `0f552bcd-91cd-4eda-a471-0e3a39a66abe`. The deployment list says `Source: Unknown`; the version metadata identifies Wrangler as the upload source but contains no Git SHA. The timestamp-based association with `8efb4fd` is only a hypothesis.
+2. Choose the exact intended release commit. Review the Worker-only diff from the verified deployed source through that commit, including `record_gmail_draft`, the Gmail diagnostic, retry/idempotency behavior, `0007`, and the config changes.
+3. Preserve the confirmed Production Gmail connection. Do not reconnect, disconnect, or alter Production OAuth secrets as part of readiness. Its direct D1 status reported `connected`, initial sync complete, and no error at the last read-only check.
+4. Confirm the new staging OAuth client has the staging callback URI `https://10k-takes-sales-command-center-staging.10ktakes.workers.dev/v1/sales/gmail/callback` saved in Google Cloud Console. Its client ID is set in `env.staging.vars.GOOGLE_OAUTH_CLIENT_ID`; the matching client secret is set only as the staging Worker secret. Version `bbb08f5c-d1ef-4982-a0ad-92d73ffacd24` is active at 100% and Cloudflare confirms the new ID, staging redirect URI, D1, and KV bindings. The existing root Production client ID and secret remain unchanged.
+5. The staging mailbox still needs to be reauthorized with the new staging client, since its existing refresh token was issued for the shared client. Do this through the staging Partnerships screen only. After staging reconnect and sync are verified, remove the staging callback URI from the Production OAuth client if it is still listed there.
+6. After the release commit is chosen, run the release’s applicable tests and staging smoke checks. No tests were run during this review.
+7. Create and verify the encrypted backup in Step 4 before any future Production write.
 
-## 6. Apply the verified missing migrations
-
-```sh
-npx wrangler d1 migrations apply 10k-takes-sales-command-center --remote
-npx wrangler d1 migrations list 10k-takes-sales-command-center --remote
-```
-
-Stop unless both 0005 and 0006 are recorded as applied and none remain pending. Do not rerun 0006; it contains non-idempotent `ALTER TABLE ... ADD COLUMN` operations. Wrangler captures a migration backup during apply; retain its output as well as the pre-change Time Travel bookmark and export. See [Cloudflare D1 migrations](https://developers.cloudflare.com/d1/reference/migrations/).
-
-## 7. Configure production MCP separately
-
-The production Worker is the root Wrangler environment. It must have these non-secret variables and bindings before deployment:
-
-```jsonc
-"vars": {
-  "PUBLIC_READ_ORIGIN": "https://10000takes.github.io",
-  "MCP_ENVIRONMENT": "production",
-  "MCP_SERVICE_NAME": "10K Hub CRM — Production",
-  "MCP_SERVER_URL": "https://10k-takes-sales-command-center.10ktakes.workers.dev/mcp",
-  "MCP_OAUTH_ISSUER": "https://10k-takes-sales-command-center.10ktakes.workers.dev",
-  "MCP_CRM_API_BASE_URL": "https://10k-takes-sales-command-center.10ktakes.workers.dev"
-},
-"kv_namespaces": [{ "binding": "OAUTH_KV", "id": "<new-production-only-namespace-id>" }],
-"version_metadata": { "binding": "CF_VERSION_METADATA" }
-```
-
-The namespace ID must be for a new production-only KV namespace, never the staging namespace `22445adea8f2460fa8a14a04fee6f9b5`. Creating the namespace and changing Worker secrets are Cloudflare production resource changes; obtain explicit approval before doing either. After approval, the namespace command is:
-
-```sh
-npx wrangler kv namespace create 10k-hub-crm-production-oauth --binding OAUTH_KV --use-remote --update-config
-```
-
-Add the returned ID to the root binding above. Use a separate production passphrase and a high-entropy production API token. The OAuth consent scopes remain `crm:read`, `crm:write`, and `offline_access` only. The API token row scopes should cover only company/contact/prospect search and writes, research read/write, communication read, opportunity read/write, and task read/write. Do not grant email send, delete, or Gmail credential scopes.
-
-After migrations create `sales_crm_api_credentials`, generate a high-entropy API token and a separate 32-character-or-longer OAuth passphrase. Keep both out of the repository and shell history. Use a temporary secrets JSON file on the mounted encrypted backup volume; keep it readable only by the current user. Retain the OAuth passphrase in the password manager because ChatGPT will ask for it during OAuth consent. The raw API token is used only as the Worker secret; the CRM stores only its SHA-256 hash.
-
-```sh
-python3 -c 'import getpass,hashlib; print(hashlib.sha256(getpass.getpass("Production MCP API token: ").encode()).hexdigest())'
-```
-
-Insert only that SHA-256 result into D1, with the least privileges needed by the existing MCP tools. The credential row and secret configuration are production changes and must remain separate from Gmail authorization:
-
-```sh
-npx wrangler d1 execute 10k-takes-sales-command-center --remote --command "INSERT INTO sales_crm_api_credentials (id,label,token_sha256,scopes_json,rate_limit_per_minute,created_by,created_at,expires_at) VALUES (lower(hex(randomblob(16))),'ChatGPT Business — Production','<SHA256_OF_TOKEN>','[\"companies:read\",\"companies:write\",\"contacts:read\",\"contacts:write\",\"prospects:read\",\"prospects:write\",\"communications:read\",\"research:read\",\"research:write\",\"opportunities:read\",\"opportunities:write\",\"tasks:read\",\"tasks:write\"]',60,'jack',datetime('now'),datetime('now','+90 days'));"
-```
-
-Do not run `wrangler secret put` before the release deployment: Cloudflare documents that it immediately creates and deploys a Worker version. Instead, place `MCP_AUTH_PASSWORD` and `MCP_CRM_API_TOKEN` in a temporary JSON secrets file on the encrypted volume, and pass that file to the single release deployment in Step 8. Delete the temporary file after the deployment succeeds. Revoke the credential row and replace the Worker secret together during rotation.
-
-The MCP tool allowlist contains no outbound-email, record-delete, or Gmail-credential management tools. Staging explicitly binds `DB` to D1 `0b960090-30e9-43ed-bd15-1ad7dfe05f81`, and application code uses `DB` only. No unused root D1 alias is configured, and no staging-to-production D1 path was found.
-
-## 8. Validate config, then deploy the Worker
-
-```sh
-npx wrangler deploy --dry-run --env=""
-npx wrangler deploy --env="" --secrets-file="/Volumes/10K Hub Backups/production-mcp-secrets.json"
-```
-
-The dry run must show the root production D1 database ID, production `OAUTH_KV`, production MCP variables, and version metadata. Wrangler may display the configured D1 preview database name during a local dry run; inspect `database_id` in the root config to confirm it is the production ID and ensure the staging environment still names only its staging database and KV. Stop if any ID is wrong or the environment label is not `production`. The deploy command creates and activates one Worker version with code, config, and secrets together; use the release commit and inspect the deployed version ID afterward.
-
-## 9. Verify data and existing behavior
-
-Repeat the record-count query from Step 3. Export the same legacy tables to `legacy-tables-after.sql` with the same `wrangler d1 export --table ...` command, then compare `shasum -a 256` for the before/after legacy dumps; they should match. Expected unchanged counts include 27 clients, one lead, and 28 activities. Verify canonical company links (28), backfilled contacts (five), and no Gmail OAuth credentials or sync queue rows. Check the production dashboard, Sales API, prospect-to-lead promotion, client views, and Resend workflow; do not send an email as a test.
-
-## 10. Connect ChatGPT and run read-only smoke tests
-
-In the Partnerships Project, add the production MCP server URL above and authenticate using the production passphrase. Confirm `get_crm_environment` reports `production`, service `10K Hub CRM — Production`, and only the authorized `crm:read`/`crm:write` permissions. Then run a read-only company search, contact search, and communication-history read. Do not create or update records in this phase.
-
-## 11. Separate write approval
-
-After the read-only smoke test passes, stop. Request separate explicit approval for a synthetic production write test. The test should cover idempotency, audit logging, and safe promotion, then confirm the 28 existing `sales_records` rows are unchanged except for the approved synthetic addition. No historical import is part of this launch.
+After these items are resolved, write a new launch sequence from the verified live baseline. Production migration, credential changes, deployment, or synthetic writes require separate explicit approval. Keep this review read-only.
 
 ## Rollback
 
-- **Worker rollback:** use for bad routing, auth, MCP, or dashboard/API behavior when database integrity and data are intact. Recheck the current pre-release Worker version before using `npx wrangler rollback <VERSION_ID> --name 10k-takes-sales-command-center --env=""`. The old Worker will not serve the new CRM endpoints; the additive tables remain intact.
+- **Worker rollback:** use only after a separately approved deployment, for bad routing, auth, MCP, or dashboard/API behavior when database integrity and data are intact. Recheck the current pre-release Worker version before using `npx wrangler rollback <VERSION_ID> --name 10k-takes-sales-command-center --env=""`. The old Worker may not serve newer CRM endpoints; additive tables remain intact.
 - **Database restore:** use only if verification shows corruption or unintended data mutation that cannot be corrected safely with forward repair. First preserve the post-change state, then restore the fresh pre-change bookmark with `npx wrangler d1 time-travel restore 10k-takes-sales-command-center --bookmark=<FRESH_PRECHANGE_BOOKMARK>`. This overwrites the database and can erase legitimate writes made since the bookmark. Cloudflare documents the destructive restore and recovery bookmark behavior in [D1 Time Travel](https://developers.cloudflare.com/d1/reference/time-travel/).
-
-Keep Gmail disconnected throughout this runbook. With no connected mailbox credential row, the scheduled Gmail job must report `skipped_not_connected`; do not configure Google OAuth secrets or authorize the mailbox here.
