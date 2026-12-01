@@ -19,7 +19,7 @@
 		"MCP_SERVER_URL": "https://10k-takes-sales-command-center.10ktakes.workers.dev/mcp",
 		"MCP_OAUTH_ISSUER": "https://10k-takes-sales-command-center.10ktakes.workers.dev",
 		"MCP_CRM_API_BASE_URL": "https://10k-takes-sales-command-center.10ktakes.workers.dev",
-		"GOOGLE_OAUTH_CLIENT_ID": "838927759861-meqs0920bdkjbgj5gme7c4b90fvr052r.apps.googleusercontent.com",
+		"GOOGLE_OAUTH_CLIENT_ID": "838927759861-237s7it715g6klnineos716p371a9pbq.apps.googleusercontent.com",
 		"GOOGLE_OAUTH_REDIRECT_URI": "https://10k-takes-sales-command-center.10ktakes.workers.dev/v1/sales/gmail/callback",
 	},
 	"ai": {
@@ -61,7 +61,7 @@
 				"MCP_SERVER_URL": "https://10k-takes-sales-command-center-staging.10ktakes.workers.dev/mcp",
 				"MCP_OAUTH_ISSUER": "https://10k-takes-sales-command-center-staging.10ktakes.workers.dev",
 				"MCP_CRM_API_BASE_URL": "https://10k-takes-sales-command-center-staging.10ktakes.workers.dev",
-				"GOOGLE_OAUTH_CLIENT_ID": "328529685065-hutt461qk0tad9np4hu1ci5iinu8o5fg.apps.googleusercontent.com",
+				"GOOGLE_OAUTH_CLIENT_ID": "838927759861-meqs0920bdkjbgj5gme7c4b90fvr052r.apps.googleusercontent.com",
 				"GOOGLE_OAUTH_REDIRECT_URI": "https://10k-takes-sales-command-center-staging.10ktakes.workers.dev/v1/sales/gmail/callback"
 			},
 			"kv_namespaces": [
