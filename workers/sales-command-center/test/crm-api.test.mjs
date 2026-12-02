@@ -349,3 +349,48 @@ test('pipeline records expose confirmed Gmail sends for saved prospects and thei
   assert.equal((await findRecord(promoted.data.id)).gmail_last_sent_at, sendDate);
   assert.equal((await findRecord(promoted.data.id)).stage, 'New');
 });
+
+test('dashboard pipeline returns thread replies, primary contacts and open due dates, and reuses audited writes', async () => {
+  const origin = 'https://10000takes.github.io';
+  const company = await call('/v1/crm/companies', { method: 'POST', key: 'queue-company-001', body: { name: 'Queue Test Company', website: 'https://queue.example' } });
+  const companyId = company.data.id;
+  const prospect = await call('/v1/crm/prospects', { method: 'POST', key: 'queue-prospect-001', body: { company_id: companyId } });
+  const recordId = prospect.data.id;
+  await call('/v1/crm/contacts', { method: 'POST', key: 'queue-contact-001', body: { display_name: 'Jamie Buyer', email: 'jamie@queue.example', company_ids: [companyId] } });
+  const task = await call('/v1/crm/follow-up-tasks', { method: 'POST', key: 'queue-task-001', body: { company_id: companyId, record_id: recordId, title: 'Follow up', due_at: '2026-12-05' } });
+  const message = db.prepare(`INSERT INTO sales_communications
+    (id,provider,gmail_message_id,gmail_thread_id,company_id,direction,occurred_at,synced_at,gmail_label_ids_json)
+    VALUES (?,'gmail',?,?,?,?,?,?,?)`);
+  message.run('queue-sent','sent','thread',companyId,'sent','2026-12-01T16:00:00Z','2026-12-02T00:00:00Z','["SENT"]');
+  message.run('queue-reply','reply','thread',companyId,'received','2026-12-01T17:00:00Z','2026-12-02T00:00:00Z','["INBOX"]');
+  message.run('queue-other','other','other-thread',companyId,'received','2026-12-01T18:00:00Z','2026-12-02T00:00:00Z','["INBOX"]');
+  const readRecord = async id => {
+    const result = await call('/v1/sales/records', { origin });
+    assert.equal(result.response.status, 200);
+    return result.data.records.find(record=>record.id===id);
+  };
+  const record = await readRecord(recordId);
+  assert.equal(record.gmail_last_reply_at,'2026-12-01T17:00:00Z');
+  assert.equal(record.pipeline_website,'https://queue.example');
+  assert.equal(JSON.parse(record.pipeline_contacts)[0].email,'jamie@queue.example');
+  assert.equal(JSON.parse(record.pipeline_tasks)[0].due_at,'2026-12-05');
+  assert.equal(record.has_pipeline_record,0);
+
+  const taskUrl = '/v1/sales/follow-up-tasks/'+task.data.id;
+  const denied = await call(taskUrl,{method:'PATCH',origin:'https://attacker.example',key:'queue-task-denied',body:{status:'completed'}});
+  assert.equal(denied.response.status,403);
+  const updated = await call(taskUrl,{method:'PATCH',origin,key:'queue-task-patch',body:{due_at:'2026-12-06'}});
+  assert.equal(updated.response.status,200);
+  assert.equal(updated.response.headers.get('Access-Control-Allow-Origin'),origin);
+  assert.equal(JSON.parse((await readRecord(recordId)).pipeline_tasks)[0].due_at,'2026-12-06');
+  const completed = await call(taskUrl,{method:'PATCH',origin,key:'queue-task-complete',body:{status:'completed'}});
+  assert.equal(completed.response.status,200);
+  assert.equal(JSON.parse((await readRecord(recordId)).pipeline_tasks).length,0);
+
+  const promoted = await call('/v1/sales/prospects/'+recordId+'/promote',{method:'POST',origin,key:'queue-promote',body:{}});
+  assert.equal(promoted.response.status,201);
+  assert.equal((await readRecord(recordId)).has_pipeline_record,1);
+  const moved = await call('/v1/sales/records/'+promoted.data.id,{method:'PATCH',origin,body:{stage:'Proposal Sent'}});
+  assert.equal(moved.response.status,200);
+  assert.equal((await readRecord(promoted.data.id)).stage,'Proposal Sent');
+});

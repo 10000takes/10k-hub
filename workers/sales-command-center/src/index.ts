@@ -25,6 +25,7 @@ interface Env {
   GMAIL_TOKEN_ENCRYPTION_KEY?: string;
   OAUTH_KV: { get(key: string, type: "json"): Promise<Record<string, unknown> | null>; put(key: string, value: string, options?: { expirationTtl?: number }): Promise<void>; delete(key: string): Promise<void> };
   MCP_SERVER_URL?: string;
+  MCP_ENVIRONMENT?: string;
   MCP_OAUTH_ISSUER?: string;
   MCP_CRM_API_BASE_URL?: string;
   MCP_CRM_API_TOKEN?: string;
@@ -757,7 +758,7 @@ function salesCors(request: Request, env: Env): HeadersInit {
   return originMatches(request, env) ? {
     "Access-Control-Allow-Origin": env.PUBLIC_READ_ORIGIN!,
     "Access-Control-Allow-Methods": "GET, POST, PATCH, DELETE, OPTIONS",
-    "Access-Control-Allow-Headers": "Content-Type, Authorization",
+    "Access-Control-Allow-Headers": "Content-Type, Authorization, Idempotency-Key",
     "Access-Control-Max-Age": "86400",
     "Vary": "Origin",
   } : {};
@@ -804,6 +805,17 @@ async function salesRoute(request: Request, env: Env, url: URL): Promise<Respons
     }
     if (path.startsWith("/v1/sales/gmail/")) {
       return handleGmailRoute(request, env, url, actor, salesCors(request, env));
+    }
+    // The dashboard uses the same scoped, audited CRM writes as the connector.
+    if ((request.method === "POST" && /^\/v1\/sales\/prospects\/[\w-]+\/promote$/.test(path))
+      || (request.method === "PATCH" && /^\/v1\/sales\/follow-up-tasks\/[\w-]+$/.test(path))) {
+      if (actor.legacy) return json({ error: "Use your individual Partnerships access token." }, 403, salesCors(request, env));
+      const crmUrl = new URL(url);
+      crmUrl.pathname = path.replace("/v1/sales/", "/v1/crm/");
+      const response = await crmRoute(request, env, crmUrl);
+      const headers = new Headers(response.headers);
+      for (const [key, value] of Object.entries(salesCors(request, env))) headers.set(key, value);
+      return new Response(response.body, { status: response.status, headers });
     }
     if (path === "/v1/sales/audit" && request.method === "GET") {
       const limit = Math.max(1, Math.min(100, Number(url.searchParams.get("limit") || 30)));
@@ -1079,18 +1091,46 @@ async function salesRoute(request: Request, env: Env, url: URL): Promise<Respons
     if (path === "/v1/sales/records" && request.method === "GET") {
       const type = url.searchParams.get("type");
       if (type && !SALES_TYPES.has(type)) return json({ error: "Unknown record type" }, 400, salesCors(request, env));
+      const companyId = "COALESCE(rc.company_id, legacy_company.id)";
+      const associatedGmail = `c.provider='gmail' AND c.deleted_at IS NULL
+        AND (c.record_id=r.id OR (c.company_id=${companyId} AND (
+          c.record_id IS NULL OR EXISTS (SELECT 1 FROM sales_records p WHERE p.id=c.record_id AND p.entity_type='prospect')
+        )))`;
       const columns = `r.*,
         CASE WHEN r.entity_type IN ('lead','prospect') THEN (
           SELECT MAX(c.occurred_at) FROM sales_communications c
-          WHERE c.provider='gmail' AND c.direction='sent' AND c.deleted_at IS NULL
+          WHERE ${associatedGmail} AND c.direction='sent'
             AND EXISTS (SELECT 1 FROM json_each(c.gmail_label_ids_json) WHERE value='SENT')
-            AND (c.record_id=r.id OR (
-              c.company_id=COALESCE(rc.company_id, legacy_company.id)
-              AND (c.record_id IS NULL OR EXISTS (
-                SELECT 1 FROM sales_records p WHERE p.id=c.record_id AND p.entity_type='prospect'
-              ))
-            ))
         ) END AS gmail_last_sent_at,
+        CASE WHEN r.entity_type IN ('lead','prospect') THEN (
+          SELECT MAX(c.occurred_at) FROM sales_communications c WHERE ${associatedGmail} AND c.direction='received'
+          AND EXISTS (
+            SELECT 1 FROM sales_communications sent
+            WHERE sent.gmail_thread_id=c.gmail_thread_id AND sent.provider='gmail' AND sent.direction='sent'
+              AND sent.deleted_at IS NULL AND sent.occurred_at<=c.occurred_at
+              AND (sent.record_id=r.id OR sent.company_id=${companyId})
+          )
+        ) END AS gmail_last_reply_at,
+        recent_outreach.last_sent_at AS resend_last_sent_at,
+        CASE WHEN r.entity_type IN ('lead','prospect') THEN (
+          SELECT json_group_array(json_object('name',name,'email',email,'title',title,'role',role))
+          FROM (
+            SELECT c.display_name AS name,c.title,cc.relationship_role AS role,
+              (SELECT e.email FROM sales_contact_emails e WHERE e.contact_id=c.id ORDER BY e.is_primary DESC,e.email LIMIT 1) AS email
+            FROM sales_company_contacts cc JOIN sales_contacts c ON c.id=cc.contact_id
+            WHERE cc.company_id=${companyId} ORDER BY cc.is_primary DESC,c.display_name COLLATE NOCASE,c.id
+          )
+        ) END AS pipeline_contacts,
+        CASE WHEN r.entity_type IN ('lead','prospect') THEN (
+          SELECT json_group_array(json_object('id',id,'title',title,'due_at',due_at,'notes',notes))
+          FROM (
+            SELECT t.id,t.title,t.due_at,t.notes FROM sales_follow_up_tasks t
+            WHERE t.status='open' AND (t.record_id=r.id OR (t.company_id=${companyId}
+              AND (t.record_id IS NULL OR EXISTS (SELECT 1 FROM sales_records p WHERE p.id=t.record_id AND p.entity_type='prospect'))))
+            ORDER BY t.due_at,t.id
+          )
+        ) END AS pipeline_tasks,
+        company.website AS pipeline_website,
         CASE WHEN r.entity_type='prospect' THEN EXISTS (
           SELECT 1 FROM sales_records placed
           LEFT JOIN sales_record_companies pc ON pc.record_id=placed.id
@@ -1101,7 +1141,10 @@ async function salesRoute(request: Request, env: Env, url: URL): Promise<Respons
       const records = `FROM sales_records r
         LEFT JOIN sales_record_companies rc ON rc.record_id=r.id
         LEFT JOIN sales_companies legacy_company
-          ON rc.company_id IS NULL AND legacy_company.normalized_name=lower(trim(r.name))`;
+          ON rc.company_id IS NULL AND legacy_company.normalized_name=lower(trim(r.name))
+        LEFT JOIN sales_companies company ON company.id=${companyId} AND r.entity_type IN ('lead','prospect')
+        LEFT JOIN (SELECT lead_id,MAX(sent_at) AS last_sent_at FROM outreach_log GROUP BY lead_id) recent_outreach
+          ON r.entity_type='lead' AND recent_outreach.lead_id=r.id`;
       const query = type
         ? await env.DB.prepare(`SELECT ${columns} ${records} WHERE r.entity_type=? ORDER BY r.updated_at DESC LIMIT 1000`).bind(type).all()
         : await env.DB.prepare(`SELECT ${columns} ${records} ORDER BY r.updated_at DESC LIMIT 2000`).all();

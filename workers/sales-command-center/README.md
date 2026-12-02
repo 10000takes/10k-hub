@@ -64,6 +64,14 @@ Migration 0002 adds monthly received-revenue entries, recurring deliverable defi
 
 Every `/v1/sales/*` request requires `Authorization: Bearer <individual user token>` and the configured dashboard origin. Resend requests require a per-message user confirmation and a named Jack/Cody identity; shared legacy access is denied. A lead must contain the exact recipient email and an HTTPS Contact Source URL. Existing-client companies and contact addresses, suppressed addresses/domains, and recipients or leads contacted in the previous 24 hours are blocked. Discovery remains on-demand in Phase 1; the source registry and run/settings tables prepare for scheduled discovery but do not start a background scan yet. Source research must use permitted public sources and keep URL, timestamp, confidence and fact evidence.
 
+### Pipeline work queue
+
+`GET /v1/sales/records` adds the most recent matched Gmail reply and Resend send, linked contacts, open follow-up tasks, and the canonical website to lead and prospect rows. The site combines these with the existing Gmail send and manual follow-up fields. It sorts and filters the returned records before paginating each stage. Contacted prospect cards use the existing Gmail-sent projection, so opening the pipeline performs no promotion or CRM write.
+
+The drawer reads the existing communications endpoint when opened. A reply is flagged when the latest matched Gmail reply in an outreach thread comes after the most recent logged outreach. The CRM has no separate reply acknowledgment flag. Follow-up dates use America/Chicago. The queue shows the earliest open task or existing manual lead follow-up date.
+
+The dashboard routes for explicit prospect promotion and follow-up task updates delegate to the same scoped, audited CRM handlers. They require an individual dashboard token, the configured dashboard origin, and the existing idempotency header. This update uses the existing tables and requires no migration.
+
 ## Current scope
 
 The Partnerships UI now supports client, lead, and research-prospect records; contact/contract data; stage history; follow-up reminders; CSV import; pipeline summaries; manually entered monthly revenue history and charts; and monthly deliverable commitments/completion tracking. News discovery is on-demand and source-linked. Optional AI assistance requires enabling the Cloudflare Workers AI binding `AI`; without it the endpoint returns a clear unavailable response. One-to-one email requires `RESEND_API_KEY` and `RESEND_FROM` Worker secrets with a verified sender. Each message is sent only after an explicit user confirmation, and send events are logged. Do not configure either external service without owner review.

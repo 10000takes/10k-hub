@@ -1,0 +1,42 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
+
+const { pipelineWork, pipelineMatches, comparePipelineRows, paginatePipeline } = runInNewContext(
+  readFileSync(new URL('../../../assets/sales-pipeline.js', import.meta.url), 'utf8')
+  +'\n({ pipelineWork, pipelineMatches, comparePipelineRows, paginatePipeline })',
+);
+const today = '2026-12-02';
+const sent = '2026-12-01T16:00:00Z';
+
+test('attention order uses replies, Chicago due dates, and the existing follow-up data', () => {
+  const items = [
+    ['unscheduled', { gmail_last_sent_at: sent }],
+    ['awaiting', { gmail_last_sent_at: sent, pipeline_tasks: [{ due_at: '2026-12-05' }] }],
+    ['today', { next_follow_up: today }],
+    ['overdue', { next_follow_up: '2026-12-04', pipeline_tasks: '[{"due_at":"2026-12-01"}]' }],
+    ['replied', { gmail_last_sent_at: sent, gmail_last_reply_at: '2026-12-01T18:00:00Z', next_follow_up: '2026-12-01' }],
+  ].map(([name, record]) => ({ name, record: { id: name }, ...pipelineWork(record, {}, today) }));
+  assert.deepEqual(items.sort((a,b)=>comparePipelineRows(a,b,'attention',1)).map(item=>item.status),
+    ['replied','overdue','today','awaiting','unscheduled']);
+  assert.equal(items.sort((a,b)=>comparePipelineRows(a,b,'priority',1))[0].status, 'replied');
+  assert.equal(pipelineWork({ gmail_last_sent_at: sent, gmail_last_reply_at: '2026-11-30T23:00:00Z' }, {}, today).status, 'unscheduled');
+  assert.equal(pipelineWork({ gmail_last_sent_at: sent, resend_last_sent_at: '2026-12-02T15:00:00Z' }, {}, today).last, '2026-12-02T15:00:00Z');
+});
+
+test('filters and sorts the entire stage ahead of pagination, including missing contacts', () => {
+  const rows = Array.from({ length: 301 }, (_, index) => ({
+    name: 'Company '+String(index).padStart(3,'0'), stage: 'Contacted',
+    record: { id: String(index), industry: 'Food & Beverage' }, data: {},
+    contacts: index===300 ? [{ name: 'Jordan', email: 'jordan@example.com' }] : [],
+  }));
+  const filters = { query: '', industry: 'Food & Beverage', stage: 'Contacted', source: '' };
+  const sorted = rows.filter(item=>pipelineMatches(item,filters)).sort((a,b)=>comparePipelineRows(a,b,'name',-1));
+  assert.equal(paginatePipeline(sorted,1,10).items[0].name, 'Company 300');
+  assert.equal(paginatePipeline(sorted,100,25).first, 301);
+  assert.equal(paginatePipeline(sorted,7,50).last, 301);
+  assert.equal(paginatePipeline([],4,10).first, 0);
+  assert.equal(rows.filter(item=>pipelineMatches(item,{...filters,query:'jordan@example.com'})).length, 1);
+  assert.equal(rows.filter(item=>pipelineMatches(item,{...filters,stage:'Closed'})).length, 0);
+});

@@ -3,6 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>10K Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/sales-pipeline.css">
 <style>
 :root{--bg:#eef1f4;--panel:#fff;--ink:#15202b;--mute:#5d6b79;--line:#d9e0e6;--acc:#1d5c48;--up:#17794f;--down:#b3382c;--chip:#e4ebf0;--link:#b42318;--link-hover:#8f1d14;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -119,20 +120,19 @@ html.locked #gate{display:flex}
 .tabs.subtabs{margin:16px 0 4px}
 .tabs.subtabs button{font-size:17px;padding:8px 14px}
 .secsoon{padding:60px 20px;text-align:center}.secsoon .big{font-size:44px}
-.sales-layout{display:grid;gap:18px}.sales-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.sales-kpi .big{font-size:32px}.sales-kpi .lbl{margin-bottom:8px}.sales-toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0}.sales-toolbar>h3.gh{margin:0}.sales-boards{display:grid;grid-template-columns:repeat(auto-fit,minmax(205px,1fr));gap:12px;align-items:start}.sales-stage{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:12px;min-height:120px}.sales-stage h3{margin:0 0 8px;font:700 18px "Barlow Condensed","Arial Narrow",sans-serif}.sales-stage-count{font-size:12px;color:var(--mute);margin-bottom:8px}.sales-card{background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:10px;margin:8px 0;cursor:grab}.sales-card strong{display:block}.sales-card small{color:var(--mute)}.sales-two{display:grid;grid-template-columns:1fr 1fr;gap:14px}.sales-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.sales-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}.sales-form label{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--mute);min-width:0}.sales-form .wide{grid-column:1/-1}.sales-form textarea{height:auto;min-height:92px;resize:vertical;font:14px Barlow,sans-serif}.sales-form input,.sales-form select,.sales-form textarea,#salesApp input[type=search]{width:100%;min-width:0;min-height:40px}.sales-form button{justify-self:start;align-self:end}.sales-empty{color:var(--mute);padding:12px}.sales-loading{display:flex;align-items:center;gap:12px;min-height:72px;margin-top:12px;color:var(--mute)}.sales-spinner{width:22px;height:22px;border:3px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:sales-spin .8s linear infinite}@keyframes sales-spin{to{transform:rotate(360deg)}}.sales-note{font-size:12px;color:var(--mute)}#salesApp .analytics-section>summary{font-size:22px;margin:18px 0 10px}#salesApp .analytics-section-body{display:grid;gap:12px;padding-bottom:4px}
+.sales-layout{display:grid;gap:18px}.sales-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.sales-kpi .big{font-size:32px}.sales-kpi .lbl{margin-bottom:8px}.sales-toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:12px 0}.sales-toolbar>h3.gh{margin:0}.sales-two{display:grid;grid-template-columns:1fr 1fr;gap:14px}.sales-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}.sales-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}.sales-form label{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--mute);min-width:0}.sales-form .wide{grid-column:1/-1}.sales-form textarea{height:auto;min-height:92px;resize:vertical;font:14px Barlow,sans-serif}.sales-form input,.sales-form select,.sales-form textarea,#salesApp input[type=search]{width:100%;min-width:0;min-height:40px}.sales-form button{justify-self:start;align-self:end}.sales-empty{color:var(--mute);padding:12px}.sales-loading{display:flex;align-items:center;gap:12px;min-height:72px;margin-top:12px;color:var(--mute)}.sales-spinner{width:22px;height:22px;border:3px solid var(--line);border-top-color:var(--acc);border-radius:50%;animation:sales-spin .8s linear infinite}@keyframes sales-spin{to{transform:rotate(360deg)}}.sales-note{font-size:12px;color:var(--mute)}#salesApp .analytics-section>summary{font-size:22px;margin:18px 0 10px}#salesApp .analytics-section-body{display:grid;gap:12px;padding-bottom:4px}
 #salesProspects .analytics-section>summary{margin:0;padding:18px 0}#salesProspects .analytics-section-body{padding:0 0 18px 24px}#salesProspects hr.section-divider{margin:0}.sales-form-status{grid-column:1/-1;min-height:1.2em;color:var(--mute)}.sales-form-status[data-error="true"]{color:var(--down)}#salesAssistResult{white-space:pre-wrap}
-.sales-section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:12px 0 8px}.sales-section-heading h3{margin:0}.sales-lead-filters{display:grid;grid-template-columns:minmax(190px,1.5fr) repeat(3,minmax(130px,1fr)) minmax(190px,1.2fr);gap:12px;align-items:end;margin:10px 0 18px}.sales-lead-filters input,.sales-lead-filters select{width:100%;min-width:0}.sales-lead-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.sales-search-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end;margin:8px 0}.sales-search-row input{width:100%;min-width:0}
+.sales-section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:12px 0 8px}.sales-section-heading h3{margin:0}.sales-lead-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.sales-search-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:end;margin:8px 0}.sales-search-row input{width:100%;min-width:0}
 .sales-revenue-chart{display:grid;grid-template-columns:repeat(12,minmax(24px,1fr));gap:8px;align-items:end;min-height:180px;padding:16px 8px 8px;border-bottom:1px solid var(--line);overflow-x:auto}.sales-revenue-month{display:flex;flex-direction:column;justify-content:end;align-items:center;gap:5px;min-width:28px;height:150px}.sales-revenue-bar{width:min(100%,36px);min-height:3px;background:var(--acc);border-radius:4px 4px 0 0}.sales-revenue-month small{font-size:10px;color:var(--mute);white-space:nowrap}.sales-done{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.sales-check{display:flex;flex-direction:row;align-items:center;gap:8px;color:var(--mute)}.sales-check input{width:18px;height:18px;min-height:0;accent-color:var(--acc)}
-.sales-priorities{margin-bottom:18px}#salesPriorities .panel>strong{display:block;margin-bottom:6px}#salesPriorities .panel>small{display:block;margin-bottom:10px}.sales-month-filter{display:flex;align-items:center;gap:8px}
+#salesPriorities .panel>strong{display:block;margin-bottom:6px}#salesPriorities .panel>small{display:block;margin-bottom:10px}.sales-month-filter{display:flex;align-items:center;gap:8px}
 .sales-deliverable-progress{display:flex;align-items:center;gap:12px;min-width:min(360px,100%);flex:1}.sales-deliverable-progress-label{display:flex;align-items:baseline;gap:8px;white-space:nowrap}.sales-deliverable-progress-label strong{font-size:20px;color:var(--acc)}.sales-deliverable-progress-label span{font-size:12px;color:var(--mute)}.sales-progress-track{height:10px;flex:1;min-width:90px;overflow:hidden;background:var(--panel);border:1px solid var(--line);border-radius:999px}.sales-progress-fill{height:100%;background:#37b86a;border-radius:inherit;transition:width .2s ease}@media(max-width:560px){.sales-deliverable-progress{flex-basis:100%;min-width:100%}}
 #salesRecordDialog{width:min(1120px,94vw);max-width:94vw;max-height:90vh;overflow:auto}#salesFormFields.sales-form{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 #salesActivityPanel h3{color:#fff}#salesActivityAdd{margin-top:8px}
 @media(max-width:760px){#salesFormFields.sales-form{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){#salesFormFields.sales-form{grid-template-columns:1fr}}
 .performance-table{min-width:900px}.performance-table tr.platform-total td{background:var(--chip);font-weight:600}.performance-table tr.platform-total td:first-child{position:sticky;left:0;background:var(--chip)}.performance-table th:nth-child(3),.performance-table tbody tr:not(.platform-total) td:nth-child(3){text-align:center}
-@media(max-width:850px){.sales-lead-filters{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:700px){.sales-two{grid-template-columns:1fr}}
-@media(max-width:560px){.sales-lead-filters{grid-template-columns:1fr}.sales-section-heading{align-items:flex-start}.sales-lead-actions{width:100%}}
+@media(max-width:560px){.sales-section-heading{align-items:flex-start}.sales-lead-actions{width:100%}}
 </style></head>
 <body>
 <div id="gate" role="dialog" aria-modal="true" aria-labelledby="gateT"><div class="gbox"><h1 id="gateT">10K Takes</h1><p>Enter your PIN to continue.</p>
@@ -468,9 +468,19 @@ html.locked #gate{display:flex}
    <button id="salesAddLead">Add Lead</button>
   </div>
  </div>
- <div class="sales-lead-filters"><input id="salesLeadSearch" type="search" placeholder="Search companies" aria-label="Search leads"><select id="salesLeadStageFilter"><option value="">All stages</option></select><select id="salesLeadIndustryFilter" aria-label="Filter by industry"><option value="">All industries</option></select><select id="salesLeadSourceFilter" aria-label="Filter by source"><option value="">All sources</option></select><select id="salesLeadSort" aria-label="Sort leads"><option value="value">Sort: Revenue Potential</option><option value="priority">Sort: Priority</option><option value="last_contact">Sort: Last Contact</option><option value="next_follow_up">Sort: Next Follow-up</option></select></div>
- <article class="panel sales-priorities"><h3 class="gh">Today's Priorities</h3><div id="salesPriorities" class="sales-grid"></div></article>
- <div id="salesLeadBoard" class="sales-boards"></div>
+ <div class="pipeline-toolbar" role="group" aria-label="Pipeline filters">
+  <input id="salesLeadSearch" type="search" placeholder="Search companies or contacts" aria-label="Search companies or contacts">
+  <select id="salesPipelineStatus" aria-label="Communication status"><option value="">All statuses</option></select>
+  <select id="salesLeadStageFilter" aria-label="Pipeline stage"><option value="">All stages</option></select>
+  <select id="salesLeadIndustryFilter" aria-label="Industry"><option value="">All industries</option></select>
+  <select id="salesLeadSourceFilter" aria-label="Source"><option value="">All sources</option></select>
+  <select id="salesLeadSort" aria-label="Sort companies"><option value="attention">Needs attention</option><option value="name">Company name</option><option value="last">Latest outreach</option><option value="next">Next follow-up</option><option value="value">Opportunity value</option></select>
+  <select id="salesPipelineSize" class="pipeline-page-size" aria-label="Rows per stage"><option value="10">10 per page</option><option value="25">25 per page</option><option value="50">50 per page</option></select>
+ </div>
+ <div id="salesPipelineSummary" class="pipeline-summary" aria-label="Pipeline stages"></div>
+ <div id="salesLeadBoard" class="pipeline-sections"></div>
+ <div id="salesPipelineMenu" class="pipeline-menu" popover="auto" role="group" aria-label="Company actions"></div>
+ <details class="analytics-section"><summary>Today's Priorities</summary><div id="salesPriorities" class="sales-grid analytics-section-body"></div></details>
  </section>
  <hr class="section-divider" aria-hidden="true">
  <section id="salesDiscovery">
@@ -497,6 +507,11 @@ html.locked #gate{display:flex}
  <details class="analytics-section"><summary>Gmail Synchronization</summary><div class="analytics-section-body"><p class="sales-note">Read-only metadata sync for partnerships@10ktakesmn.com. Gmail remains authoritative for sent messages, replies, and draft labels. Message bodies and attachments are not read or stored. Only messages matched to a CRM contact, known company website, or already-linked thread are retained.</p><div class="row sales-toolbar"><div id="salesGmailStatus" class="sales-note" role="status" aria-live="polite">Checking Gmail connection…</div><button id="salesGmailConnect" type="button">Connect Gmail</button><button class="alt" id="salesGmailSync" type="button">Sync Now</button><button class="alt" id="salesGmailRescan" type="button">Reconcile History Again</button><button class="alt" id="salesGmailDisconnect" type="button">Disconnect Gmail</button></div></div></details>
  <details class="analytics-section"><summary>Weekly Operating Targets &amp; Cost Limit</summary><div class="analytics-section-body"><p class="sales-note">Planning ranges, not quotas. Cost cap is limited to the approved $50/month budget.</p><form id="salesAgentSettingsForm" class="sales-form panel"><label>Companies discovered · min<input id="targetDiscoveredMin" type="number" min="0" max="500" required></label><label>max<input id="targetDiscoveredMax" type="number" min="0" max="500" required></label><label>Qualified leads · min<input id="targetQualifiedMin" type="number" min="0" max="500" required></label><label>max<input id="targetQualifiedMax" type="number" min="0" max="500" required></label><label>Outreach drafts · min<input id="targetDraftsMin" type="number" min="0" max="500" required></label><label>max<input id="targetDraftsMax" type="number" min="0" max="500" required></label><label>Monthly AI / infrastructure cap ($)<input id="targetMonthlyCost" type="number" min="0" max="50" step="0.01" required></label><button>Save Targets</button></form></div></details>
 </div>
+<dialog id="salesPipelineDrawer" aria-labelledby="salesPipelineDrawerTitle">
+ <header class="pipeline-drawer-header"><div><h3 id="salesPipelineDrawerTitle" class="gh"></h3><p id="salesPipelineDrawerIndustry"></p></div><button type="button" id="salesPipelineDrawerClose" class="alt" autofocus>Close</button></header>
+ <p id="salesPipelineDrawerStatus" class="pipeline-drawer-status" role="status"></p>
+ <div id="salesPipelineDrawerBody" class="pipeline-drawer-body"></div>
+</dialog>
 <dialog id="salesRecordDialog"><form id="salesRecordForm" class="sales-form" method="dialog"><h3 id="salesFormTitle" class="gh wide">New Record</h3><div id="salesFormFields" class="sales-form wide"></div><div id="salesFormStatus" class="sales-form-status" role="alert" aria-live="assertive" hidden></div><section id="salesActivityPanel" class="wide panel" hidden><h3 class="gh">Activity Timeline</h3><div id="salesActivityList" class="sales-note">Loading activity…</div><h4 class="gh">Communications</h4><div id="salesCommunicationList" class="sales-note">Loading Gmail history…</div><label class="wide">Log an activity<textarea id="salesActivityText" placeholder="Call, meeting, follow-up, proposal, or note"></textarea></label><button id="salesActivityAdd" type="button" class="alt">Add to Timeline</button></section><div class="row wide"><button id="salesSaveRecord" type="button">Save</button><button class="alt" value="cancel">Cancel</button></div></form></dialog>
 </section>
 
@@ -507,6 +522,7 @@ html.locked #gate{display:flex}
 
 </div>
 <div id="printRoot"></div>
+<script src="assets/sales-pipeline.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 let _unlock;const UNLOCKED=new Promise(r=>_unlock=r);
@@ -1096,26 +1112,9 @@ function renderSales(){const allClients=SALES_RECORDS.filter(r=>r.entity_type===
  const clientCard=r=>{const d=salesData(r);return '<article class="panel"><div class="lbl">'+esc(r.industry||'Industry not set')+' · '+(isPastSalesClient(r)?'past':'current')+'</div><h3 class="gh">'+esc(salesRecordName(r))+'</h3><div>'+esc(salesClientFinancialDisplay(r))+'</div><div class="sales-note">'+(r.contract_end?'Contract end '+esc(r.contract_end):'No contract end date')+(d.primary_contact?' · '+esc(d.primary_contact):'')+'</div><div class="row sales-toolbar"><button type="button" class="alt" data-edit="'+esc(r.id)+'">Edit</button><button type="button" class="alt" data-delete="'+esc(r.id)+'">Delete</button></div></article>'};
  $('salesClientList').innerHTML=clients.length?clients.map(clientCard).join(''):'<div class="panel sales-empty">No current clients yet. Clients with an end date today or later appear here; for clients without an end date, set Contract Status to Active.</div>';
  $('salesPastClientList').innerHTML=pastClients.length?pastClients.map(clientCard).join(''):'<div class="panel sales-empty">No past clients yet. Clients with an end date before today appear here automatically; clients without an end date can be set to Inactive.</div>';
- const search=($('salesLeadSearch').value||'').toLowerCase(),stageFilter=$('salesLeadStageFilter').value,industryFilter=$('salesLeadIndustryFilter').value,sourceFilter=$('salesLeadSourceFilter').value,sortBy=$('salesLeadSort').value;
- const boardRecords=[...leads,...prospects];
- const industryOptions=[...new Set([...SALES_INDUSTRIES,...boardRecords.map(r=>r.industry).filter(Boolean)])].sort(),sourceOptions=[...new Set(boardRecords.map(r=>salesData(r).lead_source).filter(Boolean))].sort();
- $('salesLeadIndustryFilter').innerHTML='<option value="">All industries</option>'+industryOptions.map(x=>'<option'+(x===industryFilter?' selected':'')+'>'+esc(x)+'</option>').join('');$('salesLeadSourceFilter').innerHTML='<option value="">All sources</option>'+sourceOptions.map(x=>'<option'+(x===sourceFilter?' selected':'')+'>'+esc(x)+'</option>').join('');
- const shown=boardRecords.filter(r=>{const d=salesData(r);return (!search||salesRecordName(r).toLowerCase().includes(search))&&(!stageFilter||salesBoardStage(r)===stageFilter)&&(!industryFilter||r.industry===industryFilter)&&(!sourceFilter||d.lead_source===sourceFilter)});
- shown.sort((a,b)=>sortBy==='priority'?(({high:3,urgent:4,medium:2,normal:2,low:1})[String(salesData(b).priority||'').toLowerCase()]||0)-(({high:3,urgent:4,medium:2,normal:2,low:1})[String(salesData(a).priority||'').toLowerCase()]||0):sortBy==='last_contact'?String(b.gmail_last_sent_at||salesData(b).last_contact||'').localeCompare(String(a.gmail_last_sent_at||salesData(a).last_contact||'')):sortBy==='next_follow_up'?String(salesData(a).next_follow_up||'9999').localeCompare(String(salesData(b).next_follow_up||'9999')):Number(b.total_value||0)-Number(a.total_value||0));
- $('salesLeadBoard').innerHTML=SALES_STAGES.map(stage=>{
-  const rows=shown.filter(r=>salesBoardStage(r)===stage);
-  const cards=rows.map(r=>{
-   const id=esc(r.id), name=esc(salesRecordName(r)), industry=esc(r.industry||'Industry not set');
-   if(r.entity_type==='prospect'){
-    return '<article class="sales-card"><strong>'+name+'</strong><small>'+industry+' · Gmail sent</small><div class="row sales-toolbar"><button class="alt" data-edit="'+id+'">Edit</button><button class="alt" data-promote="'+id+'">Manage as lead</button></div></article>';
-   }
-   const outcome=stage==='Closed'&&salesData(r).pipeline_outcome?' · '+esc(salesData(r).pipeline_outcome):'';
-   const options=SALES_STAGES.map(s=>'<option'+(s===stage?' selected':'')+'>'+esc(s)+'</option>').join('');
-   return '<article class="sales-card" draggable="true" data-drag="'+id+'"><strong>'+name+'</strong><small>'+industry+' · '+salesMoney(r.total_value)+' · '+fmt(r.probability)+'% probability'+outcome+'</small><div class="row sales-toolbar"><button class="alt" data-edit="'+id+'">Edit</button><select data-move="'+id+'" aria-label="Move '+name+' to stage">'+options+'</select></div></article>';
-  }).join('');
-  return '<section class="sales-stage" data-drop-stage="'+esc(stage)+'"><h3>'+esc(stage)+'</h3><div class="sales-stage-count">'+rows.length+(rows.length===1?' company':' companies')+' · '+salesMoney(rows.reduce((sum,r)=>sum+Number(r.total_value||0),0))+'</div>'+cards+'</section>';
- }).join('');
- document.querySelectorAll('#salesApp [data-edit]').forEach(b=>b.onclick=()=>openSalesForm(SALES_RECORDS.find(r=>r.id===b.dataset.edit)));document.querySelectorAll('#salesApp [data-delete]').forEach(b=>b.onclick=()=>deleteSalesRecord(b.dataset.delete));document.querySelectorAll('#salesLeadBoard [data-move]').forEach(s=>s.onchange=()=>moveSalesLead(s.dataset.move,s.value));document.querySelectorAll('#salesLeadBoard [data-drag]').forEach(c=>{c.ondragstart=e=>e.dataTransfer.setData('text/plain',c.dataset.drag)});document.querySelectorAll('#salesLeadBoard [data-drop-stage]').forEach(s=>{s.ondragover=e=>e.preventDefault();s.ondrop=e=>{e.preventDefault();moveSalesLead(e.dataTransfer.getData('text/plain'),s.dataset.dropStage)}});document.querySelectorAll('#salesLeadBoard [data-promote]').forEach(b=>b.onclick=()=>promoteProspect(b.dataset.promote));
+ salesPipeline.render([...leads,...prospects]);
+ document.querySelectorAll('#salesApp [data-edit]').forEach(button=>button.onclick=()=>openSalesForm(SALES_RECORDS.find(record=>record.id===button.dataset.edit)));
+ document.querySelectorAll('#salesApp [data-delete]').forEach(button=>button.onclick=()=>deleteSalesRecord(button.dataset.delete));
 }
 function refreshSalesLeadOptions(){
  const select=$('salesAssistLead'),selected=select.value,leads=SALES_RECORDS.filter(r=>r.entity_type==='lead');
@@ -1131,13 +1130,13 @@ function normalizeSalesRecords(records){
 let salesPipelineRefreshPending=false;
 async function refreshSalesPipeline(){
  if(salesPipelineRefreshPending||document.hidden||$('sec-partnerships').hidden||$('salesApp').hidden
-   ||SALES_VIEW!=='prospects'||$('salesRecordDialog').open||$('salesLeadBoard').contains(document.activeElement))return;
+   ||SALES_VIEW!=='prospects'||$('salesRecordDialog').open||$('salesPipelineDrawer').open||$('salesLeadBoard').contains(document.activeElement))return;
  const current=SALES_RECORDS;
  salesPipelineRefreshPending=true;
  try{
   const {records}=await salesRequest('/v1/sales/records');
   if(current!==SALES_RECORDS||$('salesApp').hidden||SALES_VIEW!=='prospects'
-    ||$('salesRecordDialog').open||$('salesLeadBoard').contains(document.activeElement))return;
+    ||$('salesRecordDialog').open||$('salesPipelineDrawer').open||$('salesLeadBoard').contains(document.activeElement))return;
   const previous=current.filter(record=>record.entity_type!=='client');
   const pipeline=records.filter(record=>record.entity_type!=='client');
   normalizeSalesRecords(pipeline);
@@ -1148,6 +1147,13 @@ async function refreshSalesPipeline(){
  }catch(error){
   // Keep the current board during a failed background refresh.
  }finally{salesPipelineRefreshPending=false}
+}
+async function reloadPipelineRecords(){
+ const {records}=await salesRequest('/v1/sales/records');
+ SALES_RECORDS=records||[];
+ normalizeSalesRecords(SALES_RECORDS);
+ refreshSalesLeadOptions();
+ renderSales();
 }
 async function loadSales(){try{const identity=await salesRequest('/v1/sales/session');SALES_ACTOR_ID=identity.user.id;const out=await salesRequest('/v1/sales/records');SALES_RECORDS=out.records||[];SALES_CLASSIFICATION_DAY=centralToday();normalizeSalesRecords(SALES_RECORDS);ANALYTICS_CLIENTS=SALES_RECORDS.filter(r=>r.entity_type==='client').map(r=>({id:r.id,name:salesRecordName(r)})).filter(r=>r.id&&r.name);renderPartner();$('salesLoadingPanel').hidden=true;$('salesConnectPanel').hidden=true;$('salesToken').value='';$('salesApp').hidden=false;$('salesIdentity').textContent='Connected as '+identity.user.name+' · '+identity.user.role.replaceAll('_',' ')+(identity.user.legacy?' · shared legacy access (email sending disabled)':'');renderSales();await refreshSalesExtras();await refreshSalesAudit();await refreshSalesAgentSettings();await refreshGmailStatus()}catch(e){$('salesLoadingPanel').hidden=true;$('salesApp').hidden=true;$('salesConnectPanel').hidden=false;$('salesStatus').textContent=e.message}}
 async function refreshSalesAudit(){const target=$('salesAuditLog');if(!target)return;try{const out=await salesRequest('/v1/sales/audit?limit=20');const rows=out.entries||[];target.innerHTML=rows.length?rows.map(x=>'<article class="panel"><strong>'+esc(x.display_name||x.actor_id)+' · '+esc(x.action.replaceAll('_',' '))+'</strong><div class="sales-note">'+esc(new Date(x.created_at).toLocaleString())+(x.entity_type?' · '+esc(x.entity_type):'')+(x.metadata_json?' · '+esc(x.metadata_json):'')+'</div></article>').join(''):'<div class="sales-empty">No logged actions yet.</div>'}catch(e){target.textContent='Audit log is unavailable until the Phase 1 database migration is applied.'}}
@@ -1163,8 +1169,17 @@ function contractMonths(start,end){if(!start||!end)return 0;const from=new Date(
 function salesContractValue(record){const data=salesData(record),model=salesCompensationModel(record),stored=Number(record.total_value??data.total_value??0);if(model==='trade')return null;if(model==='per_deliverable')return Number.isFinite(stored)&&stored>0?stored:null;if(Number.isFinite(stored)&&stored>0)return stored;const months=contractMonths(data.contract_start,record.contract_end||data.contract_end),mrr=Number(record.monthly_revenue??data.monthly_revenue??0);return months>0&&mrr>0?Math.round(mrr*months*100)/100:null}
 async function saveSalesForm(){const status=$('salesFormStatus'),save=$('salesSaveRecord'),data={};document.querySelectorAll('#salesFormFields [data-field]').forEach(el=>data[el.dataset.field]=el.value.trim());data.company_name=data.company_name||'';if(SALES_TYPE==='client'){const model=String(data.compensation_model||'monthly');if(model==='trade'){/* Preserve any prior financial history; Trade values are hidden and excluded from cash totals. */}else if(model==='per_deliverable'){const fee=Math.max(0,Number(data.amount_per_deliverable)||0),count=Math.max(0,Math.floor(Number(data.deliverables_per_contract)||0));data.monthly_revenue=0;data.total_value=fee>0&&count>0?Math.round(fee*count*100)/100:0}else{const months=contractMonths(data.contract_start,data.contract_end),mrr=Number(data.monthly_revenue||0);if(months)data.total_value=Math.round(mrr*months*100)/100;else if(SALES_EDIT)data.total_value=Number(SALES_EDIT.total_value||salesData(SALES_EDIT).total_value||0);else data.total_value=0}}if(SALES_TYPE==='lead'&&SALES_EDIT){const existing=salesData(SALES_EDIT);if(existing.previous_pipeline_stage)data.previous_pipeline_stage=existing.previous_pipeline_stage}status.hidden=false;status.dataset.error='false';status.textContent='Saving…';save.disabled=true;save.textContent='Saving…';try{if(SALES_EDIT){await salesRequest('/v1/sales/records/'+encodeURIComponent(SALES_EDIT.id),'PATCH',data)}else{await salesRequest('/v1/sales/records','POST',{entity_type:SALES_TYPE,data})}$('salesRecordDialog').close();await loadSales()}catch(e){status.dataset.error='true';status.textContent='Could not save: '+e.message;save.disabled=false;save.textContent='Save'}}
 async function deleteSalesRecord(id){if(!confirm('Delete this CRM record and its activity history?'))return;const status=$('salesActionStatus');status.textContent='Deleting client…';try{await salesRequest('/v1/sales/records/'+encodeURIComponent(id),'DELETE');await loadSales();$('salesActionStatus').textContent='Client deleted.'}catch(e){status.textContent='Could not delete client: '+e.message}}
-async function moveSalesLead(id,stage){try{const record=SALES_RECORDS.find(r=>r.id===id),data=record?salesData(record):{},patch={stage};if(data.previous_pipeline_stage)patch.previous_pipeline_stage=data.previous_pipeline_stage;await salesRequest('/v1/sales/records/'+encodeURIComponent(id),'PATCH',patch);await loadSales()}catch(e){$('salesStatus').textContent=e.message}}
-async function promoteProspect(id){const r=SALES_RECORDS.find(x=>x.id===id);if(!r)return;try{await salesRequest('/v1/crm/prospects/'+encodeURIComponent(id)+'/promote','POST',{}, {'Idempotency-Key':'prospect-promote-'+crypto.randomUUID()});changeSalesView('prospects');await loadSales()}catch(e){$('salesStatus').textContent=e.message}}
+async function moveSalesLead(id,stage){
+ const record=SALES_RECORDS.find(row=>row.id===id),previous=salesData(record).previous_pipeline_stage;
+ const patch=previous?{stage,previous_pipeline_stage:previous}:{stage};
+ await salesRequest('/v1/sales/records/'+encodeURIComponent(id),'PATCH',patch);
+ await reloadPipelineRecords();
+}
+async function promoteProspect(id){
+ const result=await salesRequest('/v1/sales/prospects/'+encodeURIComponent(id)+'/promote','POST',{}, {'Idempotency-Key':'prospect-promote-'+crypto.randomUUID()});
+ await reloadPipelineRecords();
+ return result.id;
+}
 async function importSalesCsv(file){if(!file)return;try{const rows=parseCSV(await file.text());if(rows.length<2)throw new Error('CSV needs a header row and at least one lead.');const headers=rows[0].map(x=>x.trim().toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,''));let added=0,skipped=0;for(const row of rows.slice(1)){const data={};headers.forEach((h,i)=>{if(SALES_FIELDS.lead.some(f=>f[0]===h))data[h]=(row[i]||'').trim()});if(!data.company_name&&data.name)data.company_name=data.name;if(!data.company_name){skipped++;continue}if(!data.stage)data.stage='New';try{await salesRequest('/v1/sales/records','POST',{entity_type:'lead',data});added++}catch(e){if(/already exists/i.test(e.message))skipped++;else throw e}}$('salesStatus').textContent='CSV import complete: '+added+' lead(s) added, '+skipped+' skipped.';await loadSales()}catch(e){$('salesStatus').textContent='CSV import failed: '+e.message}finally{$('salesCsvImport').value=''}}
 try{$('salesWorkerUrl').value=localStorage.getItem(SALES_API_URL_KEY)||'';$('salesToken').value=''}catch(e){}
 $('salesConnect').onclick=async()=>{const base=normalizeAgentUrl($('salesWorkerUrl').value),token=$('salesToken').value.trim();if(!base||!token){$('salesStatus').textContent='Enter the HTTPS Partnerships Worker URL and private access token.';return}try{localStorage.setItem(SALES_API_URL_KEY,base);localStorage.setItem(SALES_TOKEN_KEY,token)}catch(e){$('salesStatus').textContent='This browser could not remember access. Check its storage settings.';return}$('salesWorkerUrl').value=base;$('salesConnectPanel').hidden=true;$('salesLoadingPanel').hidden=false;await loadSales()};
@@ -1178,7 +1193,10 @@ $('salesAgentSettingsForm').onsubmit=async e=>{e.preventDefault();try{await sale
 $('salesAddClient').onclick=()=>openSalesForm(null,'client');$('salesAddLead').onclick=()=>openSalesForm(null,'lead');$('salesAddProspect').onclick=()=>openSalesForm(null,'prospect');$('salesSaveRecord').onclick=saveSalesForm;
 $('salesActivityAdd').onclick=addSalesActivity;
 $('salesCsvImport').onchange=e=>importSalesCsv(e.target.files?.[0]);
-document.querySelectorAll('.sales-view').forEach(b=>b.onclick=()=>changeSalesView(b.dataset.view));['salesLeadSearch','salesLeadStageFilter','salesLeadIndustryFilter','salesLeadSourceFilter','salesLeadSort'].forEach(id=>$(id).addEventListener(id==='salesLeadSearch'?'input':'change',renderSales));$('salesLeadStageFilter').innerHTML='<option value="">All stages</option>'+SALES_STAGES.map(s=>'<option>'+esc(s)+'</option>').join('');changeSalesView(SALES_VIEW);
+document.querySelectorAll('.sales-view').forEach(b=>b.onclick=()=>changeSalesView(b.dataset.view));
+$('salesLeadStageFilter').innerHTML='<option value="">All stages</option>'+SALES_STAGES.map(s=>'<option>'+esc(s)+'</option>').join('');
+const salesPipeline=createSalesPipeline({get:$,stages:SALES_STAGES,date:centralToday,name:salesRecordName,data:salesData,stage:salesBoardStage,money:salesMoney,escape:esc,request:salesRequest,edit:openSalesForm,move:moveSalesLead,promote:promoteProspect,reload:reloadPipelineRecords});
+changeSalesView(SALES_VIEW);
 const thisMonth=new Date().toISOString().slice(0,7);$('salesRevenueMonth').value=thisMonth;$('salesDeliverableMonth').value=thisMonth;
 $('salesRevenueForm').onsubmit=async e=>{e.preventDefault();try{await salesRequest('/v1/sales/revenue','POST',{client_id:$('salesRevenueClient').value,month:$('salesRevenueMonth').value,amount:Number($('salesRevenueAmount').value),reference:$('salesRevenueReference').value});$('salesRevenueAmount').value='';$('salesRevenueReference').value='';await refreshSalesExtras()}catch(err){$('salesStatus').textContent=err.message}};
 $('salesDeliverableForm').onsubmit=async e=>{e.preventDefault();try{await salesRequest('/v1/sales/deliverables/definitions','POST',{client_id:$('salesDeliverableClient').value,name:$('salesDeliverableName').value,month:$('salesDeliverableMonth').value||centralToday().slice(0,7),monthly_commitment:Number($('salesDeliverableCommitment').value)});$('salesDeliverableName').value='';await refreshSalesExtras()}catch(err){$('salesStatus').textContent=err.message}};

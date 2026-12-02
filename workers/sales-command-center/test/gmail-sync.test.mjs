@@ -131,9 +131,20 @@ test('sync stores header metadata only, records drafts, deduplicates messages an
     payload: { headers: [{ name: 'From', value: 'New Person <new.person@northlandford.com>' }, { name: 'To', value: 'partnerships@10ktakesmn.com' }, { name: 'Subject', value: 'Known company, new contact' }] },
   };
   let historyPoll = 0, metadataGetCount = 0;
-  globalThis.fetch = async (input, init = {}) => {
+  globalThis.fetch = async function fetchMetadata(input, init = {}) {
     const url = new URL(String(input));
     if (url.href === 'https://oauth2.googleapis.com/token') return Response.json({ access_token: 'temporary-access-token' });
+    if (url.href === 'https://www.googleapis.com/batch/gmail/v1') {
+      assert.equal(init.method, 'POST');
+      const boundary = 'metadata-test-boundary';
+      const parts = [];
+      for (const [index, path] of [...init.body.matchAll(/^GET (\S+) HTTP\/1\.1\r$/gm)].map(match => match[1]).entries()) {
+        const response = await fetchMetadata(new URL(path, 'https://gmail.googleapis.com'));
+        parts.push(`--${boundary}\r\nContent-Type: application/http\r\nContent-ID: <response-item-${index}@10ktakesmn.com>\r\n\r\nHTTP/1.1 ${response.status} OK\r\n\r\n${await response.text()}\r\n`);
+      }
+      assert.ok(parts.length);
+      return new Response(parts.join('')+`--${boundary}--\r\n`, { headers: { 'Content-Type': `multipart/mixed; boundary=${boundary}` } });
+    }
     if (url.pathname.endsWith('/messages')) {
       assert.equal(url.searchParams.has('q'), false, 'metadata scope must not use Gmail search queries');
       return Response.json({ messages: [{ id: 'sent-1' }, { id: 'draft-1' }, { id: 'unrelated-1' }, { id: 'company-domain-1' }] });
