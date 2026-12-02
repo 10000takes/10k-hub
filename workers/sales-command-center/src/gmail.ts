@@ -3,11 +3,13 @@ const GMAIL_SCOPE = "https://www.googleapis.com/auth/gmail.metadata";
 const AUTHORIZATION_ENDPOINT = "https://accounts.google.com/o/oauth2/v2/auth";
 const TOKEN_ENDPOINT = "https://oauth2.googleapis.com/token";
 const GMAIL_API = "https://gmail.googleapis.com/gmail/v1/users/me";
+const GMAIL_BATCH_API = "https://www.googleapis.com/batch/gmail/v1";
 const PAGE_SIZE = 100;
 const DEFAULT_INITIAL_PAGE_BUDGET_PER_RUN = 1;
 const DEFAULT_MESSAGE_BUDGET_PER_RUN = 30;
-const STAGING_INITIAL_PAGE_BUDGET_PER_RUN = 3;
-const STAGING_MESSAGE_BUDGET_PER_RUN = 300;
+const STAGING_INITIAL_PAGE_BUDGET_PER_RUN = 1;
+const STAGING_MESSAGE_BUDGET_PER_RUN = 50;
+const GMAIL_BATCH_SIZE = 50;
 const STAGING_SYNC_TIME_BUDGET_MS = 8 * 60_000;
 
 interface D1Result<T = unknown> { results?: T[] }
@@ -146,6 +148,60 @@ async function googleRequest<T>(accessToken: string, url: URL | string): Promise
   return response.json() as Promise<T>;
 }
 
+interface GmailMessageBatchResult { message: GmailMessage | null; error?: Error }
+
+async function googleMessageBatch(accessToken: string, messageIds: string[]): Promise<GmailMessageBatchResult[]> {
+  if (!messageIds.length || messageIds.length > GMAIL_BATCH_SIZE) throw new Error("Gmail metadata batch size is invalid.");
+  const boundary = `batch_${crypto.randomUUID().replace(/-/g, "")}`;
+  const body = messageIds.map((messageId, index) => {
+    const url = new URL(`${GMAIL_API}/messages/${encodeURIComponent(messageId)}`);
+    url.searchParams.set("format", "metadata");
+    for (const name of ["From", "To", "Cc", "Subject", "Date", "Message-ID", "In-Reply-To", "References"]) url.searchParams.append("metadataHeaders", name);
+    return `--${boundary}\r\nContent-Type: application/http\r\nContent-ID: <item-${index}@10ktakesmn.com>\r\n\r\nGET ${url.pathname}${url.search} HTTP/1.1\r\n\r\n`;
+  }).join("") + `--${boundary}--\r\n`;
+  const response = await fetch(GMAIL_BATCH_API, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": `multipart/mixed; boundary=${boundary}` },
+    body,
+  });
+  if (!response.ok) {
+    const message = response.status === 401 ? "Gmail authorization expired or was revoked." : `Gmail API returned HTTP ${response.status}.`;
+    throw new Error(message);
+  }
+  const contentType = response.headers.get("Content-Type") ?? "";
+  const responseBoundary = contentType.match(/boundary="?([^";]+)"?/i)?.[1];
+  if (!responseBoundary) throw new Error("Gmail returned an invalid metadata batch response.");
+  const responseText = (await response.text()).replace(/\r\n/g, "\n");
+  const results = new Map<number, GmailMessageBatchResult>();
+  for (const part of responseText.split(`--${responseBoundary}`).slice(1)) {
+    if (!part.trim() || part.trim() === "--") continue;
+    const contentId = part.match(/Content-ID:\s*<response-item-(\d+)@10ktakesmn\.com>/i);
+    const statusLine = part.match(/HTTP\/1\.[01]\s+(\d{3})[^\n]*/i);
+    if (!contentId || !statusLine) continue;
+    const index = Number(contentId[1]), status = Number(statusLine[1]);
+    if (index < 0 || index >= messageIds.length || results.has(index)) continue;
+    if (status === 404) {
+      results.set(index, { message: null });
+      continue;
+    }
+    if (status < 200 || status >= 300) {
+      results.set(index, { message: null, error: new Error(status === 401 ? "Gmail authorization expired or was revoked." : `Gmail API returned HTTP ${status}.`) });
+      continue;
+    }
+    const bodyStart = part.indexOf("\n\n", statusLine.index);
+    if (bodyStart < 0) throw new Error("Gmail returned an incomplete metadata batch response.");
+    try {
+      const message = JSON.parse(part.slice(bodyStart + 2).trim()) as GmailMessage;
+      if (message.id !== messageIds[index]) throw new Error("Gmail returned a mismatched message in the metadata batch.");
+      results.set(index, { message });
+    } catch (error) {
+      if (error instanceof Error && error.message.includes("mismatched message")) throw error;
+      throw new Error("Gmail returned invalid message metadata in the batch response.");
+    }
+  }
+  return messageIds.map((_, index) => results.get(index) ?? { message: null, error: new Error("Gmail returned an incomplete metadata batch response.") });
+}
+
 async function refreshAccessToken(env: GmailEnv): Promise<{ accessToken: string; row: Record<string, unknown> }> {
   const result = await env.DB.prepare(`SELECT mailbox_email,refresh_token_ciphertext,refresh_token_nonce,status
     FROM sales_gmail_oauth_credentials WHERE mailbox_email=?`).bind(MAILBOX).all<Record<string, unknown>>();
@@ -237,18 +293,21 @@ async function inheritThreadLink(env: GmailEnv, threadId: string): Promise<{ con
   return row ? { contactId: row.contact_id ? String(row.contact_id) : null, companyId: row.company_id ? String(row.company_id) : null, recordId: row.record_id ? String(row.record_id) : null } : { contactId: null, companyId: null, recordId: null };
 }
 
-async function syncOneMessage(env: GmailEnv, accessToken: string, messageId: string): Promise<{ matched: boolean; direction?: string; deleted?: boolean }> {
-  const url = new URL(`${GMAIL_API}/messages/${encodeURIComponent(messageId)}`);
-  url.searchParams.set("format", "metadata");
-  for (const name of ["From", "To", "Cc", "Subject", "Date", "Message-ID", "In-Reply-To", "References"]) url.searchParams.append("metadataHeaders", name);
-  let message: GmailMessage;
-  try { message = await googleRequest<GmailMessage>(accessToken, url); }
-  catch (error) {
-    if ((error as Error & { status?: number }).status === 404) {
-      await env.DB.prepare("UPDATE sales_communications SET deleted_at=? WHERE provider='gmail' AND gmail_message_id=? AND deleted_at IS NULL").bind(new Date().toISOString(), messageId).run();
-      return { matched: false, deleted: true };
+async function syncOneMessage(env: GmailEnv, accessToken: string, messageId: string, fetchedMessage?: GmailMessage | null): Promise<{ matched: boolean; direction?: string; deleted?: boolean }> {
+  let message: GmailMessage | null;
+  if (fetchedMessage === undefined) {
+    const url = new URL(`${GMAIL_API}/messages/${encodeURIComponent(messageId)}`);
+    url.searchParams.set("format", "metadata");
+    for (const name of ["From", "To", "Cc", "Subject", "Date", "Message-ID", "In-Reply-To", "References"]) url.searchParams.append("metadataHeaders", name);
+    try { message = await googleRequest<GmailMessage>(accessToken, url); }
+    catch (error) {
+      if ((error as Error & { status?: number }).status !== 404) throw error;
+      message = null;
     }
-    throw error;
+  } else message = fetchedMessage;
+  if (!message) {
+    await env.DB.prepare("UPDATE sales_communications SET deleted_at=? WHERE provider='gmail' AND gmail_message_id=? AND deleted_at IS NULL").bind(new Date().toISOString(), messageId).run();
+    return { matched: false, deleted: true };
   }
   const headers = getHeaders(message), fromRaw = headers.get("from") ?? "", toRaw = headers.get("to") ?? "", ccRaw = headers.get("cc") ?? "";
   const mailbox = MAILBOX, fromEmails = addressEmails(fromRaw), toEmails = addressEmails(toRaw), ccEmails = addressEmails(ccRaw);
@@ -399,14 +458,22 @@ export async function runGmailSync(env: GmailEnv): Promise<Record<string, number
   const pending = await env.DB.prepare("SELECT gmail_message_id FROM sales_gmail_sync_queue WHERE mailbox_email=? ORDER BY created_at,gmail_message_id LIMIT ?")
     .bind(MAILBOX, messageBudget).all<{ gmail_message_id: string }>();
   let matched = 0, processed = 0, deleted = 0, unmatched = 0;
-  for (const item of pending.results ?? []) {
+  const pendingItems = pending.results ?? [];
+  for (let offset = 0; offset < pendingItems.length; offset += GMAIL_BATCH_SIZE) {
     if (Date.now() >= deadline) break;
-    const outcome = await syncOneMessage(env, accessToken, item.gmail_message_id);
-    if (outcome.matched) matched++;
-    else if (!outcome.deleted) unmatched++;
-    if (outcome.deleted) deleted++;
-    processed++;
-    await env.DB.prepare("DELETE FROM sales_gmail_sync_queue WHERE mailbox_email=? AND gmail_message_id=?").bind(MAILBOX, item.gmail_message_id).run();
+    const batch = pendingItems.slice(offset, offset + GMAIL_BATCH_SIZE);
+    const fetched = await googleMessageBatch(accessToken, batch.map((item) => item.gmail_message_id));
+    for (let index = 0; index < batch.length; index++) {
+      if (Date.now() >= deadline) break;
+      const item = batch[index];
+      if (fetched[index].error) throw fetched[index].error;
+      const outcome = await syncOneMessage(env, accessToken, item.gmail_message_id, fetched[index].message);
+      if (outcome.matched) matched++;
+      else if (!outcome.deleted) unmatched++;
+      if (outcome.deleted) deleted++;
+      processed++;
+      await env.DB.prepare("DELETE FROM sales_gmail_sync_queue WHERE mailbox_email=? AND gmail_message_id=?").bind(MAILBOX, item.gmail_message_id).run();
+    }
   }
   const remain = await env.DB.prepare("SELECT COUNT(*) AS count FROM sales_gmail_sync_queue WHERE mailbox_email=?").bind(MAILBOX).all<{ count: number }>();
   const latest = await env.DB.prepare("SELECT initial_sync_complete FROM sales_gmail_sync_state WHERE mailbox_email=?").bind(MAILBOX).all<Record<string, unknown>>();
