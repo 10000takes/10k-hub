@@ -4,7 +4,7 @@ The Daily Content Intelligence workflow generates a two-page PDF for the previou
 
 ## Schedule and data freshness
 
-- The report workflow is scheduled hourly and runs only when its Chicago-local time gate is 7:00 AM. GitHub scheduled workflows can start late, so the gate uses the actual local clock when the runner starts.
+- The report workflow is scheduled once daily at 7:00 AM Chicago time and runs when GitHub starts it, even if the runner starts late. The separate Content Intelligence snapshot workflow publishes dashboard data. Daily email delivery runs through the PDF report workflow.
 - The snapshot workflow first attempts collection at 12:05 AM and has hourly recovery opportunities through 6:05 AM Chicago time. Its gate uses the runner's actual Chicago-local start time, including daylight-saving changes.
 - A snapshot's performance date is yesterday, while its `captured_at` and per-platform collection timestamps remain the actual collection times. Late collection is never backdated.
 - Before the 7:00 AM report, saved snapshots and collector coverage determine whether performance analysis is available and current. Missing, stale, partial, or failed platform data is disclosed. The report omits unsupported calculations while still delivering useful editorial recommendations.

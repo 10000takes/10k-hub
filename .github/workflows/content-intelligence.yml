@@ -53,11 +53,3 @@ jobs:
             git commit -m "Update daily intelligence reports"
             git push
           fi
-
-      - name: Email daily opportunity digest
-        if: ${{ always() && steps.opportunities.outcome == 'success' }}
-        env:
-          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
-          OPPORTUNITIES_EMAIL_TO: ${{ secrets.OPPORTUNITIES_EMAIL_TO }}
-          RESEND_FROM: ${{ secrets.RESEND_FROM }}
-        run: python scripts/generate_content_opportunities.py --email-only

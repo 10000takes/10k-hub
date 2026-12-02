@@ -1272,9 +1272,10 @@ def render_pdf(report, output):
     kicker = ParagraphStyle("Kicker", parent=styles["Normal"], fontName="Helvetica-Bold", fontSize=8, leading=10, textColor=muted, spaceAfter=2)
     title = ParagraphStyle("Title", parent=styles["Normal"], fontName="Helvetica-Bold", fontSize=23, leading=26, textColor=navy, spaceAfter=3)
     date_style = ParagraphStyle("Date", parent=styles["Normal"], fontName="Helvetica", fontSize=11, leading=14, textColor=muted, spaceAfter=5)
-    section = ParagraphStyle("Section", parent=styles["Heading2"], fontName="Helvetica-Bold", fontSize=10, leading=11, textColor=navy, spaceBefore=2, spaceAfter=1)
+    section = ParagraphStyle("Section", parent=styles["Heading2"], fontName="Helvetica-Bold", fontSize=10, leading=11, textColor=navy, spaceBefore=8, spaceAfter=4)
     body = ParagraphStyle("Body", parent=styles["BodyText"], fontName="Helvetica", fontSize=7.7, leading=8.8, textColor=ink, spaceAfter=1)
     small = ParagraphStyle("Small", parent=body, fontSize=6.8, leading=7.5, textColor=muted)
+    report_note = ParagraphStyle("ReportNote", parent=small, spaceBefore=5)
     card_title = ParagraphStyle("CardTitle", parent=body, fontName="Helvetica-Bold", fontSize=11, leading=13, textColor=navy, spaceAfter=2)
     card_meta = ParagraphStyle("CardMeta", parent=body, fontSize=8.5, leading=10.5, textColor=ink, spaceAfter=2)
     score_style = ParagraphStyle("Score", parent=styles["Normal"], fontName="Helvetica-Bold", fontSize=19, leading=22, alignment=TA_RIGHT)
@@ -1360,20 +1361,20 @@ def render_pdf(report, output):
         content.setStyle(TableStyle([("LEFTPADDING",(0,0),(-1,-1),0),("RIGHTPADDING",(0,0),(-1,-1),0),("TOPPADDING",(0,0),(-1,-1),0),("BOTTOMPADDING",(0,0),(-1,-1),1)]))
         score_cell = [Paragraph(str(score), ParagraphStyle("OpportunityScore{}".format(index), parent=score_style, textColor=score_color)),
                       Paragraph("score / 100", score_label)]
-        card = Table([[content, score_cell]], colWidths=[doc.width*.84, doc.width*.16])
+        card = Table([[content, score_cell]], colWidths=[doc.width*.84, doc.width*.16], spaceAfter=4)
         card.setStyle(TableStyle([("VALIGN",(0,0),(-1,-1),"TOP"),("LINEBELOW",(0,0),(-1,-1),.45,line),("LEFTPADDING",(0,0),(-1,-1),3),("RIGHTPADDING",(0,0),(-1,-1),3),("TOPPADDING",(0,0),(-1,-1),3),("BOTTOMPADDING",(0,0),(-1,-1),4)]))
         story.append(KeepTogether(card))
 
     monitor = brief.get("monitor", [])[:3]
     if monitor:
-        story.append(paragraph("Also watching: " + "; ".join(display_text(item.get("short_title") or item.get("title", "Story"), 55) for item in monitor[:2]), small))
+        story.append(paragraph("Also watching: " + "; ".join(display_text(item.get("short_title") or item.get("title", "Story"), 55) for item in monitor[:2]), report_note))
     if opportunities:
         excerpt_count = sum(1 for item in opportunities if item.get("description"))
         context_note = " This saved feed has no article excerpts; concepts use headline and source metadata only." if excerpt_count == 0 else " Source excerpts are supplied as context; check linked reporting before publishing."
         score_note = "Scores normalize the available weighted criteria; evidence coverage is shown separately. Credibility and freshness are eligibility checks."
-        story.append(paragraph("Scores are editorial heuristics, not predictions. " + score_note + " " + str(brief.get("generation_method", "Editorial fallback")) + ". Verify linked reporting." + context_note + " " + public_coverage_text(brief.get("coverage_note", "News/RSS only; social trend data unavailable.")), small))
+        story.append(paragraph("Scores are editorial heuristics, not predictions. " + score_note + " " + str(brief.get("generation_method", "Editorial fallback")) + ". Verify linked reporting." + context_note + " " + public_coverage_text(brief.get("coverage_note", "News/RSS only; social trend data unavailable.")), report_note))
     else:
-        story.append(paragraph("Coverage: " + str(brief.get("coverage_note", "Current news/RSS data is unavailable.")), small))
+        story.append(paragraph("Coverage: " + str(brief.get("coverage_note", "Current news/RSS data is unavailable.")), report_note))
 
     story.append(PageBreak())
     performance_day = date.fromisoformat(report.get("performance_date", (day-timedelta(days=1)).isoformat()))
@@ -1385,9 +1386,12 @@ def render_pdf(report, output):
     story.append(performance_brand)
     freshness = report.get("window", {})
     capture_display = "Data capture unavailable"
+    capture_footer = "Data capture unavailable."
     if freshness.get("end_capture"):
         captured_dt = datetime.fromisoformat(freshness["end_capture"]).astimezone(TZ)
-        capture_display = "Collected {} CT · {:.1f}h before report".format(captured_dt.strftime("%b %-d, %I:%M %p"), freshness.get("capture_age_hours") or 0)
+        capture_time = captured_dt.strftime("%b %-d, %I:%M %p")
+        capture_display = "Collected {} CT · {:.1f}h before report".format(capture_time, freshness.get("capture_age_hours") or 0)
+        capture_footer = "Capture: {} CT.".format(capture_time)
     freshness_note = "STALE / INCOMPLETE: " if freshness.get("freshness") != "current" else "Collection: "
     if freshness.get("missing_platforms"):
         freshness_note += "No rows for " + ", ".join(freshness["missing_platforms"]) + ". "
@@ -1398,7 +1402,7 @@ def render_pdf(report, output):
         freshness_note += "Collectors {}/{} succeeded{}; details in report data. ".format(
             len(collector_ok), len(collector_states),
             ("; not current: " + ", ".join(collector_failed)) if collector_failed else "")
-    story.append(paragraph(freshness_note + capture_display + ". Yesterday's rows reflect the collector's available recent-post window; this does not guarantee every post was returned by each platform.", small))
+    story.append(paragraph(freshness_note + capture_display + ". Yesterday's rows reflect the collector's available recent-post window; this does not guarantee every post was returned by each platform.", report_note))
     collection_audit = report.get("collection_audit", {})
     if collection_audit.get("warning"):
         incomplete_count = len(collection_audit.get("incomplete_platforms", []))
@@ -1418,7 +1422,7 @@ def render_pdf(report, output):
                                     textColor=green if idx == 2 else red if idx == 3 else navy)
         kpi_cells.append([paragraph(label.upper(), kpi_label), paragraph(value, num_style), paragraph(detail, small)])
     kpi_rows = [[kpi_cells[0], kpi_cells[1]], [kpi_cells[2], kpi_cells[3]]]
-    kpi_grid = Table(kpi_rows, colWidths=[doc.width/2]*2)
+    kpi_grid = Table(kpi_rows, colWidths=[doc.width/2]*2, spaceBefore=6)
     kpi_grid.setStyle(TableStyle([("BACKGROUND",(0,0),(-1,-1),pale),("INNERGRID",(0,0),(-1,-1),.45,line),("BOX",(0,0),(-1,-1),.45,line),("VALIGN",(0,0),(-1,-1),"TOP"),("LEFTPADDING",(0,0),(-1,-1),8),("RIGHTPADDING",(0,0),(-1,-1),8),("TOPPADDING",(0,0),(-1,-1),5),("BOTTOMPADDING",(0,0),(-1,-1),5)]))
     story += [kpi_grid, paragraph("Platform Performance", section)]
     platform_rows = [item for item in performance.get("platforms", []) if item.get("posts", 0) > 0]
@@ -1468,16 +1472,16 @@ def render_pdf(report, output):
     if ai_insights:
         insight = ai_insights[0]
         evidence_links = ["<a href=\"{}\" color=\"#2a6f8d\">source post</a>".format(html.escape(url, quote=True))
-                          for url in insight.get("evidence_post_urls", [])]
-        hypotheses.append("AI hypothesis (directional): {} Recommendation: {}. Evidence: {}".format(
-            html.escape(display_text(insight["insight"], 180)),
-            html.escape(display_text(insight["recommendation"], 180)), ", ".join(evidence_links[:3])))
+                          for url in insight.get("evidence_post_urls", []) if url.startswith("https://")]
+        hypotheses.append(Paragraph("AI hypothesis (directional): {} Recommendation: {}. Evidence: {}".format(
+            html.escape(sanitize_pdf_text(display_text(insight["insight"], 180))),
+            html.escape(sanitize_pdf_text(display_text(insight["recommendation"], 180))), ", ".join(evidence_links[:3])), body))
     else:
         for concept in performance.get("cross_platform_wins", [])[:1]:
-            hypotheses.append("Hypothesis to test: the clear question may have made it easy for Minnesota fans to contribute their own opinion. The collector cannot show that the question caused the stronger response.")
+            hypotheses.append(paragraph("Hypothesis to test: the clear question may have made it easy for Minnesota fans to contribute their own opinion. The collector cannot show that the question caused the stronger response.", body))
     if hypotheses:
         story.append(paragraph("Why It May Have Worked", section))
-        story.append(paragraph(hypotheses[0], body))
+        story.append(hypotheses[0])
     story += [paragraph("Underperforming Posts · Individual Review", section)]
     weak_posts = performance.get("below_posts", [])
     if weak_posts:
@@ -1501,9 +1505,9 @@ def render_pdf(report, output):
         action_row = Table([[VectorCheckbox(), Paragraph("<b>{}:</b> ".format(html.escape(label, quote=False)) + action_markup, action_style)]], colWidths=[.2*inch, doc.width-.2*inch])
         action_row.setStyle(TableStyle([("VALIGN",(0,0),(-1,-1),"TOP"),("LEFTPADDING",(0,0),(-1,-1),0),("RIGHTPADDING",(0,0),(-1,-1),2),("TOPPADDING",(0,0),(-1,-1),1),("BOTTOMPADDING",(0,0),(-1,-1),1)]))
         story.append(action_row)
-    story.append(paragraph("Views and X impressions are not unique reach. Capture: {} CT. {}".format(
-        datetime.fromisoformat(performance.get("capture_at", generated.isoformat())).astimezone(TZ).strftime("%b %-d, %I:%M %p"),
-        "No age-matched peer was available; legacy lifetime views/day references are directional only." if any(p.get("benchmark_confidence") == "directional legacy only" for p in performance.get("all_posts", [])) else "Age-matched comparison used where available."), small))
+    story.append(paragraph("Views and X impressions are not unique reach. {} {}".format(
+        capture_footer,
+        "No age-matched peer was available; legacy lifetime views/day references are directional only." if any(p.get("benchmark_confidence") == "directional legacy only" for p in performance.get("all_posts", [])) else "Age-matched comparison used where available."), report_note))
     doc.build(story)
     if doc.page != 2:
         raise RuntimeError("Daily Content Intelligence PDF rendered to {} pages; expected exactly 2.".format(doc.page))
