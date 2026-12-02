@@ -1079,9 +1079,32 @@ async function salesRoute(request: Request, env: Env, url: URL): Promise<Respons
     if (path === "/v1/sales/records" && request.method === "GET") {
       const type = url.searchParams.get("type");
       if (type && !SALES_TYPES.has(type)) return json({ error: "Unknown record type" }, 400, salesCors(request, env));
+      const columns = `r.*,
+        CASE WHEN r.entity_type IN ('lead','prospect') THEN (
+          SELECT MAX(c.occurred_at) FROM sales_communications c
+          WHERE c.provider='gmail' AND c.direction='sent' AND c.deleted_at IS NULL
+            AND EXISTS (SELECT 1 FROM json_each(c.gmail_label_ids_json) WHERE value='SENT')
+            AND (c.record_id=r.id OR (
+              c.company_id=COALESCE(rc.company_id, legacy_company.id)
+              AND (c.record_id IS NULL OR EXISTS (
+                SELECT 1 FROM sales_records p WHERE p.id=c.record_id AND p.entity_type='prospect'
+              ))
+            ))
+        ) END AS gmail_last_sent_at,
+        CASE WHEN r.entity_type='prospect' THEN EXISTS (
+          SELECT 1 FROM sales_records placed
+          LEFT JOIN sales_record_companies pc ON pc.record_id=placed.id
+          WHERE placed.entity_type IN ('lead','client')
+          AND (pc.company_id=COALESCE(rc.company_id, legacy_company.id)
+            OR (pc.company_id IS NULL AND lower(placed.name)=lower(r.name)))
+        ) ELSE 0 END AS has_pipeline_record`;
+      const records = `FROM sales_records r
+        LEFT JOIN sales_record_companies rc ON rc.record_id=r.id
+        LEFT JOIN sales_companies legacy_company
+          ON rc.company_id IS NULL AND legacy_company.normalized_name=lower(trim(r.name))`;
       const query = type
-        ? await env.DB.prepare("SELECT * FROM sales_records WHERE entity_type = ? ORDER BY updated_at DESC LIMIT 1000").bind(type).all()
-        : await env.DB.prepare("SELECT * FROM sales_records ORDER BY updated_at DESC LIMIT 2000").all();
+        ? await env.DB.prepare(`SELECT ${columns} ${records} WHERE r.entity_type=? ORDER BY r.updated_at DESC LIMIT 1000`).bind(type).all()
+        : await env.DB.prepare(`SELECT ${columns} ${records} ORDER BY r.updated_at DESC LIMIT 2000`).all();
       const rows = (query.results ?? []).map((row) => {
         let data: unknown = {};
         try { data = JSON.parse(String((row as Record<string, unknown>).data_json || "{}")); } catch { data = {}; }

@@ -49,7 +49,7 @@ nav ol{display:flex;flex-wrap:wrap;gap:6px 24px;margin:16px 0 22px;padding-left:
   <div class="copy-controls"><button type="button" class="copy-prompt" aria-label="Copy prompt 1" hidden>Copy prompt</button><span class="copy-status" role="status"></span></div>
  </div>
  <div class="prompt-text">
-  <p>Use <strong>10K Hub CRM — Production</strong> and confirm the environment is <code>production</code>. Count today’s first-touch sends in Central time using available CRM and Gmail history. If you can’t verify the count, ask me how many I’ve sent. Use the remaining slots out of 10 as the maximum for today’s shortlist.</p>
+  <p>Use <strong>10K Hub CRM — Production</strong> and confirm the environment is <code>production</code>. If CRM and Gmail history confirm today’s first-touch sends in Central time, limit the shortlist to the remaining slots out of 10. If the count is unavailable, continue with up to 10 candidates without asking for it. Keep send counts and remaining slots out of your response.</p>
   <p>Research companies with Minnesota or Upper Midwest relevance, a clear fit with our sports and entertainment audience, and a specific sponsorship idea we could pitch.</p>
   <p id="check-history">As you research each candidate, check Production CRM for the company, linked contacts, saved prospect, active lead, and communication history. Check alternate brand names and website domains so each company counts once. Exclude current clients, companies we’ve already pitched, and companies with a pending draft or active conversation for the same outreach. Flag ambiguous CRM matches separately for my review.</p>
   <p>Return one ranked shortlist with each company’s official website, a short explanation of the fit, one tailored campaign idea, and links supporting your findings. Include a verified decision-maker email or official business inbox where available. Keep strong prospects with no verified address and mark them <strong>Needs recipient</strong>, with the email field empty. Return fewer companies if there aren’t enough qualified candidates. Keep this step read-only and wait for my approval before writing to CRM.</p>
@@ -58,12 +58,12 @@ nav ol{display:flex;flex-wrap:wrap;gap:6px 24px;margin:16px 0 22px;padding-left:
 
 <section class="card" id="save-leads" aria-labelledby="save-leads-title">
  <div class="prompt-heading">
-  <h2 id="save-leads-title">2. Save approved prospects and prepare their leads</h2>
+  <h2 id="save-leads-title">2. Save approved prospects</h2>
   <div class="copy-controls"><button type="button" class="copy-prompt" aria-label="Copy prompt 2" hidden>Copy prompt</button><span class="copy-status" role="status"></span></div>
  </div>
  <div class="prompt-text">
   <p>Use <strong>10K Hub CRM — Production</strong>. For the companies I approved, reuse existing records and create only what’s missing. Save the sourced research and campaign idea. Link a named contact when their identity is verified, and save an email only when it’s sourced or I provide it.</p>
-  <p>Reuse the company’s existing lead, or promote its approved prospect to a <strong>New</strong> lead. Return a table with company, contact if known, recipient status, and lead ID. Flag any record you couldn’t verify. Leave the batch ready for drafting.</p>
+  <p>Return a table with company ID, saved prospect ID, existing lead ID if present, contact if known, and recipient status. Flag any record you couldn’t verify. Leave the batch ready for drafting. The 10K Hub board will show the prospect under <strong>Contacted</strong> once Gmail sync confirms the send.</p>
  </div>
 </section>
 
@@ -81,12 +81,12 @@ nav ol{display:flex;flex-wrap:wrap;gap:6px 24px;margin:16px 0 22px;padding-left:
 
 <section class="card" id="verify-drafts" aria-labelledby="verify-drafts-title">
  <div class="prompt-heading">
-  <h2 id="verify-drafts-title">4. Verify that the saved drafts are linked to the right leads</h2>
+  <h2 id="verify-drafts-title">4. Verify that the saved drafts are linked to the right companies</h2>
   <div class="copy-controls"><button type="button" class="copy-prompt" aria-label="Copy prompt 4" hidden>Copy prompt</button><span class="copy-status" role="status"></span></div>
  </div>
  <div class="prompt-text">
   <p>I’ve reviewed the drafts and added any missing addresses I could confirm. Find each current unsent draft in <code>partnerships@10ktakesmn.com</code> using its company and exact subject. Check the saved recipient and look up the current Gmail API message ID after any edits. Leave drafts still missing a recipient marked <strong>Needs recipient</strong>.</p>
-  <p>In Production CRM, check the communication history first. If the draft is already linked to the intended lead, verify the existing entry. If it’s absent, use <code>record_gmail_draft</code> with the company ID, lead ID as <code>record_id</code>, and the Gmail message ID. Include a contact ID only if that contact is linked to the company and their saved email matches the draft recipient. An official team inbox can be linked at the company and lead level.</p>
+  <p>In Production CRM, check the communication history first. If the draft is already linked to the intended company, verify the existing entry. If it’s absent, use <code>record_gmail_draft</code> with the company ID, the Gmail message ID, and the existing lead or saved prospect ID as <code>record_id</code>. Include a contact ID only if that contact is linked to the company and their saved email matches the draft recipient. An official team inbox can be linked at the company level.</p>
   <p>Read back the result and report <strong>Ready to send</strong>, <strong>Needs recipient</strong>, or <strong>Needs CRM review</strong> for each company. Flag any conflicting association or duplicate for me. Keep every message unsent.</p>
  </div>
 </section>
@@ -95,12 +95,12 @@ nav ol{display:flex;flex-wrap:wrap;gap:6px 24px;margin:16px 0 22px;padding-left:
 
 <section class="card" id="verify-sends" aria-labelledby="verify-sends-title">
  <div class="prompt-heading">
-  <h2 id="verify-sends-title">5. Verify my sends and update the lead stages</h2>
+  <h2 id="verify-sends-title">5. Verify the sent emails in CRM</h2>
   <div class="copy-controls"><button type="button" class="copy-prompt" aria-label="Copy prompt 5" hidden>Copy prompt</button><span class="copy-status" role="status"></span></div>
  </div>
  <div class="prompt-text">
-  <p>I’ve manually sent the drafts I approved in Gmail. In <strong>10K Hub CRM — Production</strong>, check each company’s communication history for the matching <strong>Gmail · sent</strong> entry. Verify the recipient, subject, and intended lead. If a message is still shown as a draft or is missing, mark it <strong>Waiting for sync</strong> so we can check again after the next scheduled run, normally about 15 minutes.</p>
-  <p>Move a <strong>New</strong> lead to <strong>Contacted</strong> only after its send is confirmed. Preserve leads that are already at a later stage. Give me a table of verified sends, waiting items, and mismatches, plus today’s count of distinct companies contacted.</p>
+  <p>I’ve manually sent the drafts I approved in Gmail. In <strong>10K Hub CRM — Production</strong>, check each company’s communication history for the matching <strong>Gmail · sent</strong> entry. Verify the recipient, subject, and company. If a message is still shown as a draft or is missing, mark it <strong>Waiting for sync</strong> so we can check again after the next scheduled run, normally about 15 minutes.</p>
+  <p>Keep this check read-only. Give me a table of verified sends, waiting items, and mismatches, plus today’s count of distinct companies contacted.</p>
  </div>
 </section>
 

@@ -312,3 +312,40 @@ test('existing dashboard Sales API remains available with its existing named tok
   const denied = await call('/v1/sales/records?type=lead', { origin: 'https://attacker.example' });
   assert.equal(denied.response.status, 403);
 });
+
+test('pipeline records expose confirmed Gmail sends for saved prospects and their promoted leads', async () => {
+  const company = await call('/v1/crm/companies', { method: 'POST', key: 'pipeline-company-001', body: { name: 'Synthetic Pipeline Company' } });
+  const prospect = await call('/v1/crm/prospects', { method: 'POST', key: 'pipeline-prospect-001', body: { company_id: company.data.id } });
+  const prospectId = prospect.data.id;
+  const addMessage = db.prepare(`INSERT INTO sales_communications
+    (id,provider,gmail_message_id,gmail_thread_id,company_id,direction,occurred_at,synced_at,gmail_label_ids_json,deleted_at)
+    VALUES (?,'gmail',?,'pipeline-thread',?,?,?,?,?,?)`);
+  const sendDate = '2026-12-02T22:30:00Z';
+  const origin = 'https://10000takes.github.io';
+  const findRecord = async (id) => {
+    const { response, data } = await call('/v1/sales/records', { origin });
+    assert.equal(response.status, 200);
+    return data.records.find((record) => record.id === id);
+  };
+
+  addMessage.run('draft', 'draft', company.data.id, 'draft', sendDate, sendDate, '["DRAFT"]', null);
+  addMessage.run('deleted', 'deleted', company.data.id, 'sent', sendDate, sendDate, '["SENT"]', sendDate);
+  addMessage.run('inferred', 'inferred', company.data.id, 'sent', sendDate, sendDate, '[]', null);
+  assert.equal((await findRecord(prospectId)).gmail_last_sent_at, null);
+
+  addMessage.run('sent', 'sent', company.data.id, 'sent', sendDate, sendDate, '["SENT"]', null);
+  const saved = await findRecord(prospectId);
+  assert.equal(saved.gmail_last_sent_at, sendDate);
+  assert.equal(saved.has_pipeline_record, 0);
+  assert.equal(saved.entity_type, 'prospect');
+  const history = await call(`/v1/sales/gmail/communications?record_id=${prospectId}`, { origin });
+  assert.equal(history.response.status, 200);
+  assert.ok(history.data.communications.some((message) => message.id === 'sent'));
+  assert.ok(history.data.communications.every((message) => message.id !== 'deleted'));
+
+  const promoted = await call(`/v1/crm/prospects/${prospectId}/promote`, { method: 'POST', key: 'pipeline-promote-001', body: {} });
+  assert.equal(promoted.response.status, 201);
+  assert.equal((await findRecord(prospectId)).has_pipeline_record, 1);
+  assert.equal((await findRecord(promoted.data.id)).gmail_last_sent_at, sendDate);
+  assert.equal((await findRecord(promoted.data.id)).stage, 'New');
+});

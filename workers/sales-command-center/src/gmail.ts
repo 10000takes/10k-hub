@@ -512,8 +512,17 @@ export async function handleGmailRoute(request: Request, env: GmailEnv, url: URL
       if (!recordId) return fail("record_id is required.");
       const record = await env.DB.prepare("SELECT id FROM sales_records WHERE id=? AND entity_type IN ('lead','prospect','client')").bind(recordId).all<Record<string, unknown>>();
       if (!record.results?.length) return fail("CRM record not found.", 404);
-      const rows = await env.DB.prepare(`SELECT id,provider,gmail_message_id AS message_id,gmail_thread_id AS thread_id,gmail_draft_id AS draft_id,direction,from_email,to_emails_json,cc_emails_json,subject,snippet,occurred_at
-        FROM sales_communications WHERE record_id=? AND deleted_at IS NULL ORDER BY occurred_at DESC LIMIT 100`).bind(recordId).all<Record<string, unknown>>();
+      const rows = await env.DB.prepare(`SELECT c.id,c.provider,c.gmail_message_id AS message_id,c.gmail_thread_id AS thread_id,c.gmail_draft_id AS draft_id,c.direction,c.from_email,c.to_emails_json,c.cc_emails_json,c.subject,c.snippet,c.occurred_at
+        FROM sales_communications c JOIN sales_records r ON r.id=?
+        LEFT JOIN sales_record_companies rc ON rc.record_id=r.id
+        LEFT JOIN sales_companies legacy_company
+          ON rc.company_id IS NULL AND legacy_company.normalized_name=lower(trim(r.name))
+        WHERE c.deleted_at IS NULL AND (c.record_id=r.id OR (
+          r.entity_type IN ('lead','prospect') AND c.provider='gmail' AND c.company_id=COALESCE(rc.company_id,legacy_company.id)
+          AND (c.record_id IS NULL OR EXISTS (
+            SELECT 1 FROM sales_records p WHERE p.id=c.record_id AND p.entity_type='prospect'
+          ))
+        )) ORDER BY c.occurred_at DESC LIMIT 100`).bind(recordId).all<Record<string, unknown>>();
       const resend = await env.DB.prepare(`SELECT id,'resend' AS provider,provider_id AS message_id,'' AS thread_id,'' AS draft_id,'sent' AS direction,'' AS from_email,json_array(recipient) AS to_emails_json,'[]' AS cc_emails_json,subject,body AS snippet,sent_at AS occurred_at
         FROM outreach_log WHERE lead_id=? ORDER BY sent_at DESC LIMIT 100`).bind(recordId).all<Record<string, unknown>>();
       const communications = [...(rows.results ?? []), ...(resend.results ?? [])].sort((a, b) => String(b.occurred_at).localeCompare(String(a.occurred_at))).slice(0, 100);
