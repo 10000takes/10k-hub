@@ -59,11 +59,11 @@ These are setup instructions, not actions already taken.
 8. Ask the Workspace administrator to review **Admin console → Security → Access and data control → API controls → App access control** and allow/trust the OAuth app if organizational policy blocks it. Do not use domain-wide delegation; the implementation is user-authorized OAuth for one mailbox.
 9. Before Jack connects the mailbox, confirm the displayed app identity and requested scope, verify the exact target mailbox, and use the staging Worker first.
 
-### Verification and security-assessment question
+### Verification and security assessment
 
 Confirmed from Google's current docs: `gmail.metadata` is a **restricted** Gmail scope; OAuth apps requesting restricted scopes generally require restricted-scope verification unless an exception applies. Google documents internal-use exceptions when an app is restricted to users in the Workspace/Cloud Identity organization. The OAuth app must be configured Internal and the Cloud project must belong to that organization for this route to fit. Workspace administrators can still block authorization.
 
-The pasted note titled “From Google” in the project context asserts that Internal use exempts both verification and CASA. That text is a summary citing a mix of official and third-party pages, not a direct Google support determination. Google's current official scope table says restricted-scope data stored on or transmitted through servers requires an assessment; its restricted-scope verification page says every app accessing restricted data from/through a third-party server must undergo an annual assessment, while also listing internal use among verification exceptions. The official public text does not cleanly state that the **verification exception also waives the server-side security assessment** for this one-mailbox Cloudflare Worker. So: Internal is the chosen low-cost setup direction, and OAuth verification appears exempt if the Workspace/project criteria are met; CASA exemption remains unconfirmed by authoritative evidence in the supplied note. Before connecting the real mailbox, retain a direct Google support determination (or a clear Google Cloud Console notice for this exact Internal project) and administrator confirmation. If Google confirms the exemption, no third-party assessment should be budgeted for this internal-only deployment; if it does not, pause and price the required assessment before proceeding.
+Google's API Services User Data Policy also exempts apps used exclusively within their own domain from the additional restricted-scope requirements, which include third-party security assessments. The [Gmail OAuth policy review](gmail-oauth-cost-and-compliance.md) documents how the exception applies to the Production setup and the conditions for keeping it in scope.
 
 Official references:
 
@@ -130,7 +130,7 @@ For a connected steady-state mailbox, `last_attempt_at` should advance every ~15
 
 ### Production gate and rollback
 
-- Do not proceed until OAuth scope/assessment and Workspace admin authorization are resolved in writing, staging tests pass, contacts/domain evidence is reviewed, and Jack approves the rollout.
+- Confirm OAuth eligibility and any required Workspace admin authorization, complete staging tests, review contact and domain evidence, and obtain Jack's rollout approval.
 - Back up production D1 and record current migration state and deployed Worker version. Apply the additive migration once, deploy Worker, then set production OAuth variables/secrets and connect the mailbox only after the setup gate. Deploy the updated dashboard separately.
 - Verify CRM records, communication counts, provider uniqueness, audit events, and scheduled runs; retain logs and backup. Reconcile the ten companies against Gmail using reviewed contact rows, and inspect every unmatched count before declaring completion.
 - If the Worker/API fails, redeploy the previous Worker version and leave additive tables intact. Do not drop the new tables or erase communication rows. If OAuth is compromised or unwanted, disconnect/revoke the Google grant and rotate/reconnect under a reviewed encryption-key procedure; keep CRM history. Revoke integration keys independently. No rollback should send or replay outbound messages.
