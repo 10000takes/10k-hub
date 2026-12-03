@@ -12,6 +12,12 @@
 			"*/15 * * * *"
 		]
 	},
+	"observability": {
+		"logs": {
+			"enabled": true,
+			"invocation_logs": true
+		}
+	},
 	"vars": {
 		"PUBLIC_READ_ORIGIN": "https://10000takes.github.io",
 		"MCP_ENVIRONMENT": "production",

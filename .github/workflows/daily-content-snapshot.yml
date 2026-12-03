@@ -120,5 +120,6 @@ jobs:
       - name: Report collection coverage and fail incomplete capture
         if: steps.gate.outputs.run == 'true'
         env:
+          SNAPSHOT_GATE_COMMAND: summarize
           CONTENT_COLLECTION_STATUS_FILE: output/collection-status.json
-        run: python3 scripts/daily_snapshot_gate.py summarize
+        run: python3 scripts/daily_snapshot_gate.py

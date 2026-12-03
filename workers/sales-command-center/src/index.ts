@@ -1096,12 +1096,18 @@ async function salesRoute(request: Request, env: Env, url: URL): Promise<Respons
         AND (c.record_id=r.id OR (c.company_id=${companyId} AND (
           c.record_id IS NULL OR EXISTS (SELECT 1 FROM sales_records p WHERE p.id=c.record_id AND p.entity_type='prospect')
         )))`;
+      const confirmedSentGmail = `${associatedGmail} AND c.direction='sent'
+        AND EXISTS (SELECT 1 FROM json_each(c.gmail_label_ids_json) WHERE value='SENT')`;
       const columns = `r.*,
         CASE WHEN r.entity_type IN ('lead','prospect') THEN (
           SELECT MAX(c.occurred_at) FROM sales_communications c
-          WHERE ${associatedGmail} AND c.direction='sent'
-            AND EXISTS (SELECT 1 FROM json_each(c.gmail_label_ids_json) WHERE value='SENT')
+          WHERE ${confirmedSentGmail}
         ) END AS gmail_last_sent_at,
+        CASE WHEN r.entity_type IN ('lead','prospect') THEN (
+          SELECT json_object('from',c.from_email,'to',c.to_emails_json)
+          FROM sales_communications c WHERE ${confirmedSentGmail}
+          ORDER BY c.occurred_at DESC,c.id DESC LIMIT 1
+        ) END AS gmail_last_sent_recipients,
         CASE WHEN r.entity_type IN ('lead','prospect') THEN (
           SELECT MAX(c.occurred_at) FROM sales_communications c WHERE ${associatedGmail} AND c.direction='received'
           AND EXISTS (

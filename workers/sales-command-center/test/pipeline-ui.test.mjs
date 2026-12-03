@@ -40,3 +40,17 @@ test('filters and sorts the entire stage ahead of pagination, including missing 
   assert.equal(rows.filter(item=>pipelineMatches(item,{...filters,query:'jordan@example.com'})).length, 1);
   assert.equal(rows.filter(item=>pipelineMatches(item,{...filters,stage:'Closed'})).length, 0);
 });
+
+test('synced Gmail recipients fill the contact gap and remain distinct from saved contacts', () => {
+  const record = { gmail_last_sent_recipients: JSON.stringify({
+    from: 'alias@10ktakesmn.com',
+    to: JSON.stringify(['PARTNERSHIPS@10ktakesmn.com', 'Alias@10ktakesmn.com', 'sponsorships@example.com']),
+  }) };
+  const work = pipelineWork(record, {}, today);
+  assert.equal(work.outreachRecipient, 'sponsorships@example.com');
+  assert.equal(work.contacts.length, 0);
+  assert.equal(pipelineMatches({ name: 'Company', ...work }, { query: 'sponsorships@example.com' }), true);
+  assert.equal(pipelineWork({ ...record, pipeline_contacts: [{ name: 'Saved Contact' }] }, {}, today).outreachRecipient, '');
+  assert.equal(pipelineWork(record, { primary_contact: 'Legacy Contact' }, today).outreachRecipient, '');
+  assert.equal(pipelineWork({ gmail_last_sent_recipients: 'invalid' }, {}, today).outreachRecipient, '');
+});

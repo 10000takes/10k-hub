@@ -3,7 +3,7 @@
 .pipeline-toolbar input{flex:2 1 210px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px}
 .pipeline-toolbar select{flex:1 1 112px}
 .pipeline-toolbar .pipeline-page-size{flex:0 1 auto}
-.pipeline-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.pipeline-summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:24px}
 .pipeline-summary-card{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:70px;padding:8px 12px;text-align:left;background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:6px}
 .pipeline-summary-card strong,.pipeline-section summary strong{font-family:"Barlow Condensed",sans-serif;font-size:1.16rem;line-height:1.15}
 .pipeline-summary-card span,.pipeline-section summary span{font-size:.84rem;font-weight:500;color:var(--mute)}
