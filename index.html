@@ -4,6 +4,7 @@
 <title>10K Hub</title>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/sales-pipeline.css">
+<link rel="stylesheet" href="assets/content-intelligence.css">
 <style>
 :root{--bg:#eef1f4;--panel:#fff;--ink:#15202b;--mute:#5d6b79;--line:#d9e0e6;--acc:#1d5c48;--up:#17794f;--down:#b3382c;--chip:#e4ebf0;--link:#b42318;--link-hover:#8f1d14;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -310,138 +311,129 @@ html.locked #gate{display:flex}
 </section>
 
 <section role="tabpanel" id="sec-content-generation" aria-labelledby="secbtn-content-generation" hidden>
-<details class="ci-section" open>
-<summary>Content Intelligence</summary>
-<div class="ci-section-body">
-<div class="sub" style="margin-bottom:10px">Evidence-based patterns from recent posts. The agent compares week-over-week changes within each platform and format; its suggestions are drafts, not proof of what caused a post to perform.</div>
-<div class="panel tools">
-<div class="row">
-<label class="ci-url">Cloudflare Worker URL<input id="contentAgentUrl" type="url" inputmode="url" placeholder="https://your-worker.workers.dev" autocomplete="url"></label>
-<button id="connectContentAgent">Connect</button>
-<button class="alt" id="refreshContentAgent">Refresh</button>
-</div>
-<div class="sub">This connects to the Worker’s public, read-only recommendation endpoint. Never paste a token or secret here.</div>
-<div id="contentAgentStatus" role="status" aria-live="polite">Worker not connected.</div>
-<div id="contentAgentMeta" class="ci-meta"></div>
-<div id="contentAgentResults" class="ci-grid"></div>
-</div>
-<details class="analytics-subsection">
-<summary>Daily Content Report</summary>
-<div class="analytics-subsection-body">
-<div class="sub">Select a publish date to review every post in the latest collection window. Comparisons use views per day against the same platform and format where there are enough posts. These are measured associations, not proof of cause.</div>
-<div class="row" style="margin-top:10px"><label>Publish date <select id="ciReportDate" aria-label="Choose publish date"></select></label><span id="ciReportCoverage" class="ci-meta" role="status" aria-live="polite"></span></div>
-<div id="ciDailyReport" class="ci-grid ci-tool-result"></div>
-</div>
-</details>
-<details class="analytics-subsection">
-<summary>Individual Post Analyzer</summary>
-<div class="analytics-subsection-body">
-<div class="sub">Inspect one post’s available metrics, platform baseline, creative clues, and evidence links.</div>
-<div class="row" style="margin-top:10px"><label>Post <select id="ciPostSelect" aria-label="Choose a post to analyze"></select></label></div>
-<div id="ciPostAnalysis" class="ci-grid ci-tool-result"></div>
-</div>
-</details>
-<details class="analytics-subsection">
-<summary>Content Experiments</summary>
-<div class="analytics-subsection-body">
-<div class="sub">Record a testable content hypothesis and its outcome. Entries are saved in this browser only; they are not synced across devices.</div>
-<form id="ciExperimentForm" class="panel ci-tool-result">
-<div class="ci-tool-grid">
-<label>Experiment<input id="ciExperimentName" required maxlength="100" placeholder="Example: question hook vs. direct statement"></label>
-<label>Platform<select id="ciExperimentPlatform"><option>Instagram</option><option>Facebook</option><option>TikTok</option><option>X/Twitter</option><option>YouTube</option></select></label>
-<label>Content format<input id="ciExperimentFormat" maxlength="60" placeholder="Reel, photo, short, etc."></label>
-<label>Test date<input id="ciExperimentDate" type="date"></label>
-<label style="grid-column:1/-1">Hypothesis<textarea id="ciExperimentHypothesis" required maxlength="500" rows="2" placeholder="What do you expect to change, and why?"></textarea></label>
-</div>
-<button type="submit">Save Experiment</button>
-</form>
-<div id="ciExperiments" class="ci-grid"></div>
-</div>
-</details>
-<details class="analytics-subsection">
-<summary>Ask Your Content Analyst</summary>
-<div class="analytics-subsection-body">
-<div class="sub">Ask about currently loaded post data. Answers retrieve matching posts and show the metrics used; no unsupported explanations are generated.</div>
-<form id="ciQuestionForm" class="ci-inline-form ci-tool-result"><label>Your question<input id="ciQuestion" required placeholder="Which Instagram posts had the most views per day?"></label><button type="submit">Find Evidence</button></form>
-<div id="ciQuestionAnswer" class="ci-grid"></div>
-</div>
-</details>
-<details class="analytics-subsection">
-<summary>AI Clip Strategist</summary>
-<div class="analytics-subsection-body">
-<div class="sub">Upload an original long-form video to create a private analysis job. The strategist will recommend timestamped short-form moments for your editors; it will not edit or publish clips.</div>
-<div class="panel tools" style="margin-top:10px">
-<div class="ci-tool-grid">
-<label>Content Intelligence Worker URL<input id="clipWorkerUrl" type="url" inputmode="url" placeholder="https://your-content-intelligence-worker.workers.dev" autocomplete="url"></label>
-<label>Private Clip Strategist token<input id="clipWorkerToken" type="password" autocomplete="off" placeholder="Paste the private worker token"></label>
-</div>
-<label class="ci-meta" style="display:flex;align-items:center;gap:8px;margin:8px 0"><input id="clipRememberAccess" type="checkbox"> Remember access on this browser</label>
-<div class="row"><button id="clipConnect" type="button">Connect</button><button id="clipRefresh" class="alt" type="button">Refresh Jobs</button><button id="clipForget" class="alt" type="button">Forget access</button><span id="clipConnectionStatus" class="ci-meta" role="status" aria-live="polite">Clip Strategist is not connected.</span></div>
-<div class="ci-meta">By default, the token is kept in this browser tab’s session only. If you choose Remember access, it stays in this browser profile until you forget access or clear browser data. Anyone using this browser profile can access uploaded videos and analysis. Never put the token in GitHub, a repository file, or the public dashboard URL.</div>
-</div>
-<form id="clipUploadForm" class="panel" style="margin-top:10px">
+<div class="ci-workspace">
+<header class="ci-workspace-header">
+ <div><h2>Content Intelligence</h2><div class="ci-health-row"><span id="contentAgentMeta" class="ci-meta">Loading sources…</span><span id="ciHealth" class="ci-health" role="status"></span></div></div>
+ <button type="button" class="alt ci-settings" data-ci-settings aria-label="Content Intelligence settings" title="Settings">⚙</button>
+</header>
+<nav class="tabs subtabs ci-workspace-nav" role="tablist" aria-label="Content Intelligence workspaces"><button type="button" role="tab" id="ci-tab-overview" aria-controls="ci-pane-overview" aria-selected="true" tabindex="0" data-ci-tab="overview">Overview</button><button type="button" role="tab" id="ci-tab-opportunities" aria-controls="ci-pane-opportunities" aria-selected="false" tabindex="-1" data-ci-tab="opportunities">Opportunities</button><button type="button" role="tab" id="ci-tab-competitors" aria-controls="ci-pane-competitors" aria-selected="false" tabindex="-1" data-ci-tab="competitors">Competitors</button><button type="button" role="tab" id="ci-tab-experiments" aria-controls="ci-pane-experiments" aria-selected="false" tabindex="-1" data-ci-tab="experiments">Experiments</button><button type="button" role="tab" id="ci-tab-tools" aria-controls="ci-pane-tools" aria-selected="false" tabindex="-1" data-ci-tab="tools">AI Tools</button></nav>
+<section id="ci-pane-overview" role="tabpanel" aria-labelledby="ci-tab-overview" data-ci-pane="overview">
+ <div class="ci-section-title"><h3 class="gh">What’s Working Lately</h3></div>
+ <div id="contentAgentStatus" class="ci-meta" role="status">Loading historical signals…</div><div id="contentAgentResults" class="ci-work-grid"></div>
+ <div class="ci-section-title"><h3 class="gh">Recommended Experiments</h3></div><div id="ciRecommendedTests" class="ci-work-grid"></div>
+ <div class="ci-section-title"><h3 class="gh">Quick Actions</h3></div>
+ <div class="ci-shortcuts">
+  <button type="button" class="alt" data-ci-open="tools" data-ci-tool="post">Analyze a Post</button>
+  <button type="button" class="alt" data-ci-open="tools" data-ci-tool="clip">Find Viral Clips</button>
+  <button type="button" class="alt" data-ci-open="tools" data-ci-tool="analyst">Ask Content Analyst</button>
+  <button type="button" class="alt" data-ci-new>New Experiment</button>
+  <button type="button" class="alt" data-ci-open="opportunities">Find Content Opportunities</button>
+  <button type="button" class="alt" data-ci-open="competitors">Explore Competitors</button>
+ </div>
+</section>
+<section id="ci-pane-opportunities" role="tabpanel" aria-labelledby="ci-tab-opportunities" data-ci-pane="opportunities" hidden>
+ <div class="ci-section-title"><h3 class="gh">Content Ideas</h3><span id="opportunityCoverage" class="ci-meta" role="status"></span></div>
+ <div class="ci-compact-toolbar" id="ciOpportunityControls">
+  <select id="ciOpportunityCategory" aria-label="Opportunity team or category"><option value="">All teams</option></select>
+  <select id="ciOpportunityStatus" aria-label="Idea status"><option value="feed">Ideas to review</option><option value="saved">Saved</option><option value="created">Created</option><option value="dismissed">Dismissed</option></select>
+ </div>
+ <div id="opportunityResults" class="ci-work-grid"></div><button id="ciOpportunityMore" type="button" class="alt ci-more" hidden>View More Ideas</button>
+ <div class="ci-section-title"><h3 class="gh">Minnesota Sports News</h3></div><div id="ciHeadlines" class="ci-news"></div>
+</section>
+<section id="ci-pane-competitors" role="tabpanel" aria-labelledby="ci-tab-competitors" data-ci-pane="competitors" hidden>
+ <div class="ci-section-title"><h3 class="gh">Breakout Content</h3><span id="competitorCoverage" class="ci-meta" role="status"></span></div>
+ <div class="ci-compact-toolbar" id="ciCompetitorControls" hidden>
+  <select id="ciCompetitorPlatform" aria-label="Competitor platform"><option value="">All platforms</option></select>
+  <select id="ciCompetitorCategory" aria-label="Competitor category"><option value="">All categories</option></select>
+  <select id="ciCompetitorAccount" aria-label="Competitor account"><option value="">All accounts</option></select>
+  <select id="ciCompetitorDays" aria-label="Publication date range"><option value="">All dates</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option></select>
+  <select id="ciCompetitorSort" aria-label="Sort competitor posts"><option value="lift">Relative performance</option><option value="recent">Most recent</option><option value="interactions">Public interactions</option></select>
+ </div>
+ <div id="competitorPosts" class="ci-work-grid"></div><button id="competitorMore" class="alt ci-more" type="button" hidden>View More Posts</button>
+ <details class="ci-disclosure" id="ciCompetitorDirectory"><summary>Tracked Competitor Directory</summary><div id="competitorDirectory" class="ci-news"></div></details>
+</section>
+<section id="ci-pane-experiments" role="tabpanel" aria-labelledby="ci-tab-experiments" data-ci-pane="experiments" hidden>
+ <div class="ci-section-title"><h3 class="gh">Content Experiments</h3><button type="button" data-ci-new>New Experiment</button></div>
+ <div id="ciExperimentStats" class="ci-work-grid"></div>
+ <div class="ci-compact-toolbar">
+  <select id="ciExperimentView" aria-label="Experiment status"><option>Active</option><option>Completed</option><option>Archived</option></select>
+  <button id="ciExperimentExport" class="alt" type="button">Export</button><label class="btn alt">Import<input id="ciExperimentImport" type="file" accept="application/json,.json" hidden></label>
+  <span class="ci-meta" id="ciExperimentNotice" role="status">Saved in this browser.</span>
+ </div>
+ <div id="ciExperiments" class="ci-work-grid"></div>
+</section>
+<section id="ci-pane-tools" role="tabpanel" aria-labelledby="ci-tab-tools" data-ci-pane="tools" hidden>
+ <div class="ci-work-grid ci-tool-cards" aria-label="AI tools">
+  <button type="button" class="alt" data-ci-open="tools" data-ci-tool="clip"><strong>AI Clip Strategist</strong><span>Find edit-ready moments in long videos.</span></button>
+  <button type="button" class="alt" data-ci-open="tools" data-ci-tool="analyst"><strong>Ask Your Content Analyst</strong><span>Find evidence in your collected posts.</span></button>
+  <button type="button" class="alt" data-ci-open="tools" data-ci-tool="post"><strong>Individual Post Analyzer</strong><span>Compare one post with its peers.</span></button>
+ </div>
+ <section data-ci-tool-pane="clip" id="ci-tool-clip" hidden>
+  <div class="ci-section-title"><h3 class="gh">AI Clip Strategist</h3><button type="button" class="alt" data-ci-settings="clip">Connection Settings</button></div>
+  <div class="ci-meta" id="ciClipPrompt" role="status"></div>
+  <div id="ciClipUpload"><form id="clipUploadForm" class="panel" style="margin-top:10px">
 <div class="ci-tool-grid">
 <label>Video title<input id="clipTitle" required maxlength="120" placeholder="Example: State Fair vlog — day one"></label>
 <label>Original video file<input id="clipFile" required type="file" accept="video/mp4,video/mov,video/quicktime,video/webm,.m4v"></label>
 </div>
-<div class="row" style="margin-top:10px"><button id="clipUploadButton" type="submit">Upload Video</button><span class="ci-meta">MP4, MOV, M4V, or WebM · up to 2 GB · maximum five active videos · uploaded directly to private Cloudflare R2 storage.</span></div>
+<div class="row" style="margin-top:10px"><button id="clipUploadButton" type="submit">Upload Video</button><span class="ci-meta">MP4, MOV, M4V or WebM · up to 2 GB</span></div>
 <progress id="clipUploadProgress" max="100" value="0" hidden style="width:100%;margin-top:10px"></progress>
-<div id="clipUploadStatus" class="ci-meta" role="status" aria-live="polite" style="margin-top:8px">Connect using the private worker token before uploading.</div>
-</form>
-<div class="panel ci-answer" style="margin-top:10px"><b>How processing works:</b> Uploads stay in private storage. When a video is queued, start the “AI Clip Strategist” workflow in GitHub Actions to process one video. Gemini creates the transcript and evidence-based clip shortlist; the source is removed from Gemini after processing. The original stays in your private storage until you delete it. Trends and 10K Hub historical comparisons are not connected yet. No video is edited or published automatically.</div>
-<h3 class="gh">Video Jobs</h3>
-<div id="clipJobsStatus" class="ci-meta" role="status" aria-live="polite">Connect to view video jobs.</div>
-<div id="clipJobs" class="ci-grid"></div>
+<div id="clipUploadStatus" class="ci-meta" role="status" aria-live="polite" style="margin-top:8px"></div>
+</form></div>
+  <details class="ci-disclosure"><summary>How to process a queued video</summary><p>Run the AI Clip Strategist workflow in GitHub Actions. Gemini creates the private transcript and clip suggestions. The original stays in private storage until you delete it.</p></details>
+  <div class="ci-section-title"><h3 class="gh">Video Jobs</h3><button type="button" class="alt" id="ciToolRefreshJobs">Refresh Jobs</button></div>
+  <div id="clipJobsStatus" class="ci-meta" role="status"></div><div id="clipJobs" class="ci-grid"></div>
+ </section>
+ <section data-ci-tool-pane="analyst" id="ci-tool-analyst" hidden>
+  <div class="ci-section-title"><h3 class="gh">Ask Your Content Analyst</h3></div><p class="ci-meta">Searches the collected post window for supporting evidence. Causal analysis and platform trend research are outside this tool’s current coverage.</p>
+  <form id="ciQuestionForm" class="ci-inline-form"><label>Your question<input id="ciQuestion" required placeholder="Which TikTok posts performed best?"></label><button type="submit">Find Evidence</button></form>
+  <div class="ci-shortcuts ci-question-suggestions" id="ciQuestions"></div><div id="ciQuestionAnswer" class="ci-grid" role="status"></div>
+ </section>
+ <section data-ci-tool-pane="post" id="ci-tool-post" hidden>
+  <div class="ci-section-title"><h3 class="gh">Individual Post Analyzer</h3></div>
+  <div class="ci-compact-toolbar"><input id="ciPostSearch" type="search" placeholder="Search captions or platforms" aria-label="Search posts"><select id="ciPostSelect" aria-label="Choose a post to analyze"></select></div>
+  <div id="ciPostAnalysis"></div>
+ </section>
+</section>
 </div>
-</details>
-<hr class="section-divider" aria-hidden="true">
-<details class="analytics-subsection">
-<summary>Daily Opportunity Radar</summary>
-<div class="analytics-subsection-body">
-<div class="sub" style="margin-bottom:10px">Ranked Minnesota sports story ideas with source links, draft hooks, platform adaptations, and score breakdowns. Scores are triage aids, not predictions.</div>
-<div id="opportunityCoverage" class="ci-meta" role="status" aria-live="polite">Loading daily opportunities…</div>
-<details class="analytics-subsection">
-<summary>Minnesota Team News</summary>
-<div class="analytics-subsection-body">
-<div id="opportunityFilters" class="row" role="group" aria-label="Filter opportunities by category"></div>
-<div id="opportunityResults" class="ci-grid"></div>
+<dialog id="ciDetails" class="ci-drawer" aria-labelledby="ciDetailsTitle"><div class="ci-dialog-bar"><h3 id="ciDetailsTitle" class="gh"></h3><button type="button" class="alt" data-ci-close>Close</button></div><div id="ciDetailsBody" class="ci-dialog-body"></div></dialog>
+<dialog id="ciSettings" class="ci-drawer" aria-labelledby="ciSettingsTitle">
+ <div class="ci-dialog-bar"><h3 id="ciSettingsTitle" class="gh">Settings</h3><button type="button" class="alt" data-ci-close>Close</button></div>
+ <div class="ci-dialog-body">
+  <section><h4>Historical recommendations</h4><label>Public Worker URL<input id="contentAgentUrl" type="url" inputmode="url" autocomplete="url" placeholder="https://your-worker.workers.dev"></label>
+  <div class="ci-compact-toolbar"><button id="connectContentAgent" type="button">Connect</button><button class="alt" id="refreshContentAgent" type="button">Refresh</button><button class="alt" id="ciForgetRecommendations" type="button">Forget Connection</button></div></section>
+  <section id="ciClipSettings" tabindex="-1"><h4>Private Clip Strategist</h4><div class="ci-tool-grid"><label>Content Intelligence Worker URL<input id="clipWorkerUrl" type="url" inputmode="url" placeholder="https://your-content-intelligence-worker.workers.dev" autocomplete="url"></label>
+<label>Private Clip Strategist token<input id="clipWorkerToken" type="password" autocomplete="off" placeholder="Paste the private worker token"></label>
 </div>
-</details>
-<details class="analytics-subsection">
-<summary>Ideas for 10K Takes</summary>
-<div class="analytics-subsection-body">
-<div class="ci-meta">Content adaptations based on patterns in eligible public competitor posts.</div>
-<div id="competitorRecommendations" class="ci-grid"></div>
-</div>
-</details>
-</div>
-</details>
-</div>
-</details>
-<hr class="section-divider" aria-hidden="true">
-<details class="ci-section">
-<summary>Competitor Pages</summary>
-<div class="ci-section-body">
-<div class="sub" style="margin-bottom:10px">Public-post signals and adaptation ideas from eligible competitor accounts. Rankings use visible interactions and are not a measure of reach or proof of what caused a post to perform.</div>
-<div id="competitorCoverage" class="ci-meta" role="status" aria-live="polite">Loading competitor intelligence…</div>
-<div id="competitorPlatformFilters" class="row ci-filter-group" role="group" aria-label="Filter competitor intelligence by platform"></div>
-<div id="competitorCategoryFilters" class="row ci-filter-group" role="group" aria-label="Filter competitor intelligence by category"></div>
-<h3 class="gh">Top Public Competitor Posts</h3>
-<div class="ci-meta">Instagram results compare likes and comments per follower against that account’s recent-post median. Views, reach, watch time, saves, and retention are not included.</div>
-<div id="competitorPostSummary" class="ci-post-toolbar" role="status" aria-live="polite"></div>
-<div id="competitorPosts" class="ci-grid"></div>
-<button id="competitorMore" class="alt" type="button" style="display:none;margin-top:10px">Show More Posts</button>
-<details class="ci-directory">
-<summary>Tracked Competitor Directory</summary>
-<div class="ci-section-body">
-<div class="sub" style="margin-bottom:10px">The supplied public profile list, grouped by category. A listed account is not necessarily eligible for official API monitoring.</div>
-<div id="competitorFilters" class="row" role="group" aria-label="Filter competitor profiles by category"></div>
-<div id="competitorDirectory" class="ci-grid"></div>
-</div>
-</details>
-</div>
-</details>
-<hr class="section-divider" aria-hidden="true">
+<label class="ci-meta" style="display:flex;align-items:center;gap:8px;margin:8px 0"><input id="clipRememberAccess" type="checkbox"> Remember access on this browser</label>
+<div class="row"><button id="clipConnect" type="button">Connect</button><button id="clipRefresh" class="alt" type="button">Refresh Jobs</button><button id="clipForget" class="alt" type="button">Forget access</button><span id="clipConnectionStatus" class="ci-meta" role="status" aria-live="polite">Clip Strategist is not connected.</span></div>
+  <p class="ci-meta">Access stays in this browser session by default. Remembering access keeps it in this browser profile until you forget access.</p></section>
+  <section id="ciDiagnostics" tabindex="-1"><h4>Data Sources &amp; Diagnostics</h4><div id="ciDiagnosticDetails" class="ci-meta"></div><button class="alt" type="button" id="ciRefreshSources">Refresh Published Data</button></section>
+  <details class="ci-disclosure"><summary>Methodology</summary><p>Historical signals compare growth between snapshots roughly seven days apart for posts on the same platform and format. Individual post comparisons use lifetime views per day. Public competitor interactions provide an account-relative proxy. These measurements describe observed patterns.</p></details>
+ </div>
+</dialog>
+<dialog id="ciExperimentDialog" class="ci-drawer" aria-labelledby="ciExperimentHeading">
+ <div class="ci-dialog-bar"><h3 class="gh" id="ciExperimentHeading">New Experiment</h3><button type="button" class="alt" data-ci-close>Close</button></div>
+ <form id="ciExperimentForm" class="ci-dialog-body">
+  <div class="ci-experiment-fields">
+   <label class="ci-field-full">Experiment name<input name="name" required maxlength="120"></label>
+   <label>Platform<select name="platform"><option>Instagram</option><option>Facebook</option><option>TikTok</option><option>X/Twitter</option><option>YouTube</option></select></label>
+   <label>Content format<input name="format" maxlength="80"></label>
+   <label class="ci-field-full">Hypothesis<textarea name="hypothesis" rows="2" maxlength="700" required></textarea></label>
+   <label class="ci-field-full">Variable being tested<input name="variable" maxlength="160"></label>
+   <label>Control variant<input name="control" maxlength="180"></label><label>Test variant<input name="variant" maxlength="180"></label>
+   <label>Primary success metric<input name="metric" maxlength="100" placeholder="Views or interactions"></label>
+   <label>Posts per variant<input name="sample" type="number" min="1" max="1000"></label>
+   <label>Measurement window<select name="window"><option value="24">24 hours</option><option value="168">7 days</option></select></label>
+   <label>Start date<input name="date" type="date"></label>
+   <label>Status<select name="status"><option>Planned</option><option>Running</option><option>Completed</option><option>Archived</option></select></label>
+   <label>Outcome<select name="result"><option value="">Pending</option><option>Inconclusive</option><option>Supported</option><option>Not supported</option></select></label>
+   <label class="ci-field-full">Result notes<textarea name="outcome" rows="2" maxlength="700"></textarea></label>
+  </div>
+  <fieldset id="ciMeasures"><legend>Post measurements</legend><p class="ci-meta">Enter the result observed at the selected post age. Only measurements at that age enter the comparison.</p><div id="ciMeasureRows"></div><button type="button" class="alt" id="ciAddMeasure">Add Post Measurement</button></fieldset>
+  <button type="submit">Save Experiment</button><p id="ciExperimentError" class="ci-meta" role="alert"></p>
+ </form>
+</dialog>
 </section>
 
 <section role="tabpanel" id="sec-partnerships" aria-labelledby="secbtn-partnerships" hidden>
@@ -523,6 +515,7 @@ html.locked #gate{display:flex}
 </div>
 <div id="printRoot"></div>
 <script src="assets/sales-pipeline.js"></script>
+<script src="assets/content-intelligence.js"></script>
 <script>
 const $=id=>document.getElementById(id);
 let _unlock;const UNLOCKED=new Promise(r=>_unlock=r);
@@ -873,7 +866,6 @@ function loadPartner(){
  fetch('post_metrics.csv?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():Promise.reject()).then(t=>{if(!PDEMO){setPM(parseCSV(t).slice(1).filter(c=>c.length>=4).map(c=>({d:c[0].trim(),u:pNorm(c[1]),m:c[2].trim(),v:Number(c[3])})).filter(r=>isFinite(r.v)));renderPartner()}}).catch(()=>{})}
 renderPartner();loadPartner();
 let TP=[];
-const CI_EXPERIMENTS_KEY='tk_content_experiments_v1';
 const tpEng=p=>(p.likes||0)+(p.comments||0)+(p.shares||0)+(p.saves||0);
 const tpHasEng=p=>!(p.platform==='Facebook'&&/video|reel/i.test(p.type||''));
 const tpMed=a=>{const s=a.filter(x=>x!=null&&isFinite(x)).sort((x,y)=>x-y);if(!s.length)return null;const m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
@@ -882,54 +874,82 @@ function setTop(t){const r=parseCSV(t);if(!r.length)return[];const h=r[0].map(x=
  return r.slice(1).map(c=>{const o={};h.forEach((k,i)=>o[k]=(c[i]||'').trim());return{snap:o.snapshot,platform:o.platform,url:o.url,posted:o.posted,t:Date.parse(o.posted),type:o.type||'Post',caption:o.caption||'',views:n(o.views),likes:n(o.likes),comments:n(o.comments),shares:n(o.shares),saves:n(o.saves),duration:n(o.duration_seconds)}}).filter(p=>p.url&&isFinite(p.t))}
 function tpHook(p){const s=(p.caption||'').trim().toLowerCase();if(!s)return 'No caption';if(/[?？]/.test(s.slice(0,70)))return 'Question';if(/^(did|do|does|what|why|how|is|are|can|should)\b/.test(s))return 'Question / direct prompt';if(/^(we |i |our |my |when |watching |trying |imagine )/.test(s))return 'First-person / scene';return 'Statement / other'}
 function tpTopic(p){const tags=(p.caption.match(/#[\p{L}\p{N}_]+/gu)||[]).slice(0,2);return tags.length?tags.map(x=>x.toLowerCase()).join(' '):'No hashtag topic'}
-function loadTop(){fetch('top_posts.csv?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():Promise.reject()).then(t=>{TP=setTop(t);renderIntelligenceTools()}).catch(()=>renderIntelligenceTools())}
-loadTop();
-
 function ciConfidence(n){return n>=8?'Higher (8+ comparison posts)':n>=5?'Moderate (5–7 comparison posts)':'Low (fewer than 5 comparison posts)'}
 function ciMetricPosts(){return TP.filter(p=>p.views!=null&&p.views>=0&&isFinite(p.t))}
 function ciBaseline(p){let peers=ciMetricPosts().filter(q=>q.url!==p.url&&q.platform===p.platform&&q.type===p.type&&q.views>0),scope='same platform and format';if(peers.length<3){peers=ciMetricPosts().filter(q=>q.url!==p.url&&q.platform===p.platform&&q.views>0);scope='same platform (format sample was small)'}return{peers,median:tpMed(peers.map(tpRate)),scope}}
 function ciPostLabel(p){const caption=(p.caption||'').replace(/\s+/g,' ').trim();return p.platform+' · '+new Date(p.t).toLocaleDateString('en-US',{month:'short',day:'numeric'})+' · '+(caption?caption.slice(0,74)+(caption.length>74?'…':''):p.type+' post')}
-function ciPostCard(p,creative=true){const base=ciBaseline(p),perDay=p.views==null?null:tpRate(p),ratio=base.median&&perDay!=null?perDay/base.median:null,engAvailable=tpHasEng(p),eng=tpEng(p),hook=tpHook(p),captionLength=(p.caption||'').length,age=Math.floor(tpAge(p)),status=p.views==null?'No view data collected':ratio==null?'No reliable comparison yet':ratio>=1.25?'Above baseline':ratio<=.75&&age>=7?'Below baseline (mature post)':'Near baseline';return '<article class="panel ci-rec"><div class="lbl">'+esc(p.platform)+' · '+esc(p.type)+' · Published '+esc(new Date(p.t).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'}))+'</div><h3>'+esc(ciPostLabel(p))+'</h3><div class="ci-post-stats"><div><b>'+(p.views==null?'Not collected':fmt(p.views))+'</b><span>views</span></div><div><b>'+(perDay==null?'–':Math.round(perDay).toLocaleString('en-US'))+'</b><span>lifetime views/day</span></div>'+(engAvailable&&p.views!=null?'<div><b>'+fmt(eng)+'</b><span>tracked interactions'+(p.platform==='Facebook'?' (partial)':'')+'</span></div><div><b>'+((p.views>0)?((eng/p.views)*100).toFixed(2)+'%':'–')+'</b><span>tracked interaction rate</span></div>':'<div><b>Not shown</b><span>'+(p.platform==='Facebook'?'Facebook video interactions are incomplete':'Interaction data is unavailable')+'</span></div>')+'</div><p><b>Observed:</b> '+esc(status)+(ratio!=null?' · '+ratio.toFixed(2)+'× '+esc(base.scope)+' median ('+Math.round(base.median).toLocaleString('en-US')+' lifetime views/day; n='+base.peers.length+')':' · '+base.peers.length+' comparison post(s)')+'. Sample confidence: '+esc(ciConfidence(base.peers.length))+'.</p>'+(creative?'<p><b>Creative clues (not causal evidence):</b> '+esc(hook)+' hook; '+captionLength+' caption characters'+(p.duration?' · '+p.duration+' second video':'')+'.</p><p><b>Alternative explanations:</b> paid boosting, topic timing, distribution, audience mix, or external events may affect results; these fields are not available to rule them out.</p>':'')+'<div class="ci-links"><a href="'+esc(p.url)+'" target="_blank" rel="noopener">Open post</a></div></article>'}
+function ciPostCard(post, includeDetails=true){
+ const baseline=ciBaseline(post),viewsPerDay=post.views==null?null:tpRate(post);
+ const ratio=baseline.median&&viewsPerDay!=null?viewsPerDay/baseline.median:null;
+ const measured=tpHasEng(post),interactions=measured?tpEng(post):null;
+ const rate=measured&&post.views>0?(interactions/post.views*100).toFixed(2)+'%':'—';
+ const status=post.views==null?'Views unavailable':ratio===null?'Comparison unavailable':ratio>=1.25?'Above baseline':ratio<=.75&&tpAge(post)>=7?'Below baseline':'Near baseline';
+ const next=ratio>=1.25?'Test this format again with a comparable topic.':ratio!==null&&ratio<=.75&&tpAge(post)>=7?'Test a different opening while holding the format steady.':'Collect more comparable posts before changing the format.';
+ const metrics=[['Views',post.views==null?'—':fmt(post.views)],['Tracked interactions',interactions===null?'—':fmt(interactions)],
+  ['Tracked interaction rate',rate],['Views/day vs. peers',ratio===null?'—':ratio.toFixed(2)+'×']];
+ const source=ciSafeLink(post.url);
+ return '<article class="ci-work-card ci-analysis-card"><div class="ci-meta">'+esc(post.platform)+' · '+esc(post.type)+' · '+esc(new Date(post.t).toLocaleDateString('en-US',{timeZone:'America/Chicago'}))+'</div>'
+  +(post.caption?'<p class="ci-analysis-caption">'+esc(post.caption.slice(0,420))+(post.caption.length>420?'…':'')+'</p>':'')
+  +'<dl class="ci-evidence-metrics">'+metrics.map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+value+'</dd></div>').join('')+'</dl>'
+  +'<strong>'+esc(status)+'</strong>'+(includeDetails?'<p>'+esc(next)+'</p>':'')
+  +(post.platform==='Facebook'?'<p class="ci-meta">Facebook video interaction counts can be partial.</p>':'')
+  +(source?'<a href="'+esc(source)+'" target="_blank" rel="noopener">Open Original Post</a>':'')
+  +(includeDetails?'<details class="ci-disclosure"><summary>Comparison &amp; creative clues</summary><p>'+esc(baseline.scope)+' · '+fmt(baseline.peers.length)+' comparison posts · '+esc(ciConfidence(baseline.peers.length))
+    +'</p><p>Lifetime views per day normalizes by post age. Observed opening: '+esc(tpHook(post))+' · '+fmt(post.caption.length)+' caption characters</p>'
+    +'<p class="ci-meta">Paid promotion, distribution, audience mix, and breaking news may explain part of the difference.</p></details>':'')+'</article>'
+}
 function renderDailyContentReport(){const rows=TP.filter(p=>isFinite(p.t)),dates=[...new Set(rows.map(p=>new Date(p.t).toISOString().slice(0,10)))].sort().reverse(),select=$('ciReportDate');if(!select)return;const prior=select.value;select.innerHTML=dates.length?dates.map(d=>'<option value="'+d+'">'+new Date(pd(d)).toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric',timeZone:'UTC'})+'</option>').join(''):'<option value="">No post dates available</option>';if(dates.includes(prior))select.value=prior;const posts=rows.filter(p=>new Date(p.t).toISOString().slice(0,10)===select.value);$('ciReportCoverage').textContent='Based on '+rows.length+' posts in the latest available collection file; refreshed by the daily collector.';if(!posts.length){$('ciDailyReport').innerHTML='<div class="panel">No collected posts for this date.</div>';return}const classified=posts.map(p=>{const b=ciBaseline(p);return{p,b,ratio:p.views!=null&&b.median?tpRate(p)/b.median:null}}),winners=classified.filter(x=>x.ratio!=null&&x.ratio>=1.25),under=classified.filter(x=>x.ratio!=null&&x.ratio<=.75&&tpAge(x.p)>=7);$('ciDailyReport').innerHTML='<div class="panel ci-answer"><b>Observed:</b> '+posts.length+' post(s) published on this date across '+esc([...new Set(posts.map(p=>p.platform))].join(', '))+'. '+winners.length+' exceeded the directional baseline by at least 25%; '+under.length+' mature post(s) were at least 25% below it. Posts younger than 7 days are not labeled underperformers. Baselines use lifetime views/day and may reflect boosting or distribution differences.</div>'+classified.sort((a,b)=>(b.ratio??-1)-(a.ratio??-1)).map(x=>ciPostCard(x.p,true)).join('')}
-function renderIndividualPost(){const rows=TP.filter(p=>isFinite(p.t)).slice().sort((a,b)=>b.t-a.t),select=$('ciPostSelect');if(!select)return;const prior=select.value;select.innerHTML=rows.length?rows.map((p,i)=>'<option value="'+i+'">'+esc(ciPostLabel(p))+'</option>').join(''):'<option value="">No collected posts</option>';if(rows[Number(prior)])select.value=prior;const p=rows[Number(select.value)||0];$('ciPostAnalysis').innerHTML=p?ciPostCard(p,true):'<div class="panel">Post details appear after the next daily collection.</div>'}
-function loadCIExperiments(){try{const rows=JSON.parse(localStorage.getItem(CI_EXPERIMENTS_KEY)||'[]');return Array.isArray(rows)?rows:[]}catch(e){return[]}}
-function saveCIExperiments(rows){try{localStorage.setItem(CI_EXPERIMENTS_KEY,JSON.stringify(rows))}catch(e){$('ciExperiments').innerHTML='<div class="panel">This browser could not save experiments. Check its local storage settings.</div>'}}
-function ciExperimentEvidence(x){if(!x.date||!x.format)return '<p class="ci-meta">Add a test date and format to compare collected posts automatically.</p>';const matching=ciMetricPosts().filter(p=>p.platform===x.platform&&p.type.toLowerCase()===x.format.toLowerCase()),after=matching.filter(p=>new Date(p.t).toISOString().slice(0,10)>=x.date),before=matching.filter(p=>new Date(p.t).toISOString().slice(0,10)<x.date),a=tpMed(after.map(tpRate)),b=tpMed(before.map(tpRate));if(!after.length||!before.length||!a||!b)return '<p class="ci-meta">Automatic result check: '+after.length+' post(s) after the test date and '+before.length+' before it match this platform and format. More comparable posts are needed.</p>';const ratio=a/b;return '<p><b>Collected result:</b> median '+Math.round(a).toLocaleString('en-US')+' lifetime views/day after vs. '+Math.round(b).toLocaleString('en-US')+' before ('+ratio.toFixed(2)+'×; '+after.length+' after, '+before.length+' before). Confidence: '+esc(ciConfidence(Math.min(after.length,before.length)))+'. This is an observational comparison, not a causal test.</p>'}
-function renderCIExperiments(){const rows=loadCIExperiments();$('ciExperiments').innerHTML=rows.length?rows.map((x,i)=>'<article class="panel ci-rec"><div class="lbl">'+esc(x.platform)+' · '+esc(x.format||'Format not set')+' · '+esc(x.date||'Date not set')+'</div><h3>'+esc(x.name)+'</h3><p><b>Hypothesis:</b> '+esc(x.hypothesis)+'</p>'+ciExperimentEvidence(x)+'<label class="ci-meta">Outcome / notes<textarea data-ci-outcome="'+i+'" rows="2" maxlength="500">'+esc(x.outcome||'')+'</textarea></label><div class="row" style="margin-top:8px"><select data-ci-status="'+i+'" aria-label="Experiment status"><option'+(x.status==='Planned'?' selected':'')+'>Planned</option><option'+(x.status==='Running'?' selected':'')+'>Running</option><option'+(x.status==='Reviewed'?' selected':'')+'>Reviewed</option></select><button class="alt" type="button" data-ci-save="'+i+'">Save Update</button><button class="alt" type="button" data-ci-delete="'+i+'">Delete</button></div></article>').join(''):'<div class="panel">No experiments recorded yet.</div>';document.querySelectorAll('[data-ci-save]').forEach(b=>b.onclick=()=>{const all=loadCIExperiments(),i=Number(b.dataset.ciSave);all[i].status=document.querySelector('[data-ci-status="'+i+'"]').value;all[i].outcome=document.querySelector('[data-ci-outcome="'+i+'"]').value;saveCIExperiments(all);renderCIExperiments()});document.querySelectorAll('[data-ci-delete]').forEach(b=>b.onclick=()=>{const all=loadCIExperiments();all.splice(Number(b.dataset.ciDelete),1);saveCIExperiments(all);renderCIExperiments()})}
-function answerCIQuestion(question){const q=question.toLowerCase(),all=ciMetricPosts(),platform=all.find(p=>q.includes(p.platform.toLowerCase()))?.platform,skip=new Set(['which','what','were','with','from','this','that','have','posts','most','show','tell','about','does','did','perform','performance','views','view','engagement','engagements','platform','better','best','last','week','days','content','instagram','facebook','tiktok','youtube','twitter','followers','format','formats']),terms=q.split(/\s+/).filter(w=>w.length>3&&!skip.has(w)),matching=all.filter(p=>(!platform||p.platform===platform)&&(!terms.length||terms.some(w=>(p.caption||'').toLowerCase().includes(w)||tpTopic(p).includes(w)||p.type.toLowerCase().includes(w))));const low=/least|lowest|underperform|worst|fewest/.test(q),ranked=matching.slice().sort((a,b)=>low?tpRate(a)-tpRate(b):tpRate(b)-tpRate(a)),items=ranked.slice(0,5);if(!items.length)return '<div class="panel">I couldn’t find matching collected posts. Try a platform name, content type, hashtag, or phrase from a caption.</div>';return '<div class="panel ci-answer"><b>'+(low?'Lowest':'Highest')+' lifetime views/day among matching posts.</b> Found '+matching.length+' matching post(s)'+(platform?' on '+esc(platform):' across platforms')+'. This uses latest collected views divided by post age. Facebook video interactions are incomplete; causes are not inferred.</div>'+items.map(p=>ciPostCard(p,false)).join('')}
-function renderIntelligenceTools(){if(!$('ciReportDate'))return;renderDailyContentReport();renderIndividualPost();renderCIExperiments()}
-$('ciReportDate').onchange=renderDailyContentReport;$('ciPostSelect').onchange=renderIndividualPost;$('ciExperimentDate').value=new Date().toISOString().slice(0,10);
-$('ciExperimentForm').onsubmit=e=>{e.preventDefault();const rows=loadCIExperiments();rows.unshift({name:$('ciExperimentName').value.trim(),platform:$('ciExperimentPlatform').value,format:$('ciExperimentFormat').value.trim(),date:$('ciExperimentDate').value,hypothesis:$('ciExperimentHypothesis').value.trim(),status:'Planned',outcome:'',created_at:new Date().toISOString()});saveCIExperiments(rows.slice(0,50));e.target.reset();$('ciExperimentDate').value=new Date().toISOString().slice(0,10);renderCIExperiments()};
-$('ciQuestionForm').onsubmit=e=>{e.preventDefault();$('ciQuestionAnswer').innerHTML=answerCIQuestion($('ciQuestion').value.trim())};
-
+function renderIndividualPost(){
+ const select=$('ciPostSelect'),previous=select.value,query=$('ciPostSearch').value.trim().toLowerCase();
+ const rows=TP.filter(post=>[post.caption,post.type,post.platform].some(value=>value.toLowerCase().includes(query))).sort((a,b)=>b.t-a.t);
+ select.innerHTML=rows.length?rows.map(post=>'<option value="'+esc(post.url)+'">'+esc(ciPostLabel(post))+'</option>').join(''):'<option value="">No matching posts</option>';
+ if(rows.some(post=>post.url===previous))select.value=previous;
+ const post=rows.find(row=>row.url===select.value);
+ $('ciPostAnalysis').innerHTML=post?ciPostCard(post):'<div class="ci-empty">'+(TP.length?'No posts match that search.':'No collected post data is available yet.')+'</div>';
+}
+function answerCIQuestion(question){
+ const q=question.toLowerCase(),all=ciMetricPosts();
+ if(!all.length)return '<div class="ci-empty">No collected posts are available to answer this yet.</div>';
+ const platforms=[...new Set(all.map(post=>post.platform))];
+ const platform=platforms.find(value=>q.includes(value.toLowerCase()))||(/\b(x|twitter)\b/.test(q)?platforms.find(value=>value==='X/Twitter'):null);
+ const days=Number(q.match(/(?:last|past)\s+(\d+)\s*days?/i)?.[1]||0);
+ const latest=Math.max(...all.map(post=>Date.parse(post.snap)).filter(Number.isFinite),...all.map(post=>post.t));
+ const type=/\breels?\b/.test(q)?'reel':null;
+ const posts=all.filter(post=>(!platform||post.platform===platform)&&(!days||post.t>=latest-days*86400000)&&(!type||post.type.toLowerCase().includes(type)));
+ if(!posts.length)return '<div class="ci-empty">No collected posts match that platform, format, or time range.</div>';
+ const scored=posts.map(post=>{const base=ciBaseline(post);return {post,ratio:base.median&&base.peers.length>=3?tpRate(post)/base.median:null}}).filter(item=>item.ratio!==null);
+ const groupTopics=/topics?|across multiple|repeatable|experiment|concept/.test(q);
+ const groupFormats=/formats?/.test(q)&&!groupTopics;
+ if(groupTopics||groupFormats){
+  const groups=new Map();
+  for(const item of scored){
+   const label=groupFormats?item.post.type:tpTopic(item.post).split(' ')[0];
+   if(!label||label==='No')continue;
+   const group=groups.get(label)||[];
+   group.push(item);groups.set(label,group);
+  }
+  const multiple=/across.*platform/.test(q);
+  const ranked=[...groups].filter(([,group])=>group.length>=3&&(!multiple||new Set(group.map(item=>item.post.platform)).size>=2))
+    .map(([label,group])=>({label,group,median:ciMedian(group.map(item=>item.ratio))})).sort((a,b)=>b.median-a.median).slice(0,3);
+  if(!ranked.length)return '<div class="ci-empty">No repeated pattern has three comparable posts in this scope. Try a wider period or another platform.</div>';
+  return '<div class="ci-answer"><strong>Strongest observed '+(groupFormats?'formats':'topics')+'</strong><p>Compare median views per day relative to each post’s platform baseline. '+(days?'Window ends at the latest snapshot.':'Uses the collected post window.')+'</p></div>'
+   +ranked.map(row=>'<details class="ci-disclosure"><summary>'+esc(row.label)+' · '+row.median.toFixed(2)+'× baseline · '+row.group.length+' posts</summary><div class="ci-grid">'+row.group.sort((a,b)=>b.ratio-a.ratio).slice(0,3).map(item=>ciPostCard(item.post,false)).join('')+'</div></details>').join('');
+ }
+ const terms=q.split(/[^\p{L}\d]+/u).filter(word=>word.length>3&&!/^(which|what|with|this|that|have|posts|most|show|tell|about|does|perform|performed|performance|above|normal|views|view|engagement|platform|lowest|better|best|last|week|days|content|instagram|facebook|tiktok|youtube|twitter|reels)$/.test(word));
+ const matching=posts.filter(post=>!terms.length||terms.some(word=>(post.caption+' '+post.type).toLowerCase().includes(word)));
+ const low=/least|lowest|underperform|worst|fewest/.test(q);
+ const above=/above|outperform/.test(q);
+ const rows=above?scored.filter(item=>item.ratio>=1.25&&matching.includes(item.post)).sort((a,b)=>b.ratio-a.ratio).map(item=>item.post):
+  matching.sort((a,b)=>low?tpRate(a)-tpRate(b):tpRate(b)-tpRate(a));
+ if(!rows.length)return '<div class="ci-empty">No posts match those terms and comparison thresholds.</div>';
+ return '<div class="ci-answer"><strong>'+rows.length+' matching posts</strong><p>'+esc(above?'At least 25% above the available peer baseline.':(low?'Lowest':'Highest')+' lifetime views per day among matches.')+'</p></div>'
+  +'<details class="ci-disclosure"><summary>Supporting posts</summary><div class="ci-grid">'+rows.slice(0,5).map(post=>ciPostCard(post,false)).join('')+'</div></details>';
+}
 const CONTENT_AGENT_URL_KEY='tk_content_agent_url_v1';
 function normalizeAgentUrl(value){
- try{const u=new URL(value.trim());if(u.protocol!=='https:'&&!(u.protocol==='http:'&&u.hostname==='localhost'))return null;if(u.username||u.password)return null;return u.origin+u.pathname.replace(/\/+$/,'')}catch(e){return null}}
-function renderContentAgent(data){
- const recs=Array.isArray(data.recommendations)?data.recommendations:[];
- $('contentAgentMeta').textContent=data.snapshot_as_of?'Latest source snapshot: '+data.snapshot_as_of+' · '+fmt(data.posts_analyzed||0)+' posts with comparable weekly snapshots.':'';
- if(!recs.length){$('contentAgentResults').innerHTML='';$('contentAgentStatus').textContent=data.note||'No recommendations yet. The agent needs daily snapshots about a week apart before it can compare post performance.';return}
- $('contentAgentStatus').textContent='Updated '+(data.generated_at?new Date(data.generated_at).toLocaleString():'recently')+'. Review these as hypotheses to test.';
- $('contentAgentResults').innerHTML=recs.map(r=>{
-  let evidence={};try{evidence=JSON.parse(r.evidence_json||'{}')}catch(e){}
-  const links=Array.isArray(evidence.source_posts)?evidence.source_posts.slice(0,4).map(p=>{
-   let href='';try{const u=new URL(p.url);if(u.protocol==='https:'||u.protocol==='http:')href=u.href}catch(e){}
-   return href?'<a href="'+esc(href)+'" target="_blank" rel="noopener">View source post</a>':''
-  }).filter(Boolean).join(''):'';
-  return '<article class="panel ci-rec"><div class="lbl">'+esc(r.platform)+' · '+esc(r.format)+' · '+esc(r.topic)+' · '+esc(titleWords(r.confidence))+' Confidence</div><h3>Potential Repeatable Signal</h3><p>'+esc(r.summary)+'</p><div class="ci-meta">'+fmt(evidence.cohort_posts||0)+' Source Posts · Compared With '+fmt(evidence.comparison_posts||0)+' Others · '+esc(evidence.date_range?.from||'')+' to '+esc(evidence.date_range?.through||'')+'</div>'+(links?'<div class="ci-links">'+links+'</div>':'')+'</article>'
- }).join('');
-}
-async function refreshContentAgent(){
- const base=normalizeAgentUrl($('contentAgentUrl').value);
- if(!base){$('contentAgentStatus').textContent='Enter a valid HTTPS Worker URL.';return}
- $('contentAgentStatus').textContent='Loading recommendations…';
- try{const r=await fetch(base+'/v1/recommendations',{cache:'no-store'});if(!r.ok)throw new Error('Worker returned '+r.status);renderContentAgent(await r.json())}
- catch(e){$('contentAgentMeta').textContent='';$('contentAgentResults').innerHTML='';$('contentAgentStatus').textContent='Could not reach the Worker. Confirm its URL, deployment, and allowed dashboard origin.'}
+ try{const u=new URL(value.trim());if(u.protocol!=='https:'&&!(u.protocol==='http:'&&u.hostname==='localhost'))return null;if(u.username||u.password)return null;return u.origin+u.pathname.replace(/\/+$/,'')}catch(e){return null}
 }
 try{$('contentAgentUrl').value=localStorage.getItem(CONTENT_AGENT_URL_KEY)||''}catch(e){}
-$('connectContentAgent').onclick=()=>{const base=normalizeAgentUrl($('contentAgentUrl').value);if(!base){$('contentAgentStatus').textContent='Enter a valid HTTPS Worker URL.';return}try{localStorage.setItem(CONTENT_AGENT_URL_KEY,base)}catch(e){}$('contentAgentUrl').value=base;refreshContentAgent()};
-$('refreshContentAgent').onclick=refreshContentAgent;
-if($('contentAgentUrl').value)refreshContentAgent();
 
 // AI Clip Strategist: browser-session token only; video bytes go directly to R2.
 const CLIP_TOKEN_KEY='tk_clip_strategist_token_v1',CLIP_URL_KEY='tk_clip_strategist_url_v1';
@@ -941,12 +961,23 @@ function clipStatusText(status){return({uploading:'Upload incomplete',queued:'Qu
 function clipTime(ms){const seconds=Math.floor(Number(ms||0)/1000),minutes=Math.floor(seconds/60);return String(minutes).padStart(2,'0')+':'+String(seconds%60).padStart(2,'0')}
 function clipCandidateHTML(candidate){
  const e=candidate.evidence||{},p=candidate.edit_plan||{},adapt=candidate.platform_adaptations||{};
- const quotes=(e.transcript_quotes||[]).map(q=>'<li><b>'+esc(clipTime(q.start_ms))+'–'+esc(clipTime(q.end_ms))+' · '+esc(q.speaker||'Speaker unclear')+':</b> “'+esc(q.quote)+'”</li>').join('');
- const visuals=(e.visual_moments||[]).map(m=>'<li><b>'+esc(clipTime(m.time_ms))+':</b> '+esc(m.observation)+(m.signal?' <span class="ci-meta">('+esc(m.signal)+')</span>':'')+'</li>').join('');
- const audio=(e.audio_moments||[]).map(m=>'<li><b>'+esc(clipTime(m.time_ms))+':</b> '+esc(m.observation)+'</li>').join('');
- const hypotheses=(e.hypotheses||[]).map(h=>'<li>'+esc(h)+'</li>').join('');
- const adaptationHTML=Object.entries(adapt).map(([platform,text])=>'<div><b>'+esc(platform)+':</b> '+esc(text)+'</div>').join('');
- return '<article class="panel ci-rec"><div class="lbl">Clip '+fmt(candidate.rank)+' · '+esc(clipTime(candidate.start_ms))+'–'+esc(clipTime(candidate.end_ms))+' · Editorial Priority '+fmt(candidate.editorial_score)+'/100 · '+esc(titleWords(candidate.confidence))+' Confidence</div><h3>'+esc(candidate.title)+'</h3><p><b>Opening hook:</b> '+esc(candidate.hook)+'</p><p><b>Why it may work:</b> '+esc(candidate.rationale)+'</p><div class="ci-meta">Model-cited source evidence · Verify the moments and cut points against the original video.</div>'+(quotes?'<p><b>Transcript evidence</b></p><ul>'+quotes+'</ul>':'')+(visuals?'<p><b>Visual moments</b></p><ul>'+visuals+'</ul>':'')+(audio?'<p><b>Audio moments</b></p><ul>'+audio+'</ul>':'')+(hypotheses?'<p><b>Editorial hypotheses</b></p><ul>'+hypotheses+'</ul>':'')+'<details class="analytics-subsection"><summary>Final Cut Pro Edit Plan</summary><div class="analytics-subsection-body"><p><b>Suggested source cut:</b> '+esc(clipTime(p.suggested_cut_in_ms))+'–'+esc(clipTime(p.suggested_cut_out_ms))+'</p><p><b>Opening:</b> '+esc(p.opening_hook||'')+'</p><p><b>Pacing:</b> '+esc(p.pacing||'')+'</p><p><b>Captions:</b> '+esc(p.captions||'')+'</p><p><b>On-screen text:</b> '+esc(p.on_screen_text||'')+'</p><p><b>Ending:</b> '+esc(p.ending||'')+'</p><p><b>Editor notes:</b> '+esc(p.final_cut_pro_notes||'')+'</p></div></details><details class="analytics-subsection"><summary>Platform Adaptations</summary><div class="analytics-subsection-body">'+adaptationHTML+'</div></details></article>';
+ const momentRows=(value,label,render)=>Array.isArray(value)&&value.length?'<h4>'+label+'</h4><ul>'+value.map(render).join('')+'</ul>':'';
+ const quotes=momentRows(e.transcript_quotes,'Transcript evidence',item=>'<li><strong>'+esc(clipTime(item.start_ms)+'–'+clipTime(item.end_ms)+' · '+(item.speaker||'Speaker unclear'))+'</strong> “'+esc(item.quote)+'”</li>');
+ const visuals=momentRows(e.visual_moments,'Visual evidence',item=>'<li>'+esc(clipTime(item.time_ms)+' · '+item.observation)+'</li>');
+ const audio=momentRows(e.audio_moments,'Audio evidence',item=>'<li>'+esc(clipTime(item.time_ms)+' · '+item.observation)+'</li>');
+ const hypotheses=momentRows(e.hypotheses,'Editorial hypotheses',item=>'<li>'+esc(item)+'</li>');
+ const plan=[['Opening',p.opening_hook],['Pacing',p.pacing],['Captions',p.captions],['On-screen text',p.on_screen_text],['Ending',p.ending],['Editor notes',p.final_cut_pro_notes]];
+ if(Number.isFinite(p.suggested_cut_in_ms)&&Number.isFinite(p.suggested_cut_out_ms))plan.unshift(['Source cut',clipTime(p.suggested_cut_in_ms)+'–'+clipTime(p.suggested_cut_out_ms)]);
+ const edits=plan.filter(([,value])=>value).map(([label,value])=>'<p><strong>'+label+'</strong> '+esc(value)+'</p>').join('');
+ const adaptations=Object.entries(adapt).map(([platform,text])=>'<li><strong>'+esc(platform)+'</strong> '+esc(text)+'</li>').join('');
+ return '<article class="ci-work-card"><div class="ci-meta">'+esc(clipTime(candidate.start_ms)+'–'+clipTime(candidate.end_ms))
+  +(candidate.confidence?' · '+esc(titleWords(candidate.confidence))+' confidence':'')+'</div><h4>'+esc(candidate.title)+'</h4>'
+  +(candidate.hook?'<p><strong>Opening hook</strong> '+esc(candidate.hook)+'</p>':'')
+  +(candidate.rationale?'<p>'+esc(candidate.rationale)+'</p>':'')
+  +(Object.keys(adapt).length?'<div class="ci-meta">'+esc(Object.keys(adapt).join(' · '))+'</div>':'')
+  +(edits?'<details class="ci-disclosure"><summary>Editing &amp; caption recommendations</summary>'+edits+'</details>':'')
+  +(adaptations?'<details class="ci-disclosure"><summary>Platform adaptations</summary><ul>'+adaptations+'</ul></details>':'')
+  +(quotes||visuals||audio||hypotheses?'<details class="ci-disclosure"><summary>Source evidence</summary>'+quotes+visuals+audio+hypotheses+'</details>':'')+'</article>';
 }
 function renderClipAnalysis(data){
  const job=data.job||{},segments=data.transcript_segments||[],candidates=data.candidates||[];
@@ -961,16 +992,16 @@ function renderClipJobs(rows){
 }
 async function refreshClipJobs(){
  const base=clipBase(),token=$('clipWorkerToken').value.trim();
- if(!base||!token){$('clipJobsStatus').textContent='Enter the Worker URL and private token, then select Connect.';return false}
+ if(!base||!token){$('clipJobsStatus').textContent='';syncClipConnectionUI(false);return false}
  $('clipJobsStatus').textContent='Loading private video jobs…';
- try{const response=await fetch(base+'/v1/clip-jobs',{headers:{Authorization:'Bearer '+token},cache:'no-store'});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||('Worker returned '+response.status));renderClipJobs(Array.isArray(data.jobs)?data.jobs:[]);$('clipJobsStatus').textContent='Connected · '+(data.jobs||[]).length+' private video job(s).';$('clipConnectionStatus').textContent='Connected.';return true}
- catch(error){$('clipJobsStatus').textContent=error.message==='Unauthorized'?'Token was rejected. Check the Clip Strategist token configured on the Worker.':'Could not reach the private Worker. Check its URL, token, and allowed dashboard origin.';$('clipConnectionStatus').textContent='Connection failed.';return false}
+ try{const response=await fetch(base+'/v1/clip-jobs',{headers:{Authorization:'Bearer '+token},cache:'no-store'});const data=await response.json().catch(()=>({}));if(!response.ok)throw new Error(data.error||('Worker returned '+response.status));renderClipJobs(Array.isArray(data.jobs)?data.jobs:[]);$('clipJobsStatus').textContent='Connected · '+(data.jobs||[]).length+' private video job(s).';$('clipConnectionStatus').textContent='Connected.';syncClipConnectionUI(true);return true}
+ catch(error){$('clipJobsStatus').textContent=error.message==='Unauthorized'?'Token was rejected. Check the Clip Strategist token configured on the Worker.':'Could not reach the private Worker. Check its URL, token, and allowed dashboard origin.';$('clipConnectionStatus').textContent='Connection failed.';$('clipJobs').innerHTML='';syncClipConnectionUI(false);return false}
 }
 try{$('clipWorkerUrl').value=localStorage.getItem(CLIP_URL_KEY)||localStorage.getItem(CONTENT_AGENT_URL_KEY)||'';const savedToken=localStorage.getItem(CLIP_TOKEN_KEY)||'';$('clipWorkerToken').value=sessionStorage.getItem(CLIP_TOKEN_KEY)||savedToken;$('clipRememberAccess').checked=Boolean(savedToken)}catch(error){}
 $('clipRememberAccess').onchange=()=>{if(!$('clipRememberAccess').checked){try{localStorage.removeItem(CLIP_TOKEN_KEY)}catch(error){}}else{const token=$('clipWorkerToken').value.trim();if(token){try{localStorage.setItem(CLIP_TOKEN_KEY,token)}catch(error){$('clipConnectionStatus').textContent='This browser could not remember access.'}}}};
 $('clipConnect').onclick=async()=>{const base=clipBase(),token=$('clipWorkerToken').value.trim();if(!base||!token){$('clipConnectionStatus').textContent='Enter an HTTPS Worker URL and private token.';return}try{localStorage.setItem(CLIP_URL_KEY,base);sessionStorage.setItem(CLIP_TOKEN_KEY,token);if($('clipRememberAccess').checked)localStorage.setItem(CLIP_TOKEN_KEY,token);else localStorage.removeItem(CLIP_TOKEN_KEY)}catch(error){$('clipConnectionStatus').textContent='This browser could not save access. Check its storage settings.';return}$('clipWorkerUrl').value=base;await refreshClipJobs()};
 $('clipRefresh').onclick=refreshClipJobs;
-$('clipForget').onclick=()=>{try{sessionStorage.removeItem(CLIP_TOKEN_KEY);localStorage.removeItem(CLIP_TOKEN_KEY)}catch(error){}$('clipRememberAccess').checked=false;$('clipWorkerToken').value='';$('clipJobs').innerHTML='';$('clipJobsStatus').textContent='Connect to view video jobs.';$('clipConnectionStatus').textContent='Access forgotten.'};
+$('clipForget').onclick=()=>{try{sessionStorage.removeItem(CLIP_TOKEN_KEY);localStorage.removeItem(CLIP_TOKEN_KEY)}catch(error){}$('clipRememberAccess').checked=false;$('clipWorkerToken').value='';$('clipJobs').innerHTML='';$('clipJobsStatus').textContent='Connect to view video jobs.';$('clipConnectionStatus').textContent='Access forgotten.';$('clipJobsStatus').textContent='';syncClipConnectionUI(false)};
 $('clipUploadForm').onsubmit=async event=>{
  event.preventDefault();const base=clipBase(),token=$('clipWorkerToken').value.trim(),file=$('clipFile').files[0],title=$('clipTitle').value.trim();
  if(!base||!token){$('clipUploadStatus').textContent='Connect with the private token before uploading.';return}
@@ -988,91 +1019,20 @@ $('clipUploadForm').onsubmit=async event=>{
  }catch(error){$('clipUploadStatus').textContent=error.message||'Upload failed. Check the Worker and private storage setup.';await refreshClipJobs()}
  finally{$('clipUploadButton').disabled=false}
 };
-if($('clipWorkerToken').value)refreshClipJobs();
+function syncClipConnectionUI(connected){
+ $('ciClipUpload').hidden=!connected;
+ $('ciToolRefreshJobs').disabled=!$('clipWorkerToken').value.trim();
+ $('ciClipPrompt').textContent=connected?'':$('clipWorkerToken').value.trim()?'Connect or refresh jobs to verify private access.':'Connect using your private token in Settings to upload videos and see jobs.';
+}
+syncClipConnectionUI(false);
+const ciWorkspace=createContentIntelligence({get:$,escape:esc,format:fmt,date:centralToday,
+ normalizeUrl:normalizeAgentUrl,postsFromCSV:setTop,setPosts:rows=>{TP=rows},renderPost:renderIndividualPost,ask:answerCIQuestion,loadClipJobs:refreshClipJobs});
+function activateContentWorkspace(){
+ if(!$('sec-content-generation').hidden)ciWorkspace.activate();
+}
+window.addEventListener('hashchange',activateContentWorkspace);
+activateContentWorkspace();
 
-let OPPORTUNITY_REPORT=null,OPPORTUNITY_CATEGORY='all';
-function opportunityCard(o){
-  const s=o.score_breakdown||{};
-  const platforms=o.platform_adaptations||{};
-  const source=o.url&&/^https?:\/\//i.test(o.url)?'<a href="'+esc(o.url)+'" target="_blank" rel="noopener">Read source: '+esc(o.source||'article')+'</a>':'';
-  const adaptations=Object.entries(platforms).map(([platform,text])=>'<div><b>'+esc(platform)+':</b> '+esc(text)+'</div>').join('');
-  return '<article class="panel ci-rec"><span class="op-score">'+fmt(o.score||0)+'/100</span><div class="lbl">'+esc(o.team||'Minnesota sports')+(o.tracked_account?' · '+esc(o.tracked_account):'')+' · '+esc(o.trend_signal||'Early signal')+' · '+fmt(o.corroborating_items||1)+' source(s)</div><h3>'+esc(o.title||'Content idea')+'</h3><div class="op-breakdown">Relevance '+fmt(s.relevance||0)+' · Timeliness '+fmt(s.timeliness||0)+' · Virality potential '+fmt(s.virality_potential||0)+' · Ease '+fmt(s.ease_of_execution||0)+'</div><div><b>Suggested format:</b> '+esc(o.format||'Quick take')+'</div><div class="op-hook">Hook draft: '+esc(o.hook_draft||'')+'</div><div class="ci-links">'+source+'</div><div class="op-platforms"><b>Adaptation ideas (live platform trends not verified):</b>'+adaptations+'</div><div class="ci-meta" style="margin-top:8px">'+esc(o.editorial_safeguard||'Verify facts and context before recording.')+'</div></article>';
-}
-function renderOpportunityList(){
- const rows=Array.isArray(OPPORTUNITY_REPORT?.opportunities)?OPPORTUNITY_REPORT.opportunities:[];
- const shown=OPPORTUNITY_CATEGORY==='all'?rows:rows.filter(o=>(o.category||'Other')===OPPORTUNITY_CATEGORY);
- if(!shown.length){$('opportunityResults').innerHTML='<div class="panel">No opportunities in this category today.</div>';return}
- if(OPPORTUNITY_CATEGORY!=='all'){$('opportunityResults').innerHTML=shown.map(opportunityCard).join('');return}
- const groups={};for(const o of shown){const category=o.category||'Other';(groups[category]||(groups[category]=[])).push(o)}
- $('opportunityResults').innerHTML=Object.entries(groups).map(([category,items])=>'<section class="op-category"><h3 class="gh">'+esc(titleWords(category))+' <span class="ci-meta">('+fmt(items.length)+')</span></h3><div class="ci-grid">'+items.map(opportunityCard).join('')+'</div></section>').join('');
-}
-function renderOpportunities(report){
- OPPORTUNITY_REPORT=report;
- const rows=Array.isArray(report.opportunities)?report.opportunities:[];
- $('opportunityCoverage').innerHTML='Updated '+esc(report.generated_at?new Date(report.generated_at).toLocaleString():'not yet')+' · '+fmt(report.articles_scanned||0)+' recent items scanned. '+esc(report.coverage_note||'')+' Platform trend coverage: TikTok is a manual reference; Instagram, Facebook, and X trend feeds are not connected. <a href="https://ads.tiktok.com/business/creativecenter/inspiration/trends/hashtag/pc/en" target="_blank" rel="noopener">Open TikTok Creative Center</a>.';
- const categories=[...new Set(rows.map(o=>o.category||'Other'))].sort();
- const filters=[['all','All']].concat(categories.map(category=>[category,titleWords(category)]));
- $('opportunityFilters').innerHTML=filters.map(([value,label])=>'<button type="button" class="alt" data-opportunity-category="'+esc(value)+'" aria-pressed="'+(OPPORTUNITY_CATEGORY===value)+'">'+esc(label)+(value==='all'?' ('+fmt(rows.length)+')':' ('+fmt(rows.filter(o=>(o.category||'Other')===value).length)+')')+'</button>').join('');
- $('opportunityFilters').querySelectorAll('button').forEach(button=>button.onclick=()=>{OPPORTUNITY_CATEGORY=button.dataset.opportunityCategory;renderOpportunities(OPPORTUNITY_REPORT)});
- renderOpportunityList();
-}
-let COMPETITOR_REPORT=[],COMPETITOR_CATEGORY='all';
-function renderCompetitors(competitors){
- COMPETITOR_REPORT=Array.isArray(competitors)?competitors:[];
- const categories=[...new Set(COMPETITOR_REPORT.map(c=>c.category||'Other'))].sort();
- const filters=[['all','All']].concat(categories.map(category=>[category,category]));
- $('competitorFilters').innerHTML=filters.map(([value,label])=>'<button type="button" class="alt" data-competitor-category="'+esc(value)+'" aria-pressed="'+(COMPETITOR_CATEGORY===value)+'">'+esc(label)+(value==='all'?' ('+fmt(COMPETITOR_REPORT.length)+')':' ('+fmt(COMPETITOR_REPORT.filter(c=>(c.category||'Other')===value).length)+')')+'</button>').join('');
- $('competitorFilters').querySelectorAll('button').forEach(button=>button.onclick=()=>{COMPETITOR_CATEGORY=button.dataset.competitorCategory;renderCompetitors(COMPETITOR_REPORT)});
- const shown=COMPETITOR_CATEGORY==='all'?COMPETITOR_REPORT:COMPETITOR_REPORT.filter(c=>(c.category||'Other')===COMPETITOR_CATEGORY);
- if(!shown.length){$('competitorDirectory').innerHTML='<div class="panel">No competitor profiles are configured.</div>';return}
- const card=c=>'<article class="panel ci-rec"><div class="lbl">'+esc(c.platform)+' · '+esc(c.category||'Other')+'</div><h3><a href="'+esc(c.profile_url)+'" target="_blank" rel="noopener">'+esc(c.handle)+'</a></h3></article>';
- if(COMPETITOR_CATEGORY!=='all'){$('competitorDirectory').innerHTML=shown.map(card).join('');return}
- const groups={};for(const c of shown){const category=c.category||'Other';(groups[category]||(groups[category]=[])).push(c)}
- $('competitorDirectory').innerHTML=Object.entries(groups).map(([category,accounts])=>'<section class="op-category"><h3 class="gh">'+esc(titleWords(category))+' <span class="ci-meta">('+fmt(accounts.length)+')</span></h3><div class="ci-grid">'+accounts.map(card).join('')+'</div></section>').join('');
-}
-let COMPETITOR_INTEL=null,COMPETITOR_PLATFORM='all',COMPETITOR_SIGNAL_CATEGORY='all',COMPETITOR_LIMIT=20;
-function competitorPostCard(post,rank){
- const url=typeof post.url==='string'&&/^https:\/\/(www\.)?(instagram\.com|tiktok\.com|facebook\.com|x\.com|twitter\.com)\//i.test(post.url)?post.url:'';
- const tags=[...(post.topics||[]),...(post.hashtags||[])].slice(0,5).map(tag=>'<span class="ci-tag">'+esc(tag)+'</span>').join('');
- const ratio=post.relative_to_account_median!=null?'<div><b>'+fmt(post.relative_to_account_median)+'×</b><span>vs account median</span></div>':'';
- const rate=post.engagement_rate_proxy!=null?'<div><b>'+(post.engagement_rate_proxy*100).toFixed(2)+'%</b><span>interactions / followers</span></div>':'';
- const delta=post.daily_interaction_change!=null?'<div><b>'+(post.daily_interaction_change>0?'+':'')+fmt(post.daily_interaction_change)+'</b><span>interaction change</span></div>':'';
- const caption=post.caption?'<p class="ci-post-caption">'+esc(post.caption.slice(0,260))+(post.caption.length>260?'…':'')+'</p>':'';
- const published=post.published_at?new Date(post.published_at).toLocaleDateString():'Date unavailable';
- const link=url?'<a class="ci-post-link" href="'+esc(url)+'" target="_blank" rel="noopener">Open post ↗</a>':'';
- const signal=post.stronger_than_account_baseline?'<div class="ci-post-signal"><strong>Above account median</strong>'+(ratio?' · '+fmt(post.relative_to_account_median)+'× typical interactions':'')+'</div>':'<div class="ci-post-signal">'+(ratio?fmt(post.relative_to_account_median)+'× this account’s median interactions':'Performance comparison unavailable')+'</div>';
- return '<article class="panel ci-post-card"><div class="ci-post-head"><div><div class="lbl">#'+fmt(rank)+' · '+esc(post.platform)+' · '+esc(post.category||'Other')+' · '+esc(post.format||'Post')+' · '+esc(published)+'</div><h4>'+esc(post.handle||'Competitor post')+'</h4></div>'+link+'</div>'+caption+'<div class="ci-post-stats"><div><b>'+fmt(post.likes||0)+'</b><span>Likes</span></div><div><b>'+fmt(post.comments||0)+'</b><span>Comments</span></div>'+rate+delta+'</div>'+signal+(post.hook_style?'<div class="ci-meta">Caption opening: '+esc(post.hook_style)+'</div>':'')+(tags?'<div class="ci-tags">'+tags+'</div>':'')+'</article>';
-}
-function renderCompetitorSignals(){
- const report=COMPETITOR_INTEL||{},posts=Array.isArray(report.posts)?report.posts:[],recs=Array.isArray(report.recommendations)?report.recommendations:[];
- const match=row=>(COMPETITOR_PLATFORM==='all'||row.platform===COMPETITOR_PLATFORM)&&(COMPETITOR_SIGNAL_CATEGORY==='all'||(row.category||'Other')===COMPETITOR_SIGNAL_CATEGORY);
- const shownPosts=posts.filter(match).sort((a,b)=>(b.relative_to_account_median||0)-(a.relative_to_account_median||0));
- const shownRecs=recs;
- $('competitorRecommendations').classList.add('competitor-cards');
- $('competitorPosts').classList.add('competitor-cards');
- if(!shownRecs.length){$('competitorRecommendations').innerHTML='<div class="panel">No recurring public-post signal is strong enough to suggest an adaptation yet. This will fill in as eligible posts are collected.</div>'}
- else $('competitorRecommendations').innerHTML=shownRecs.map(rec=>'<article class="panel ci-rec"><div class="lbl">'+esc(titleWords(rec.category))+' · '+esc(rec.platform)+' · '+fmt(rec.account_count)+' Account(s) · '+fmt(rec.post_count)+' Post(s)</div><h3>'+esc(titleWords(rec.theme))+' · '+fmt(rec.median_lift)+'× Account Median</h3><p>'+esc(rec.suggestion)+'</p><div class="ci-meta">Observed Formats: '+esc((rec.formats||[]).map(titleWords).join(', ')||'Not Classified')+' · Caption Openings: '+esc((rec.hook_styles||[]).map(titleWords).join(', ')||'Not Classified')+'</div><div class="ci-links">'+(rec.example_posts||[]).map(url=>/^https:\/\//i.test(url)?'<a href="'+esc(url)+'" target="_blank" rel="noopener">Example Post</a>':'').join('')+'</div></article>').join('');
- const visiblePosts=shownPosts.slice(0,COMPETITOR_LIMIT);
- $('competitorPostSummary').innerHTML=shownPosts.length?'<span class="ci-post-count">Showing '+fmt(visiblePosts.length)+' of '+fmt(shownPosts.length)+' matching posts</span><span class="ci-post-sort-note">Ranked by interactions relative to each account’s recent median</span>':'';
- if(!shownPosts.length){$('competitorPosts').innerHTML='<div class="panel">'+(report.status==='not_configured'||report.status==='needs_access'?'Post monitoring has not started. The daily collector requires approved Meta API access and an explicit opt-in in repository settings.':'No posts match these filters yet.')+'</div>'}
- else $('competitorPosts').innerHTML=visiblePosts.map((post,index)=>competitorPostCard(post,index+1)).join('');
- $('competitorMore').style.display=shownPosts.length>COMPETITOR_LIMIT?'inline-block':'none';
-}
-function renderCompetitorIntelligence(report){
- COMPETITOR_INTEL=report||{};
- const platforms=report.platforms||{};
- const statuses=Object.entries(platforms).map(([platform,state])=>esc(platform)+': '+esc(state.detail||state.status||'not connected')).join(' · ');
- $('competitorCoverage').textContent=(report.generated_at?'Updated '+new Date(report.generated_at).toLocaleString()+' · ':'')+(report.coverage_note||'Competitor-post coverage is not configured.')+(statuses?' '+statuses:'');
- const platformNames=[...new Set(['Instagram','Facebook','TikTok','X',...(report.posts||[]).map(post=>post.platform)])].sort();
- const platformFilters=[['all','All Platforms'],...platformNames.map(value=>[value,value])];
- $('competitorPlatformFilters').innerHTML=platformFilters.map(([value,label])=>'<button type="button" class="alt" data-ci-platform="'+esc(value)+'" aria-pressed="'+(COMPETITOR_PLATFORM===value)+'">'+esc(label)+'</button>').join('');
- const categoryNames=[...new Set([...(COMPETITOR_REPORT||[]).map(row=>row.category||'Other'),...(report.accounts||[]).map(row=>row.category||'Other'),...(report.recommendations||[]).map(row=>row.category||'Other')])].sort();
- $('competitorCategoryFilters').innerHTML=[['all','All Categories'],...categoryNames.map(value=>[value,value])].map(([value,label])=>'<button type="button" class="alt" data-ci-category="'+esc(value)+'" aria-pressed="'+(COMPETITOR_SIGNAL_CATEGORY===value)+'">'+esc(label)+'</button>').join('');
- $('competitorPlatformFilters').querySelectorAll('button').forEach(button=>button.onclick=()=>{COMPETITOR_PLATFORM=button.dataset.ciPlatform;COMPETITOR_LIMIT=20;renderCompetitorIntelligence(COMPETITOR_INTEL)});
- $('competitorCategoryFilters').querySelectorAll('button').forEach(button=>button.onclick=()=>{COMPETITOR_SIGNAL_CATEGORY=button.dataset.ciCategory;COMPETITOR_LIMIT=20;renderCompetitorIntelligence(COMPETITOR_INTEL)});
- $('competitorMore').onclick=()=>{COMPETITOR_LIMIT+=20;renderCompetitorSignals()};
- renderCompetitorSignals();
-}
 const SALES_API_URL_KEY='tk_sales_api_url_v1',SALES_TOKEN_KEY='tk_sales_api_token_v1';
 const SALES_STAGES=['New','Contacted','Proposal Sent','Closed'];
 const SALES_INDUSTRIES=['Agriculture','Apparel','Banking','Biotechnology','Chemicals','Communications','Construction','Consulting','Education','Electronics','Energy','Engineering','Entertainment','Environmental','Finance','Food & Beverage','Government','Healthcare','Hospitality','Insurance','Machinery','Manufacturing','Media','Not for Profit','Recreation','Retail','Shipping','Technology','Telecommunications','Transportation','Utilities','Other'];
@@ -1210,8 +1170,6 @@ try{if($('salesWorkerUrl').value&&localStorage.getItem(SALES_TOKEN_KEY)){ $('sal
 setInterval(refreshSalesClientListsForDate,60*1000);
 setInterval(refreshSalesPipeline,60*1000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){refreshSalesClientListsForDate();refreshSalesPipeline()}});
-fetch('content-opportunities.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(report=>{renderOpportunities(report);renderCompetitors(report.competitors);return fetch('competitor-intelligence.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(renderCompetitorIntelligence)}).catch(()=>{$('opportunityCoverage').textContent='Daily opportunities are not available yet. They appear after the scheduled source scan publishes its first report.';$('opportunityResults').innerHTML='';$('competitorDirectory').innerHTML='';renderCompetitorIntelligence({status:'not_configured',coverage_note:'Competitor post coverage will appear after the public API collector is configured.',platforms:{}})});
-
 fetch('followers.csv?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():Promise.reject()).then(t=>{ingest(t);$('msg').textContent='Loaded latest data from followers.csv.'}).catch(()=>{});
 fetch('metrics.csv?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():Promise.reject()).then(t=>{
  const names=new Set(AC.map(a=>a.n));
