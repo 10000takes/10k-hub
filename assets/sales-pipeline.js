@@ -18,28 +18,39 @@ function parsePipelineList(value) {
   } catch { return []; }
 }
 
+function pipelineGmailRecipient(value) {
+  try {
+    const message = JSON.parse(value);
+    const ownAddresses = new Set(['partnerships@10ktakesmn.com',String(message?.from || '').trim().toLowerCase()]);
+    return parsePipelineList(message?.to).filter(email=>typeof email==='string').map(email=>email.trim())
+      .find(email=>/^[^\s@]+@[^\s@]+$/.test(email)&&!ownAddresses.has(email.toLowerCase())) || '';
+  } catch { return ''; }
+}
+
 function pipelineWork(record, data, today) {
-  const contacts = parsePipelineList(record.pipeline_contacts);
+  const contacts = parsePipelineList(record.pipeline_contacts).filter(contact=>contact?.name || contact?.email);
   if (!contacts.length && (data.primary_contact || data.contact_email)) {
     contacts.push({ name: data.primary_contact, email: data.contact_email });
   }
+  const outreachRecipient = contacts.length ? '' : pipelineGmailRecipient(record.gmail_last_sent_recipients);
   const tasks = parsePipelineList(record.pipeline_tasks);
   const manualDate = record.next_follow_up || data.next_follow_up || '';
   const next = [manualDate, ...tasks.map(task => task.due_at)].filter(Boolean).sort()[0] || '';
   const last = [record.last_contact || data.last_contact, record.gmail_last_sent_at, record.resend_last_sent_at]
     .filter(value => Number.isFinite(Date.parse(value))).sort((a,b)=>Date.parse(b)-Date.parse(a))[0] || '';
   const replied = Boolean(record.gmail_last_reply_at && (!last || Date.parse(record.gmail_last_reply_at) > Date.parse(last)));
-  if (replied) return { contacts, tasks, manualDate, next, last, status: 'replied', priority: 0 };
-  if (next && next < today) return { contacts, tasks, manualDate, next, last, status: 'overdue', priority: 1 };
-  if (next === today) return { contacts, tasks, manualDate, next, last, status: 'today', priority: 2 };
-  return { contacts, tasks, manualDate, next, last, status: next && last ? 'awaiting' : next ? '' : 'unscheduled', priority: next ? 3 : 4 };
+  const work = { contacts, outreachRecipient, tasks, manualDate, next, last };
+  if (replied) return { ...work, status: 'replied', priority: 0 };
+  if (next && next < today) return { ...work, status: 'overdue', priority: 1 };
+  if (next === today) return { ...work, status: 'today', priority: 2 };
+  return { ...work, status: next && last ? 'awaiting' : next ? '' : 'unscheduled', priority: next ? 3 : 4 };
 }
 
 function pipelineMatches(item, { query, industry, source, stage }) {
   return (!industry || item.record.industry === industry)
     && (!source || item.data.lead_source === source)
     && (!stage || item.stage === stage)
-    && (!query || [item.name, ...item.contacts.flatMap(contact => [contact.name, contact.email])]
+    && (!query || [item.name, item.outreachRecipient, ...item.contacts.flatMap(contact => [contact.name, contact.email])]
       .some(value => String(value || '').toLowerCase().includes(query)));
 }
 
@@ -107,7 +118,7 @@ function createSalesPipeline({ get, stages, date, name, data, stage, money, esca
       +(record.industry ? '<small>'+esc(record.industry)+'</small>' : '')+'</th>';
     const pipelineStatus = status ? '<span class="pipeline-status" data-status="'+status+'">'+pipelineStatuses[status]+'</span>' : '—';
     const deal = value > 0 ? esc(money(value)) : '—';
-    const contactCell = '<td>'+esc(contact || '—')+'</td>';
+    const contactCell = '<td>'+esc(contact || '—')+(item.outreachRecipient?'<small class="sales-note">Gmail recipient</small>':'')+'</td>';
     let middle;
     if (label === 'New') middle = contactCell+'<td>'+esc(data.lead_source || '—')+'</td><td>'+deal+'</td>';
     else if (label === 'Closed') middle = contactCell+'<td>'+esc(data.pipeline_outcome || '—')+'</td><td>'+deal+'</td>';
@@ -167,7 +178,7 @@ function createSalesPipeline({ get, stages, date, name, data, stage, money, esca
       const work = pipelineWork(record,details,today);
       const contact = work.contacts[0];
       return [record.id,{ record, data: details, name: name(record), stage: stage(record), ...work,
-        contact: contact?.name || contact?.email || '', source: details.lead_source || '',
+        contact: contact?.name || contact?.email || work.outreachRecipient, source: details.lead_source || '',
         value: Number(record.total_value) || 0, outcome: details.pipeline_outcome || '' }];
     }));
     updateOptions(controls.industry,'All industries',records.map(record=>record.industry));
@@ -235,6 +246,7 @@ function createSalesPipeline({ get, stages, date, name, data, stage, money, esca
       : '<span class="pipeline-drawer-stage">'+esc(stage)+'</span><button type="button" class="alt" data-drawer-action="promote">Manage as lead</button>';
     const probability = Number(record.probability);
     const details = detail('Last outreach',formatDate(last))+detail('Next follow-up',formatDate(next))
+      +(item.outreachRecipient?detail('Gmail outreach recipient',item.outreachRecipient):'')
       +((value>0||stage==='Proposal Sent') ? detail('Opportunity value',value>0?money(value):'')+detail('Probability',probability>0?probability+'%':'') : '')
       +detail('Website',record.pipeline_website || data.website)+detail('Location',data.location);
     const contactList = contacts.length ? '<ul class="pipeline-detail-list">'+contacts.map(person=>'<li><strong>'+esc(person.name||person.email||'—')+'</strong>'

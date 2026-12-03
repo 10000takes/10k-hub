@@ -318,9 +318,10 @@ test('pipeline records expose confirmed Gmail sends for saved prospects and thei
   const prospect = await call('/v1/crm/prospects', { method: 'POST', key: 'pipeline-prospect-001', body: { company_id: company.data.id } });
   const prospectId = prospect.data.id;
   const addMessage = db.prepare(`INSERT INTO sales_communications
-    (id,provider,gmail_message_id,gmail_thread_id,company_id,direction,occurred_at,synced_at,gmail_label_ids_json,deleted_at)
-    VALUES (?,'gmail',?,'pipeline-thread',?,?,?,?,?,?)`);
+    (id,provider,gmail_message_id,gmail_thread_id,company_id,direction,occurred_at,synced_at,gmail_label_ids_json,deleted_at,from_email,to_emails_json)
+    VALUES (?,'gmail',?,'pipeline-thread',?,?,?,?,?,?,'partnerships@10ktakesmn.com',?)`);
   const sendDate = '2026-12-02T22:30:00Z';
+  const later = '2026-12-02T23:00:00Z';
   const origin = 'https://10000takes.github.io';
   const findRecord = async (id) => {
     const { response, data } = await call('/v1/sales/records', { origin });
@@ -328,14 +329,21 @@ test('pipeline records expose confirmed Gmail sends for saved prospects and thei
     return data.records.find((record) => record.id === id);
   };
 
-  addMessage.run('draft', 'draft', company.data.id, 'draft', sendDate, sendDate, '["DRAFT"]', null);
-  addMessage.run('deleted', 'deleted', company.data.id, 'sent', sendDate, sendDate, '["SENT"]', sendDate);
-  addMessage.run('inferred', 'inferred', company.data.id, 'sent', sendDate, sendDate, '[]', null);
-  assert.equal((await findRecord(prospectId)).gmail_last_sent_at, null);
+  addMessage.run('draft', 'draft', company.data.id, 'draft', later, later, '["DRAFT"]', null, '["draft@example.com"]');
+  addMessage.run('deleted', 'deleted', company.data.id, 'sent', later, later, '["SENT"]', later, '["deleted@example.com"]');
+  addMessage.run('inferred', 'inferred', company.data.id, 'sent', later, later, '[]', null, '["inferred@example.com"]');
+  const unsent = await findRecord(prospectId);
+  assert.equal(unsent.gmail_last_sent_at, null);
+  assert.equal(unsent.gmail_last_sent_recipients, null);
 
-  addMessage.run('sent', 'sent', company.data.id, 'sent', sendDate, sendDate, '["SENT"]', null);
+  addMessage.run('older', 'older', company.data.id, 'sent', '2026-12-01T22:30:00Z', sendDate, '["SENT"]', null, '["old@example.com"]');
+  addMessage.run('sent', 'sent', company.data.id, 'sent', sendDate, sendDate, '["SENT"]', null, '["sponsorship@example.com"]');
+  addMessage.run('other', 'other', companyTwo, 'sent', later, later, '["SENT"]', null, '["other@example.com"]');
   const saved = await findRecord(prospectId);
   assert.equal(saved.gmail_last_sent_at, sendDate);
+  assert.deepEqual(JSON.parse(saved.gmail_last_sent_recipients), {
+    from: 'partnerships@10ktakesmn.com', to: '["sponsorship@example.com"]',
+  });
   assert.equal(saved.has_pipeline_record, 0);
   assert.equal(saved.entity_type, 'prospect');
   const history = await call(`/v1/sales/gmail/communications?record_id=${prospectId}`, { origin });
@@ -346,8 +354,10 @@ test('pipeline records expose confirmed Gmail sends for saved prospects and thei
   const promoted = await call(`/v1/crm/prospects/${prospectId}/promote`, { method: 'POST', key: 'pipeline-promote-001', body: {} });
   assert.equal(promoted.response.status, 201);
   assert.equal((await findRecord(prospectId)).has_pipeline_record, 1);
-  assert.equal((await findRecord(promoted.data.id)).gmail_last_sent_at, sendDate);
-  assert.equal((await findRecord(promoted.data.id)).stage, 'New');
+  const lead = await findRecord(promoted.data.id);
+  assert.equal(lead.gmail_last_sent_at, sendDate);
+  assert.equal(lead.gmail_last_sent_recipients, saved.gmail_last_sent_recipients);
+  assert.equal(lead.stage, 'New');
 });
 
 test('dashboard pipeline returns thread replies, primary contacts and open due dates, and reuses audited writes', async () => {
