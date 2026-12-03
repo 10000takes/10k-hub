@@ -16,39 +16,58 @@ main{max-width:900px;margin:0 auto;padding:32px 20px 64px}h1,h2,h3{line-height:1
 <h1>Partnerships Tab Guide</h1>
 <p class="intro">Use this workspace to manage prospects, partnership leads, current and past clients, communications, revenue, and monthly deliverables.</p>
 
-<section class="card note"><strong>Private CRM:</strong> records are stored in the Partnerships Worker database. Use your individual Jack or Cody access token, and connect only on a private device. Never place access tokens in repository files, spreadsheets, or email. The audit log attributes changes to the signed-in user.</section>
+<nav aria-label="In this guide">
+<p><a href="#connect">Connect</a> · <a href="#outreach">Daily outreach</a> · <a href="#pipeline">Leads &amp; Pipeline</a> · <a href="#gmail">Gmail &amp; settings</a> · <a href="#clients">Clients</a></p>
+</nav>
+<section class="card note"><strong>Private CRM.</strong> Records live in the Partnerships Worker database. Use your individual access token on a private device and keep it out of repository files, spreadsheets, and email. The audit log attributes changes to the signed-in user.</section>
 
-<h2>Connect</h2>
+<h2 id="connect">Connect</h2>
 <ol>
-<li>Enter the Partnerships Worker URL and your named-user access token, then choose <strong>Connect</strong>. Confirm the displayed name and role.</li>
-<li>The token can be remembered in the current browser profile. Choose <strong>Forget Access</strong> to remove it from that browser.</li>
-<li>The site PIN unlocks the page; the Worker token authenticates CRM requests. Keep both private.</li>
+<li>Unlock the site with your PIN. For live outreach, enter the Production Partnerships Worker URL, <code>https://10k-takes-sales-command-center.10ktakes.workers.dev</code>, and your named-user access token. Choose <strong>Connect</strong> and confirm your displayed name and role.</li>
+<li>Use <strong>10K Hub CRM — Production</strong> in ChatGPT for the same outreach batch. The site and the ChatGPT connector each have their own connection settings.</li>
+<li>The site remembers your Worker token in this browser profile. In <strong>Partnership Screen Settings</strong>, choose <strong>Forget Access</strong> to clear it and switch environments if needed.</li>
 </ol>
 
-<h2>Prospects</h2>
-<p>The <strong>Prospects</strong> view contains the lead pipeline and research tools. Use <strong>Add Lead</strong> to open a pipeline record, or <strong>Add Researched Brand</strong> to save a sourced company. Saved prospects appear under <strong>Contacted</strong> after Gmail sync confirms a linked sent email.</p>
-<p>Select a stage summary to open that section. <strong>Contacted</strong> opens first and sorts by replies, overdue follow-ups, follow-ups due today, and upcoming follow-ups. Search by company or contact, filter by communication status, and choose 10, 25, or 50 rows per stage.</p>
-<p>Select a company row to open its details, contacts, communications, notes, and follow-ups. Use <strong>Edit company</strong> to edit details or log an activity. Select a stage in the drawer to move a managed lead through <strong>New → Contacted → Proposal Sent → Closed</strong>. Set the Closed Outcome to Won or Lost in the edit form. Choose <strong>Manage as lead</strong> on a contacted prospect when you want to track an opportunity.</p>
-<p>The <strong>Replied</strong> status means the newest Gmail reply is later than the last logged outreach. Reschedule or complete an existing task in the drawer, or use the lead follow-up date for a manual reminder. CSV import is available from <strong>Import CSV</strong>.</p>
+<h2 id="outreach">Daily outreach</h2>
+<ol>
+<li>Open the <a href="partnerships-outreach-guide.html">Outreach Prompt Guide</a> next to <strong>Import CSV</strong>. Start with Prompt 1 to research companies and check CRM history. Approve the shortlist before the consultant saves records.</li>
+<li>Run Prompts 2 and 3 to save the approved prospects and create one personalized Gmail draft per company. Aim for 10 first-touch emails to 10 distinct companies per Central calendar day.</li>
+<li>Review the drafts in Gmail. If a draft has a blank <strong>To</strong> field, enter a verified address and let Gmail save it. Run Prompt 4 to verify the CRM link, then send the approved drafts yourself in Gmail.</li>
+<li>Run Prompt 5 to verify the sends and Prompt 6 to review replies and follow-ups. A saved prospect appears under <strong>Contacted</strong> after sync confirms a linked sent email.</li>
+</ol>
+
+<h2 id="pipeline">Leads &amp; Pipeline</h2>
+<p>Select a summary card to open and jump to <strong>New</strong>, <strong>Contacted</strong>, <strong>Proposal Sent</strong>, or <strong>Closed</strong>. Each stage shows its company count and any recorded opportunity value. You can open several stages at once. <strong>Contacted</strong> opens by default when it has companies. This browser remembers which stages you open and your page size.</p>
+<ul>
+<li><strong>Find a company.</strong> Search by company, contact name, or contact email. Use the stage, communication status, industry, and source filters. Select a column heading to sort, and choose 10, 25, or 50 rows per stage. Use <strong>Previous</strong> and <strong>Next</strong> to page through a stage.</li>
+<li><strong>Read the Contact column.</strong> A saved CRM contact takes priority. When no contact is saved, the direct address from the latest confirmed Gmail send appears as <strong>Gmail recipient</strong>. The address is drawn from the send history. A dash means neither source provided a contact.</li>
+<li><strong>Open a company.</strong> Select the row or its <strong>⋯</strong> menu to see the company drawer. It contains associated contacts, <strong>Communications</strong>, notes, and follow-up dates. Use <strong>Edit company</strong> to update details or log an activity.</li>
+<li><strong>Work a lead.</strong> Choose <strong>Manage as lead</strong> on a contacted prospect when you want to manage its opportunity. Use the stage selector in the drawer to advance a managed lead. When closing a deal, set <strong>Closed Outcome</strong> to <strong>Won</strong> or <strong>Lost</strong> in the edit form. Use <strong>Add Lead</strong> or <strong>Import CSV</strong> to add pipeline records directly.</li>
+</ul>
+<h3>Work the Contacted queue</h3>
+<p>The default <strong>Needs attention</strong> sort puts replies first, then overdue follow-ups, work due today, upcoming follow-ups, and the remaining companies. Dates use Central time. Select a status chip in <strong>Contacted</strong> to narrow the list.</p>
+<ul>
+<li><strong>Replied</strong> means a matched Gmail reply is newer than the last logged outreach. Open <strong>Communications</strong> to review the thread.</li>
+<li><strong>Overdue</strong> and <strong>Due Today</strong> refer to the next follow-up date. Open the drawer to <strong>Reschedule</strong> or <strong>Complete</strong> a task.</li>
+<li><strong>Awaiting Reply</strong> means outreach is recorded and the next follow-up is in the future. <strong>No Follow-Up Scheduled</strong> means the CRM has no open task or manual lead follow-up date. On a managed lead, use <strong>Lead follow-up date</strong> and <strong>Save date</strong> to set a reminder.</li>
+</ul>
 <h3>Research and AI assistance</h3>
-<p><strong>Research &amp; Discovered Prospects</strong> searches public news coverage. Open the source and verify relevance before saving a company. Search results do not verify budgets, decision-makers, contact details, or buying intent. AI lead scoring, sales advice, role suggestions, and proposal language are optional drafts based on supplied CRM information. Verify facts, use approved pricing, and review generated content before sharing.</p>
-<p><strong>Today’s Priorities</strong> highlights leads with overdue or missing next actions and clients with upcoming contract dates. <strong>Partnership Recommendations</strong> surfaces follow-up, proposal, and renewal reminders. These are prompts for review, not automatic actions.</p>
+<p>Expand <strong>Research &amp; Discovered Prospects</strong> below the pipeline to use <strong>Search News</strong> or <strong>Add Researched Brand</strong>. Open the source and verify relevance before saving. <strong>Today’s Priorities</strong> and <strong>Partnership Recommendations</strong> surface next actions and contract reminders.</p>
+<p>Under <strong>Lead Scoring, Sales Advice &amp; Proposal Drafts</strong>, select a managed lead and the type of assistance you want. Verify facts and role suggestions, use approved pricing, and review generated content before sharing.</p>
 
-<h2>Communication history and Gmail</h2>
-<p>Open a lead or client to see logged activities and the <strong>Communications</strong> timeline, including matched Gmail metadata and Resend records. The timeline shows last contacted, last reply, and next follow-up when available. Gmail is authoritative for Gmail sent, received, and draft status; Resend outreach remains a separate source. Matching and message IDs prevent the same communication from being counted twice.</p>
-<p>The <strong>Gmail Synchronization</strong> section shows connection status and offers <strong>Sync Now</strong>, <strong>Reconcile History Again</strong>, and <strong>Disconnect Gmail</strong>. Sync reads message metadata only: message bodies and attachments are not read or stored. It retains messages matched to a CRM contact, a known company website, or an already linked thread. A disconnect removes the Worker’s Gmail authorization; existing CRM history is retained.</p>
-<p>Gmail sync does not send messages. Any outreach draft must be reviewed by a person, and sending always requires explicit human approval through the authorized email workflow.</p>
+<h2 id="gmail">Gmail &amp; settings</h2>
+<p>The company drawer or a client’s <strong>Edit</strong> form shows communication history. Use <strong>Gmail · sent</strong>, <strong>Gmail · received</strong>, and <strong>Gmail · draft</strong> to distinguish events. Resend outreach has its own label. A Gmail send linked to a CRM contact can create a follow-up due four business days later. A matched reply in the same thread can cancel it. Review company-only sends for manual follow-up.</p>
+<p>If a send is missing, check that the site and consultant are connected to Production, then look at the company’s <strong>Communications</strong>. Gmail sync normally runs every 15 minutes. Refresh the page after the next run. Under <strong>Partnership Screen Settings → Gmail Synchronization</strong>, use <strong>Sync Now</strong> for a bounded refresh. The sales administrator can connect or reconnect Gmail, reconcile historical messages, or disconnect the mailbox.</p>
+<p>Gmail sync stores matched metadata only. <strong>Weekly Operating Targets &amp; Cost Limit</strong> lets authorized users save planning ranges and the monthly cost cap.</p>
 
-<h2>Current Clients</h2>
-<p>The <strong>Current Clients</strong> view contains current client records and account totals. Expand <strong>Client Records</strong> to review or edit a client, or choose <strong>Add Client</strong> to add one. Compensation models include Monthly Retainer, Per Deliverable, and Trade. Cash MRR excludes Trade partnerships; contract value for Per Deliverable clients is shown only when the agreed quantity is recorded.</p>
-<p>A valid <strong>Contract End Date</strong> controls the client list automatically: dates before today place a client in <strong>Past Clients</strong>; editing that date to a future date returns the client to <strong>Current Clients</strong>. If there is no contract end date, Contract Status determines the list.</p>
-<h3>Cash Received (Logged)</h3>
-<p>Use this form to record cash actually received for a client and month. The chart shows logged receipts, not contracted revenue or MRR. A blank month means no receipt was entered; it does not mean $0 was confirmed.</p>
+<h2 id="clients">Clients</h2>
+<h3>Current Clients</h3>
+<p>Expand <strong>Client Records</strong> to review or edit a client, or choose <strong>Add Client</strong>. Compensation models include Monthly Retainer, Per Deliverable, and Trade. Cash MRR excludes Trade partnerships. For Per Deliverable clients, enter the agreed quantity to calculate contract value.</p>
 <h3>Monthly Deliverables Tracker</h3>
-<p>Add a monthly commitment for each recurring deliverable, choose a month, and mark <strong>Completed</strong> when the full commitment is finished. Unchecking resets that item to zero for the selected month. The green bar and percentage beside the month filter summarize completed units across all commitments for that month. Cards show completed and committed counts without individual percentages. The tracker keeps month-by-month completion history; use the Campaign Tracker to record post links and performance.</p>
+<p>Add a monthly commitment for each recurring deliverable. Select a month and mark <strong>Completed</strong> when the full commitment is finished. Clearing the check resets that item to zero for the selected month. The progress bar totals units across that month’s commitments. Use the Campaign Tracker to record post links and performance.</p>
 
-<h2>Past Clients</h2>
-<p>The <strong>Past Clients</strong> view keeps inactive or expired client records and their history available. Update a valid contract end date to a future date to move a client back to Current Clients. For a client without an end date, update Contract Status. Historical revenue entries remain separate from current recurring revenue.</p>
+<h3>Past Clients &amp; Historical Revenue</h3>
+<p>A <strong>Contract End Date</strong> before today moves a client to <strong>Past Clients</strong>. Extend the end date to return the client to <strong>Current Clients</strong>. For a client without an end date, <strong>Contract Status</strong> controls the view. Under <strong>Past Clients → Historical Revenue</strong>, select a past client and month, enter cash received, and choose <strong>Log Revenue</strong>. The chart totals those receipts. A dash means no receipt is logged.</p>
 
 <h2>Good data practices</h2>
 <ul>
