@@ -1,6 +1,16 @@
 {
   "snapshot_date": "2026-12-03",
-  "state": "started",
+  "state": "snapshot_saved",
   "started_at": "2026-12-03T00:58:24.870889-06:00",
-  "workflow_run_id": "47054117112"
+  "workflow_run_id": "47054117112",
+  "completed_at": "2026-12-03T00:58:54.929651-06:00",
+  "platform_statuses": {
+    "YouTube": "Complete",
+    "X/Twitter": "Complete",
+    "Instagram": "Complete",
+    "Facebook": "Complete",
+    "Threads": "Complete",
+    "TikTok": "Complete"
+  },
+  "coverage_complete": true
 }
