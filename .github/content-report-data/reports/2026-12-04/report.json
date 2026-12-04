@@ -1,15 +1,15 @@
 {
   "reporting_date": "2026-12-04",
   "performance_date": "2026-12-03",
-  "generated_at": "2026-12-04T02:12:45.318354-06:00",
+  "generated_at": "2026-12-04T15:16:44.090756-06:00",
   "timezone": "America/Chicago",
   "window": {
     "reporting_start": "2026-12-03T00:00:00-06:00",
     "reporting_end_exclusive": "2026-12-04T00:00:00-06:00",
     "start_capture": "2026-12-03T00:58:54.879748-06:00",
     "end_capture": "2026-12-04T00:47:00.224610-06:00",
-    "capture_age_hours": 1.43,
-    "freshness": "current",
+    "capture_age_hours": 14.5,
+    "freshness": "stale",
     "captured_platforms": [
       "Facebook",
       "Instagram",
@@ -2051,8 +2051,8 @@
         "latest_retrieved_publication_timestamp": "2026-12-04T05:53:10+0000",
         "collection_started_at": "2026-12-04T06:46:28.250048+00:00",
         "collection_completed_at": "2026-12-04T06:46:39.148302+00:00",
-        "collection_age_hours_at_report": 1.44,
-        "materially_stale": false,
+        "collection_age_hours_at_report": 14.5,
+        "materially_stale": true,
         "collector_cap_reached": false,
         "requested_date_boundary_reached": true,
         "coverage_status": "Complete",
@@ -2070,8 +2070,8 @@
         "latest_retrieved_publication_timestamp": "2026-12-04T05:53:24+0000",
         "collection_started_at": "2026-12-04T06:46:39.148706+00:00",
         "collection_completed_at": "2026-12-04T06:46:49.484340+00:00",
-        "collection_age_hours_at_report": 1.44,
-        "materially_stale": false,
+        "collection_age_hours_at_report": 14.5,
+        "materially_stale": true,
         "collector_cap_reached": false,
         "requested_date_boundary_reached": true,
         "coverage_status": "Complete",
@@ -2089,8 +2089,8 @@
         "latest_retrieved_publication_timestamp": "2026-12-04T05:56:12+00:00",
         "collection_started_at": "2026-12-04T06:46:59Z",
         "collection_completed_at": "2026-12-04T06:47:00.059965+00:00",
-        "collection_age_hours_at_report": 1.43,
-        "materially_stale": false,
+        "collection_age_hours_at_report": 14.5,
+        "materially_stale": true,
         "collector_cap_reached": false,
         "requested_date_boundary_reached": true,
         "coverage_status": "Complete",
@@ -2108,8 +2108,8 @@
         "latest_retrieved_publication_timestamp": "2026-12-04T06:23:50.000Z",
         "collection_started_at": "2026-12-04T06:46:27.977640+00:00",
         "collection_completed_at": "2026-12-04T06:46:28.249475+00:00",
-        "collection_age_hours_at_report": 1.44,
-        "materially_stale": false,
+        "collection_age_hours_at_report": 14.51,
+        "materially_stale": true,
         "collector_cap_reached": false,
         "requested_date_boundary_reached": true,
         "coverage_status": "Complete",
@@ -2127,8 +2127,8 @@
         "latest_retrieved_publication_timestamp": "2026-12-03T21:25:50Z",
         "collection_started_at": "2026-12-04T06:46:27.055594+00:00",
         "collection_completed_at": "2026-12-04T06:46:27.977290+00:00",
-        "collection_age_hours_at_report": 1.44,
-        "materially_stale": false,
+        "collection_age_hours_at_report": 14.51,
+        "materially_stale": true,
         "collector_cap_reached": false,
         "requested_date_boundary_reached": true,
         "coverage_status": "Complete",
@@ -2146,8 +2146,8 @@
         "latest_retrieved_publication_timestamp": "2026-12-04T05:53:18+0000",
         "collection_started_at": "2026-12-04T06:46:49.484771+00:00",
         "collection_completed_at": "2026-12-04T06:46:59.029725+00:00",
-        "collection_age_hours_at_report": 1.43,
-        "materially_stale": false,
+        "collection_age_hours_at_report": 14.5,
+        "materially_stale": true,
         "collector_cap_reached": false,
         "requested_date_boundary_reached": true,
         "coverage_status": "Complete",
@@ -2155,15 +2155,509 @@
       }
     },
     "incomplete_platforms": [],
-    "stale_platforms": [],
-    "warning": ""
+    "stale_platforms": [
+      "Instagram",
+      "Facebook",
+      "TikTok",
+      "X/Twitter",
+      "YouTube",
+      "Threads"
+    ],
+    "warning": "Collection is materially stale or missing for Instagram, Facebook, TikTok, X/Twitter, YouTube, Threads"
   },
   "opportunity_brief": {
-    "status": "partial",
-    "generated_at": "2026-12-03T09:13:03.767943-06:00",
-    "editorial_focus": "No story cleared the current editorial threshold. Check the linked source feed and avoid forcing a low-confidence topic into production.",
-    "opportunities": [],
-    "monitor": [],
+    "status": "ok",
+    "generated_at": "2026-12-04T15:04:21.761551-06:00",
+    "editorial_focus": "Editorial lead: Vikings · December Playoff Math Panic. Use the creative route below.",
+    "opportunities": [
+      {
+        "id": "a6f933f2492180c0",
+        "score": 79,
+        "score_breakdown": {
+          "audience_relevance": {
+            "points": 23,
+            "possible": 25
+          },
+          "entertainment_potential": {
+            "points": 15,
+            "possible": 25
+          },
+          "timeliness": {
+            "points": 20,
+            "possible": 20
+          },
+          "shareability_debate": {
+            "points": 9,
+            "possible": 15
+          },
+          "historical_performance": {
+            "points": null,
+            "possible": 10,
+            "evidence": 0
+          },
+          "ease_of_production": {
+            "points": 4,
+            "possible": 5
+          }
+        },
+        "team": "Vikings",
+        "title": "NFC Playoff picture: Minnesota Vikings have path to win loaded NFC North | Pro Football Talk",
+        "url": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxQZHl4VkM3Mkp1RThyY2Z2VnpldVFYQVJuc2JoX09SYXYxY2JvWE5sWFl5MS1lY1Z1RnI3UVdUMUFMajJVQktTQlFEc2pfNGJIdFZWTXRSZmZVQVpIbUd5cmYwcjF4VWpLcmc4QnIySnhuXzEtYTdyb19rTHlqN0Z5OWdRT1pta2dwLUhKd3Z3dlpMeThBaFVFWEZHcExiS0JYTDBTbThjeWhVei1sbEo1blUtNnpMTEhkanpDRER0TVA?oc=5",
+        "published_at": "2026-12-04T15:53:13+00:00",
+        "category": "Minnesota team news",
+        "description": "NFC Playoff picture: Minnesota Vikings have path to win loaded NFC North | Pro Football Talk BVM Sports",
+        "article_title": null,
+        "publication_date": "2026-12-04",
+        "event_date": null,
+        "context_status": "Publisher excerpt available",
+        "public_context_source": null,
+        "source": "BVM Sports",
+        "source_kind": "news",
+        "tracked_account": null,
+        "corroborating_items": 1,
+        "trend_signal": "Single-source story",
+        "viral_cues": [
+          "playoff"
+        ],
+        "format": "Short-form video skit",
+        "hook_draft": "POV: It's December and you're calculating how the Vikings can still win the NFC North if four specific teams tie.",
+        "platform_adaptations": {
+          "Instagram": "Reel: cold open with the question; use captions and a concise 3-point breakdown.",
+          "Facebook": "Native short video: lead with the fan impact and invite a specific, respectful debate.",
+          "TikTok": "Vertical reaction: put the hook on screen immediately, then explain the source-backed context.",
+          "X": "Post a concise take with one verified stat or quote and link to the source."
+        },
+        "own_performance_note": "174 recent owned posts with view counts are available for a later format-level benchmark.",
+        "editorial_safeguard": "Verify the latest facts and use the linked source before recording. Hook is a draft, not a factual claim.",
+        "sources": [
+          {
+            "name": "BVM Sports",
+            "url": "https://news.google.com/rss/articles/CBMiwAFBVV95cUxQZHl4VkM3Mkp1RThyY2Z2VnpldVFYQVJuc2JoX09SYXYxY2JvWE5sWFl5MS1lY1Z1RnI3UVdUMUFMajJVQktTQlFEc2pfNGJIdFZWTXRSZmZVQVpIbUd5cmYwcjF4VWpLcmc4QnIySnhuXzEtYTdyb19rTHlqN0Z5OWdRT1pta2dwLUhKd3Z3dlpMeThBaFVFWEZHcExiS0JYTDBTbThjeWhVei1sbEo1blUtNnpMTEhkanpDRER0TVA?oc=5",
+            "description": "NFC Playoff picture: Minnesota Vikings have path to win loaded NFC North | Pro Football Talk BVM Sports"
+          }
+        ],
+        "priority": "Worth testing",
+        "score_evidence_coverage": 90,
+        "score_confidence": "Moderate",
+        "short_title": "December Playoff Math Panic",
+        "concept": "A fast-paced parody skit capturing every Minnesota sports fan attempting to do impossible mental gymnastics with the NFC North standings, complete with corkboards, red yarn, and wild weather forecasts.",
+        "resonance_reason": "Minnesota fans are perpetually caught between December hope and trauma, making hyper-specific playoff calculation anxiety an immediately relatable experience.",
+        "recommended_platforms": [
+          "TikTok",
+          "Instagram",
+          "YouTube"
+        ],
+        "generation_method": "Gemini API / gemini-3.8-flash",
+        "production_effort": "15–25 min",
+        "urgency": "Immediate · under 6h"
+      },
+      {
+        "id": "57d47e135f167a6b",
+        "score": 79,
+        "score_breakdown": {
+          "audience_relevance": {
+            "points": 23,
+            "possible": 25
+          },
+          "entertainment_potential": {
+            "points": 15,
+            "possible": 25
+          },
+          "timeliness": {
+            "points": 20,
+            "possible": 20
+          },
+          "shareability_debate": {
+            "points": 9,
+            "possible": 15
+          },
+          "historical_performance": {
+            "points": null,
+            "possible": 10,
+            "evidence": 0
+          },
+          "ease_of_production": {
+            "points": 4,
+            "possible": 5
+          }
+        },
+        "team": "Vikings",
+        "title": "Minnesota Vikings 2026 NFL Playoff Simulator",
+        "url": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxNVjR3aTJIZHBrQXpsTFBnemc2enhzekQtSFdSOGtLWDZTTEhwUW5UNTlxTDl3a1pvQ25PQjBycDBSVUZWNWtWbXpMUlI0b19hYkkyeHNoelNuZGZacUFDaTR6STJaSnVveGhTT2Y4NEdVdEYxVGZBQkM3YU41VGowYmZjTjNtYkV2Z1BBREZ6M2FSSXpDZVpHaG4zRXJDU3FudFpZVEJFUWRFX1FPOWhGMjBfM29wMFY0?oc=5",
+        "published_at": "2026-12-04T15:45:37+00:00",
+        "category": "Minnesota team news",
+        "description": "Minnesota Vikings 2026 NFL Playoff Simulator The New York Times",
+        "article_title": null,
+        "publication_date": "2026-12-04",
+        "event_date": null,
+        "context_status": "Publisher excerpt available",
+        "public_context_source": null,
+        "source": "The New York Times",
+        "source_kind": "news",
+        "tracked_account": null,
+        "corroborating_items": 1,
+        "trend_signal": "Single-source story",
+        "viral_cues": [
+          "playoff"
+        ],
+        "format": "Fan-choice challenge",
+        "hook_draft": "Vikings fans, pick the ending you actually believe—not the one you hope for.",
+        "platform_adaptations": {
+          "Instagram": "Reel: cold open with the question; use captions and a concise 3-point breakdown.",
+          "Facebook": "Native short video: lead with the fan impact and invite a specific, respectful debate.",
+          "TikTok": "Vertical reaction: put the hook on screen immediately, then explain the source-backed context.",
+          "X": "Post a concise take with one verified stat or quote and link to the source."
+        },
+        "own_performance_note": "174 recent owned posts with view counts are available for a later format-level benchmark.",
+        "editorial_safeguard": "Verify the latest facts and use the linked source before recording. Hook is a draft, not a factual claim.",
+        "sources": [
+          {
+            "name": "The New York Times",
+            "url": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxNVjR3aTJIZHBrQXpsTFBnemc2enhzekQtSFdSOGtLWDZTTEhwUW5UNTlxTDl3a1pvQ25PQjBycDBSVUZWNWtWbXpMUlI0b19hYkkyeHNoelNuZGZacUFDaTR6STJaSnVveGhTT2Y4NEdVdEYxVGZBQkM3YU41VGowYmZjTjNtYkV2Z1BBREZ6M2FSSXpDZVpHaG4zRXJDU3FudFpZVEJFUWRFX1FPOWhGMjBfM29wMFY0?oc=5",
+            "description": "Minnesota Vikings 2026 NFL Playoff Simulator The New York Times"
+          }
+        ],
+        "priority": "Worth testing",
+        "score_evidence_coverage": 90,
+        "score_confidence": "Moderate",
+        "short_title": "Vikings playoff-scenario outlook",
+        "concept": "Fan-controlled playoff scenario challenge: show one verified simulator path, then ask viewers to pick the result they believe is realistic.",
+        "resonance_reason": "Turns a complicated playoff path into a quick, opinionated participation prompt that fits the team's high-emotion fandom.",
+        "recommended_platforms": [
+          "TikTok",
+          "Instagram",
+          "X/Twitter"
+        ],
+        "generation_method": "editorial fallback (no AI API configured)",
+        "production_effort": "15–25 min",
+        "urgency": "Immediate · under 6h"
+      },
+      {
+        "id": "ee83ac005d654bec",
+        "score": 77,
+        "score_breakdown": {
+          "audience_relevance": {
+            "points": 23,
+            "possible": 25
+          },
+          "entertainment_potential": {
+            "points": 15,
+            "possible": 25
+          },
+          "timeliness": {
+            "points": 18,
+            "possible": 20
+          },
+          "shareability_debate": {
+            "points": 9,
+            "possible": 15
+          },
+          "historical_performance": {
+            "points": null,
+            "possible": 10,
+            "evidence": 0
+          },
+          "ease_of_production": {
+            "points": 4,
+            "possible": 5
+          }
+        },
+        "team": "Twins",
+        "title": "Minnesota Twins Top Trade Targets When the MLB Lockout Ends",
+        "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxPcExwYkZqcDltZFJGUV80RlEwbDk2Y3FhelBpOGYzWTZFVFNZVFpOQThqcjQ2NnlvNVVlX1dtZDlOQW44Wmp6VUgyZ3Fxdm5tRkpJX2VtZUpjS0xleHNJUG5LbThMZTJBcHI3eTNUNmd0MnFCQnJLU3g4Q0U5NHNzRkYwR1FtLWVHbm9zSzk1QmdEMnZQU3Y5eA?oc=5",
+        "published_at": "2026-12-04T14:00:01+00:00",
+        "category": "Minnesota team news",
+        "description": "Minnesota Twins Top Trade Targets When the MLB Lockout Ends Sports Illustrated",
+        "article_title": null,
+        "publication_date": "2026-12-04",
+        "event_date": null,
+        "context_status": "Publisher excerpt available",
+        "public_context_source": null,
+        "source": "Sports Illustrated",
+        "source_kind": "news",
+        "tracked_account": null,
+        "corroborating_items": 1,
+        "trend_signal": "Single-source story",
+        "viral_cues": [
+          "trade"
+        ],
+        "format": "Fan group-chat skit",
+        "hook_draft": "A single Wild trade rumor and suddenly we all have a front-office plan. Who are you calling first?",
+        "platform_adaptations": {
+          "Instagram": "Reel: cold open with the question; use captions and a concise 3-point breakdown.",
+          "Facebook": "Native short video: lead with the fan impact and invite a specific, respectful debate.",
+          "TikTok": "Vertical reaction: put the hook on screen immediately, then explain the source-backed context.",
+          "X": "Post a concise take with one verified stat or quote and link to the source."
+        },
+        "own_performance_note": "174 recent owned posts with view counts are available for a later format-level benchmark.",
+        "editorial_safeguard": "Verify the latest facts and use the linked source before recording. Hook is a draft, not a factual claim.",
+        "sources": [
+          {
+            "name": "Sports Illustrated",
+            "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxPcExwYkZqcDltZFJGUV80RlEwbDk2Y3FhelBpOGYzWTZFVFNZVFpOQThqcjQ2NnlvNVVlX1dtZDlOQW44Wmp6VUgyZ3Fxdm5tRkpJX2VtZUpjS0xleHNJUG5LbThMZTJBcHI3eTNUNmd0MnFCQnJLU3g4Q0U5NHNzRkYwR1FtLWVHbm9zSzk1QmdEMnZQU3Y5eA?oc=5",
+            "description": "Minnesota Twins Top Trade Targets When the MLB Lockout Ends Sports Illustrated"
+          }
+        ],
+        "priority": "Worth testing",
+        "score_evidence_coverage": 90,
+        "score_confidence": "Moderate",
+        "short_title": "Minnesota Twins Top Trade Targets When the MLB Lockout Ends",
+        "concept": "Wild front-office group-chat skit: one rumor hits and every fan becomes a capologist; end with two source-backed options to debate.",
+        "resonance_reason": "Turns roster speculation into familiar Minnesota fan behavior and gives viewers a clear, low-friction debate prompt.",
+        "recommended_platforms": [
+          "TikTok",
+          "Instagram",
+          "Facebook"
+        ],
+        "generation_method": "editorial fallback (no AI API configured)",
+        "production_effort": "15–25 min",
+        "urgency": "Today · under 24h"
+      }
+    ],
+    "monitor": [
+      {
+        "id": "03141a72e3e94307",
+        "score": 77,
+        "score_breakdown": {
+          "audience_relevance": {
+            "points": 23,
+            "possible": 25
+          },
+          "entertainment_potential": {
+            "points": 15,
+            "possible": 25
+          },
+          "timeliness": {
+            "points": 18,
+            "possible": 20
+          },
+          "shareability_debate": {
+            "points": 9,
+            "possible": 15
+          },
+          "historical_performance": {
+            "points": null,
+            "possible": 10,
+            "evidence": 0
+          },
+          "ease_of_production": {
+            "points": 4,
+            "possible": 5
+          }
+        },
+        "team": "Vikings",
+        "title": "Kyler Murray says injury, not performance, was reason Vikings traded for Kirk Cousins",
+        "url": "https://news.google.com/rss/articles/CBMihAFBVV95cUxNRVZhWmJzSjMzY2RxVXhoYU1KVkR3NUp3MS1tazc4UGVENkxBVmo4c3A4T3dfMjA3X2Y4R1hzeDc2bHJRQnduV19FVTF6YXRyc2c2VldkdDBNR3FBMHAxUzB1aHZyRDdwY1lHam5DTGx6b09OZUo3dnM5ZjBLSnVMSy1ZZDM?oc=5",
+        "published_at": "2026-12-04T13:38:47+00:00",
+        "category": "Minnesota team news",
+        "description": "Kyler Murray says injury, not performance, was reason Vikings traded for Kirk Cousins NFL.com",
+        "article_title": null,
+        "publication_date": "2026-12-04",
+        "event_date": null,
+        "context_status": "Publisher excerpt available",
+        "public_context_source": null,
+        "source": "NFL.com",
+        "source_kind": "news",
+        "tracked_account": null,
+        "corroborating_items": 1,
+        "trend_signal": "Single-source story",
+        "viral_cues": [
+          "injury",
+          "traded"
+        ],
+        "format": "Talking head / commentary clip",
+        "hook_draft": "Why is Kyler Murray giving post-game analysis on Minnesota Vikings front office lore from years ago?",
+        "platform_adaptations": {
+          "Instagram": "Reel: cold open with the question; use captions and a concise 3-point breakdown.",
+          "Facebook": "Native short video: lead with the fan impact and invite a specific, respectful debate.",
+          "TikTok": "Vertical reaction: put the hook on screen immediately, then explain the source-backed context.",
+          "X": "Post a concise take with one verified stat or quote and link to the source."
+        },
+        "own_performance_note": "174 recent owned posts with view counts are available for a later format-level benchmark.",
+        "editorial_safeguard": "Verify the latest facts and use the linked source before recording. Hook is a draft, not a factual claim.",
+        "sources": [
+          {
+            "name": "NFL.com",
+            "url": "https://news.google.com/rss/articles/CBMihAFBVV95cUxNRVZhWmJzSjMzY2RxVXhoYU1KVkR3NUp3MS1tazc4UGVENkxBVmo4c3A4T3dfMjA3X2Y4R1hzeDc2bHJRQnduV19FVTF6YXRyc2c2VldkdDBNR3FBMHAxUzB1aHZyRDdwY1lHam5DTGx6b09OZUo3dnM5ZjBLSnVMSy1ZZDM?oc=5",
+            "description": "Kyler Murray says injury, not performance, was reason Vikings traded for Kirk Cousins NFL.com"
+          }
+        ],
+        "priority": "Worth testing",
+        "score_evidence_coverage": 90,
+        "score_confidence": "Moderate",
+        "short_title": "Kyler's Kirk Revisionist History",
+        "concept": "A deadpan comedic reaction breaking down Kyler Murray's comments regarding Kirk Cousins' trade context, visualizing Minnesota fans reacting to unsolicited outside quarterback commentary.",
+        "resonance_reason": "Kirk Cousins discourse remains the third rail of Minnesota sports fandom; an outside star chiming in triggers instant passionate debate in the comments.",
+        "recommended_platforms": [
+          "X/Twitter",
+          "Instagram",
+          "Threads"
+        ],
+        "generation_method": "Gemini API / gemini-3.8-flash",
+        "production_effort": "15–25 min",
+        "urgency": "Today · under 24h"
+      },
+      {
+        "id": "dc1a49239792856e",
+        "score": 73,
+        "score_breakdown": {
+          "audience_relevance": {
+            "points": 23,
+            "possible": 25
+          },
+          "entertainment_potential": {
+            "points": 11,
+            "possible": 25
+          },
+          "timeliness": {
+            "points": 20,
+            "possible": 20
+          },
+          "shareability_debate": {
+            "points": 9,
+            "possible": 15
+          },
+          "historical_performance": {
+            "points": null,
+            "possible": 10,
+            "evidence": 0
+          },
+          "ease_of_production": {
+            "points": 3,
+            "possible": 5
+          }
+        },
+        "team": "Vikings",
+        "title": "Final Vikings injury report: 2 starters remain out, 3 questionable vs. Panthers",
+        "url": "https://news.google.com/rss/articles/CBMiigFBVV95cUxQVzdDVE81SmFaUktNTzlUbzczWDh4U2V2MUJtSkZadENCVWNNSE9ZSTQwMEdQaGhOSGtiWWFQOEFua0M3b2JnZW5tcEd3RjRVSUJzSVQ4dm40azhsbUtrQUp4dU81MEhYejBUZExFUnBKZkNlSUd5VzZjYWQ3QVh1Q1F3em5oYVRQX2c?oc=5",
+        "published_at": "2026-12-04T19:23:02+00:00",
+        "category": "Minnesota team news",
+        "description": "Final Vikings injury report: 2 starters remain out, 3 questionable vs. Panthers Yahoo Sports",
+        "article_title": null,
+        "publication_date": "2026-12-04",
+        "event_date": null,
+        "context_status": "Publisher excerpt available",
+        "public_context_source": null,
+        "source": "Yahoo Sports",
+        "source_kind": "news",
+        "tracked_account": null,
+        "corroborating_items": 1,
+        "trend_signal": "Single-source story",
+        "viral_cues": [
+          "injury"
+        ],
+        "format": "Two-host debate clip",
+        "hook_draft": "Minnesota fans, are we celebrating this—or waiting for the other shoe to drop?",
+        "platform_adaptations": {
+          "Instagram": "Reel: cold open with the question; use captions and a concise 3-point breakdown.",
+          "Facebook": "Native short video: lead with the fan impact and invite a specific, respectful debate.",
+          "TikTok": "Vertical reaction: put the hook on screen immediately, then explain the source-backed context.",
+          "X": "Post a concise take with one verified stat or quote and link to the source."
+        },
+        "own_performance_note": "174 recent owned posts with view counts are available for a later format-level benchmark.",
+        "editorial_safeguard": "Verify the latest facts and use the linked source before recording. Hook is a draft, not a factual claim.",
+        "sources": [
+          {
+            "name": "Yahoo Sports",
+            "url": "https://news.google.com/rss/articles/CBMiigFBVV95cUxQVzdDVE81SmFaUktNTzlUbzczWDh4U2V2MUJtSkZadENCVWNNSE9ZSTQwMEdQaGhOSGtiWWFQOEFua0M3b2JnZW5tcEd3RjRVSUJzSVQ4dm40azhsbUtrQUp4dU81MEhYejBUZExFUnBKZkNlSUd5VzZjYWQ3QVh1Q1F3em5oYVRQX2c?oc=5",
+            "description": "Final Vikings injury report: 2 starters remain out, 3 questionable vs. Panthers Yahoo Sports"
+          }
+        ],
+        "priority": "Worth testing",
+        "score_evidence_coverage": 90,
+        "score_confidence": "Moderate",
+        "short_title": "Final Vikings injury report: 2 starters remain out, 3 questionabl…",
+        "concept": "Two-host Minnesota fan debate: each host gets one source-backed point, then the audience votes in comments.",
+        "resonance_reason": "Uses the brand's fan-first humor and opinion format without presenting the article headline as the creative idea.",
+        "recommended_platforms": [
+          "TikTok",
+          "Instagram",
+          "Facebook"
+        ],
+        "generation_method": "editorial fallback (no AI API configured)",
+        "production_effort": "15–25 min",
+        "urgency": "Immediate · under 6h"
+      },
+      {
+        "id": "ece86d0812406c72",
+        "score": 73,
+        "score_breakdown": {
+          "audience_relevance": {
+            "points": 23,
+            "possible": 25
+          },
+          "entertainment_potential": {
+            "points": 11,
+            "possible": 25
+          },
+          "timeliness": {
+            "points": 20,
+            "possible": 20
+          },
+          "shareability_debate": {
+            "points": 9,
+            "possible": 15
+          },
+          "historical_performance": {
+            "points": null,
+            "possible": 10,
+            "evidence": 0
+          },
+          "ease_of_production": {
+            "points": 3,
+            "possible": 5
+          }
+        },
+        "team": "Vikings",
+        "title": "Minnesota Vikings' biggest needs are obvious, and it raises questions about Kevin O'Connell",
+        "url": "https://news.google.com/rss/articles/CBMi_AFBVV95cUxOX0ZOS2l1QjIxcXp3a0VocERsbURUUTdFRWhSaDJacGVzX3ZkSnRBYUVsblpSbWJEN2hkR2FEbmxXaVM5Yy1GSzE1T2doSTNtY29iczduSzlsZTVKYm9kVWR1aExpNUlXTWd4Uk04U21HdzhwWlhvckxqeVVSel9UUlFPSGpkN05QbVZxT015bjFYa3dhNDFsUHZnYjFocFc3bTJNTW1CQXVSUUVpNTVqVEd0cnpOQzRhVUFYQjdYY08tZUtfNzJpaUs4ZmozelBOajZIMUN3dnpTV0dqSlJlSEtZRUdCelVyQU1hMWN3OTFCT2paOXNHQTdfVlk?oc=5",
+        "published_at": "2026-12-04T18:05:15+00:00",
+        "category": "Minnesota team news",
+        "description": "Minnesota Vikings' biggest needs are obvious, and it raises questions about Kevin O'Connell A to Z Sports",
+        "article_title": null,
+        "publication_date": "2026-12-04",
+        "event_date": null,
+        "context_status": "Publisher excerpt available",
+        "public_context_source": null,
+        "source": "A to Z Sports",
+        "source_kind": "news",
+        "tracked_account": null,
+        "corroborating_items": 1,
+        "trend_signal": "Single-source story",
+        "viral_cues": [],
+        "format": "Two-host debate clip",
+        "hook_draft": "Minnesota fans, are we celebrating this—or waiting for the other shoe to drop?",
+        "platform_adaptations": {
+          "Instagram": "Reel: cold open with the question; use captions and a concise 3-point breakdown.",
+          "Facebook": "Native short video: lead with the fan impact and invite a specific, respectful debate.",
+          "TikTok": "Vertical reaction: put the hook on screen immediately, then explain the source-backed context.",
+          "X": "Post a concise take with one verified stat or quote and link to the source."
+        },
+        "own_performance_note": "174 recent owned posts with view counts are available for a later format-level benchmark.",
+        "editorial_safeguard": "Verify the latest facts and use the linked source before recording. Hook is a draft, not a factual claim.",
+        "sources": [
+          {
+            "name": "A to Z Sports",
+            "url": "https://news.google.com/rss/articles/CBMi_AFBVV95cUxOX0ZOS2l1QjIxcXp3a0VocERsbURUUTdFRWhSaDJacGVzX3ZkSnRBYUVsblpSbWJEN2hkR2FEbmxXaVM5Yy1GSzE1T2doSTNtY29iczduSzlsZTVKYm9kVWR1aExpNUlXTWd4Uk04U21HdzhwWlhvckxqeVVSel9UUlFPSGpkN05QbVZxT015bjFYa3dhNDFsUHZnYjFocFc3bTJNTW1CQXVSUUVpNTVqVEd0cnpOQzRhVUFYQjdYY08tZUtfNzJpaUs4ZmozelBOajZIMUN3dnpTV0dqSlJlSEtZRUdCelVyQU1hMWN3OTFCT2paOXNHQTdfVlk?oc=5",
+            "description": "Minnesota Vikings' biggest needs are obvious, and it raises questions about Kevin O'Connell A to Z Sports"
+          }
+        ],
+        "priority": "Worth testing",
+        "score_evidence_coverage": 90,
+        "score_confidence": "Moderate",
+        "short_title": "Minnesota Vikings' biggest needs are obvious, and it raises quest…",
+        "concept": "Two-host Minnesota fan debate: each host gets one source-backed point, then the audience votes in comments.",
+        "resonance_reason": "Uses the brand's fan-first humor and opinion format without presenting the article headline as the creative idea.",
+        "recommended_platforms": [
+          "TikTok",
+          "Instagram",
+          "Facebook"
+        ],
+        "generation_method": "editorial fallback (no AI API configured)",
+        "production_effort": "15–25 min",
+        "urgency": "Immediate · under 6h"
+      }
+    ],
     "generation_method": "Gemini API / gemini-3.8-flash",
     "ai_generation": {
       "provider": "gemini",
@@ -2172,19 +2666,19 @@
       "request_limit": 1,
       "input_token_limit": 20000,
       "output_token_limit": 4000,
-      "input_tokens": 3603,
-      "output_tokens": 877,
+      "input_tokens": 7401,
+      "output_tokens": 823,
       "thinking_tokens": null,
-      "total_tokens": 4480,
-      "estimated_cost_usd": 0.005991,
+      "total_tokens": 8224,
+      "estimated_cost_usd": 0.008637,
       "status": "ai_generated",
       "diagnostics": {
         "http_status": 200,
-        "request_duration_ms": 11826,
+        "request_duration_ms": 9874,
         "candidate_count": 1,
         "finish_reason": "STOP",
         "model_version": "gemini-3.8-flash",
-        "response_id": "_XUSa_LmI-THjdoP65TbkQ0",
+        "response_id": "vC0Ta-7AFuXAjdoPrujL2A0",
         "blocked": false,
         "response_text_present": true,
         "json_parsed": true,
@@ -2193,25 +2687,23 @@
         "validation_errors": [],
         "block_reason": null
       },
-      "estimated_input_tokens": 2386,
+      "estimated_input_tokens": 4681,
       "performance_insights": [
         {
-          "insight": "High-magnitude highlight moments celebrating unexpected goalie scoring registered exceptional engagement across video formats (e.g., relative scores above 20x on IG, FB, TikTok, and Threads). We hypothesize that singular, rare athletic spe…",
+          "insight": "Hypothesis: Highly visual, extraordinary on-ice highlights such as Wallstedt's goalie goal drove significant outlier reach across video surfaces, particularly Reels.",
           "evidence_post_urls": [
             "https://instagram.com/reel/Dgg_wORuuc8",
-            "https://tiktok.com/@10ktakes/video/7715323606301019423",
-            "https://facebook.com/reel/1857313868617515"
+            "https://tiktok.com/@10ktakes/video/7715323606301019423"
           ],
-          "recommendation": "Package extraordinary, unscripted in-game highlights with urgent framing within minutes of occurrence across short-form video channels."
+          "recommendation": "Prioritize publishing rare athletic milestone clips with concise titles immediately while the moment is live."
         },
         {
-          "insight": "Regional food nomenclature prompts performed notably above directional benchmarks across platforms (31.29x on IG, 8.10x on FB). We hypothesize that hyper-local participatory arguments lower friction for audience commenting and tagging.",
+          "insight": "Hypothesis: Hyper-local Minnesota cultural lifestyle prompts sparked high passive engagement and debate compared to standard podcast interview cuts.",
           "evidence_post_urls": [
             "https://instagram.com/reel/DgflOSBxo8K",
-            "https://facebook.com/reel/1716342303427879",
-            "https://x.com/10K_Takes/status/2128516159037178311"
+            "https://facebook.com/reel/1716342303427879"
           ],
-          "recommendation": "Incorporate open-ended cultural debate prompts centered on distinct regional habits and culinary naming to stimulate active comment section engagement."
+          "recommendation": "Integrate localized Midwestern cultural debates alongside routine game recaps to bolster audience interaction."
         }
       ]
     },
