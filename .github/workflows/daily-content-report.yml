@@ -39,6 +39,27 @@ jobs:
           python3 -c 'from datetime import date; import sys; date.fromisoformat(sys.argv[1])' "$report_date"
           echo "report_date=$report_date" >> "$GITHUB_OUTPUT"
 
+      - name: Check for an already delivered report
+        id: delivery-check
+        if: ${{ github.event_name == 'schedule' || inputs.mode == 'send' }}
+        env:
+          REPORT_DATE: ${{ steps.report-date.outputs.report_date }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          day = os.environ["REPORT_DATE"]
+          status_path = Path(".github/content-report-data/reports") / day / "status.json"
+          status = json.loads(status_path.read_text()) if status_path.exists() else {}
+          already_sent = status.get("state") == "sent"
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write(f"already_sent={str(already_sent).lower()}\n")
+          if already_sent:
+              print(f"Report for {day} was already sent; skipping generation and email delivery.")
+          PY
+
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
@@ -48,6 +69,7 @@ jobs:
 
       - name: Generate report from saved snapshots
         id: generate
+        if: ${{ steps.delivery-check.outputs.already_sent != 'true' }}
         env:
           REPORT_DATE: ${{ steps.report-date.outputs.report_date }}
           CONTENT_INTELLIGENCE_AI_ENABLED: "true"
@@ -66,6 +88,7 @@ jobs:
           python scripts/generate_daily_content_intelligence.py generate --date "$report_date" --force
 
       - name: Upload validated report artifact
+        if: ${{ steps.delivery-check.outputs.already_sent != 'true' }}
         uses: actions/upload-artifact@v6
         with:
           name: 10K-Takes-Daily-Content-Intelligence-${{ steps.report-date.outputs.report_date }}-${{ github.run_id }}
@@ -77,7 +100,7 @@ jobs:
           retention-days: 30
 
       - name: Save report snapshot before delivery
-        if: ${{ github.event_name == 'schedule' || inputs.mode == 'send' || inputs.mode == 'resend' }}
+        if: ${{ steps.delivery-check.outputs.already_sent != 'true' && (github.event_name == 'schedule' || inputs.mode == 'send' || inputs.mode == 'resend') }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -91,7 +114,7 @@ jobs:
           fi
 
       - name: Validate report handoff without emailing
-        if: ${{ github.event_name == 'schedule' || inputs.mode == 'validate' || inputs.mode == 'send' || inputs.mode == 'resend' }}
+        if: ${{ steps.delivery-check.outputs.already_sent != 'true' && (github.event_name == 'schedule' || inputs.mode == 'validate' || inputs.mode == 'send' || inputs.mode == 'resend') }}
         env:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           DAILY_CONTENT_REPORT_TO: ${{ secrets.DAILY_CONTENT_REPORT_TO }}
@@ -102,7 +125,7 @@ jobs:
         run: python scripts/generate_daily_content_report.py validate-intelligence --date "$REPORT_DATE" --manifest "$REPORT_MANIFEST_PATH"
 
       - name: Email report using Resend
-        if: ${{ github.event_name == 'schedule' || inputs.mode == 'send' || inputs.mode == 'resend' }}
+        if: ${{ steps.delivery-check.outputs.already_sent != 'true' && (github.event_name == 'schedule' || inputs.mode == 'send' || inputs.mode == 'resend') }}
         env:
           RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
           DAILY_CONTENT_REPORT_TO: ${{ secrets.DAILY_CONTENT_REPORT_TO }}
@@ -118,7 +141,7 @@ jobs:
           python scripts/generate_daily_content_report.py deliver-intelligence "${args[@]}"
 
       - name: Persist delivery status
-        if: ${{ always() && (github.event_name == 'schedule' || inputs.mode == 'send' || inputs.mode == 'resend') }}
+        if: ${{ always() && steps.delivery-check.outputs.already_sent != 'true' && (github.event_name == 'schedule' || inputs.mode == 'send' || inputs.mode == 'resend') }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
