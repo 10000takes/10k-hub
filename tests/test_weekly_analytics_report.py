@@ -57,6 +57,37 @@ SPEC.loader.exec_module(report)
 
 
 class WeeklyReportXCoverageTests(unittest.TestCase):
+    def test_top_posts_use_five_distinct_captions_across_platforms(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            snapshot_dir = Path(tmp)
+            posts = [
+                ("Facebook", "Bro thinks he's on the team #skol #nfl", 900, "facebook.com/1"),
+                ("Instagram", "Bro thinks he’s on the team #skol #nfl", 850, "instagram.com/1"),
+                ("Facebook", "Asking Nick what he likes about Minnesota #wild", 800, "facebook.com/2"),
+                ("Instagram", "Asking Nick what he likes about Minnesota #mnwild", 750, "instagram.com/2"),
+                ("YouTube", "This Vikings QB graphic", 700, "youtube.com/1"),
+                ("TikTok", "The Wild won in overtime", 600, "tiktok.com/1"),
+                ("Threads", "A new Minnesota sports milestone", 500, "threads.net/1"),
+            ]
+            (snapshot_dir / "2026-12-04.json").write_text(json.dumps({
+                "snapshot_date": "2026-12-04",
+                "posts": [{"platform": platform, "caption": caption, "views": views,
+                           "url": "https://" + url, "posted_at": "2026-12-01T18:00:00Z",
+                           "format": "Post"}
+                          for platform, caption, views, url in posts],
+            }))
+            with mock.patch.object(report, "SNAPSHOTS", snapshot_dir):
+                top = report.top_posts_for_week(date(2026, 11, 27), date(2026, 12, 4))
+
+        self.assertEqual(len(top), 5)
+        self.assertEqual([item["exposure"] for item in top], [900, 800, 700, 600, 500])
+        self.assertNotIn("wording_keys", top[0])
+
+    def test_platform_specific_mentions_do_not_repeat_the_same_post(self):
+        facebook = "There's two types of influencers in the Wild Marissa Voss Jack Leverentz #minnesota #nhl"
+        instagram = "There's two types of influencers in the Wild @voss11 @bossman_10k #nhl #minnesota"
+        self.assertTrue(report.post_wording_keys(facebook) & report.post_wording_keys(instagram))
+
     def test_latest_x_counts_remain_available_when_weekly_baseline_is_missing(self):
         with tempfile.TemporaryDirectory() as tmp:
             data_root = Path(tmp)
