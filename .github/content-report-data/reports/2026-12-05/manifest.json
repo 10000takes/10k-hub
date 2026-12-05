@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "generation_status": "validated",
+  "report_date": "2026-12-05",
+  "performance_date": "2026-12-04",
+  "generated_at": "2026-12-05T14:59:16.262868-06:00",
+  "pdf": {
+    "filename": "10K-Takes-Daily-Content-Intelligence-2026-12-05.pdf",
+    "path": ".github/content-report-data/reports/2026-12-05/10K-Takes-Daily-Content-Intelligence-2026-12-05.pdf",
+    "pages": 2,
+    "bytes": 36358
+  },
+  "json": {
+    "filename": "report.json",
+    "path": ".github/content-report-data/reports/2026-12-05/report.json",
+    "bytes": 38867
+  },
+  "status": {
+    "path": ".github/content-report-data/reports/2026-12-05/status.json"
+  }
+}

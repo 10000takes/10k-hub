@@ -1,0 +1,860 @@
+{
+  "reporting_date": "2026-12-05",
+  "performance_date": "2026-12-04",
+  "generated_at": "2026-12-05T14:59:16.262868-06:00",
+  "timezone": "America/Chicago",
+  "window": {
+    "reporting_start": "2026-12-04T00:00:00-06:00",
+    "reporting_end_exclusive": "2026-12-05T00:00:00-06:00",
+    "start_capture": "2026-12-04T00:47:00.224610-06:00",
+    "end_capture": null,
+    "capture_age_hours": null,
+    "freshness": "stale",
+    "captured_platforms": [],
+    "missing_platforms": [
+      "Instagram",
+      "Facebook",
+      "TikTok",
+      "X/Twitter",
+      "YouTube",
+      "Threads"
+    ]
+  },
+  "publication_cohort_count": 0,
+  "covered_platform_count": 0,
+  "covered_platforms": [],
+  "all_account_impressions": null,
+  "score": null,
+  "platforms": [
+    {
+      "platform": "Instagram",
+      "measure": "views",
+      "observed": null,
+      "baseline": null,
+      "delta_percent": null,
+      "baseline_days": 0,
+      "posts_measured": 0,
+      "signal": "No matching post counters in both snapshots"
+    },
+    {
+      "platform": "Facebook",
+      "measure": "views",
+      "observed": null,
+      "baseline": null,
+      "delta_percent": null,
+      "baseline_days": 0,
+      "posts_measured": 0,
+      "signal": "No matching post counters in both snapshots"
+    },
+    {
+      "platform": "TikTok",
+      "measure": "views",
+      "observed": null,
+      "baseline": null,
+      "delta_percent": null,
+      "baseline_days": 0,
+      "posts_measured": 0,
+      "signal": "No matching post counters in both snapshots"
+    },
+    {
+      "platform": "X/Twitter",
+      "measure": "impressions",
+      "observed": null,
+      "baseline": null,
+      "delta_percent": null,
+      "baseline_days": 0,
+      "posts_measured": 0,
+      "signal": "No matching post counters in both snapshots"
+    },
+    {
+      "platform": "YouTube",
+      "measure": "views",
+      "observed": null,
+      "baseline": null,
+      "delta_percent": null,
+      "baseline_days": 0,
+      "posts_measured": 0,
+      "signal": "No matching post counters in both snapshots"
+    },
+    {
+      "platform": "Threads",
+      "measure": "views",
+      "observed": null,
+      "baseline": null,
+      "delta_percent": null,
+      "baseline_days": 0,
+      "posts_measured": 0,
+      "signal": "No matching post counters in both snapshots"
+    }
+  ],
+  "publication_cohort": [],
+  "publication_cohort_total": 0,
+  "measurement_notes": [
+    "One or both midnight snapshots are missing; daily activity cannot be measured yet.",
+    "Collectors sample posts shortly after midnight. Reported changes are capture-to-capture deltas; counters may include a short collection delay around midnight.",
+    "The post feed covers a limited recent-post set (up to each platform collector's API limit and roughly 30 days). It does not include older posts, so an all-post account impression total is unavailable.",
+    "Views and X impressions are different platform measures and are compared only within their platform.",
+    "Platform baselines require at least 7 valid historical daily comparisons; missing or stale days are not counted as zero."
+  ],
+  "performance": {
+    "posts_analyzed": 0,
+    "views_total": null,
+    "benchmarked": 0,
+    "above": 0,
+    "below": 0,
+    "at": 0,
+    "unbenchmarked": 0,
+    "above_pct": null,
+    "below_pct": null,
+    "platforms": [
+      {
+        "platform": "Instagram",
+        "posts": 0,
+        "relative": null
+      },
+      {
+        "platform": "Facebook",
+        "posts": 0,
+        "relative": null
+      },
+      {
+        "platform": "TikTok",
+        "posts": 0,
+        "relative": null
+      },
+      {
+        "platform": "X/Twitter",
+        "posts": 0,
+        "relative": null
+      },
+      {
+        "platform": "YouTube",
+        "posts": 0,
+        "relative": null
+      },
+      {
+        "platform": "Threads",
+        "posts": 0,
+        "relative": null
+      }
+    ],
+    "top_posts": [],
+    "top_concepts": [],
+    "below_posts": [],
+    "concept_groups": [],
+    "cross_platform_wins": [],
+    "worked": "No posts had enough comparable benchmark data to identify a reliable winner.",
+    "needs_improvement": "No posts had enough comparable benchmark data to identify a reliable underperformer.",
+    "actions": [
+      {
+        "type": "Experiment",
+        "text": "Test one fan-debate graphic against a short skit using a fresh, source-verified Minnesota story; record both at the same post age.",
+        "url": ""
+      },
+      {
+        "type": "Investigate",
+        "text": "No clear negative pattern supports an underperformance investigation; keep capturing post age, topic, and paid status for better comparisons.",
+        "url": ""
+      }
+    ],
+    "capture_at": "2026-12-05T07:00:00-06:00",
+    "all_posts": [],
+    "snapshot_policy": {
+      "age_checkpoints_hours": [
+        1,
+        3,
+        6,
+        12,
+        24,
+        48,
+        168
+      ],
+      "age_tolerances_hours": {
+        "1": 0.5,
+        "3": 1,
+        "6": 1.5,
+        "12": 2,
+        "24": 6,
+        "48": 8,
+        "168": 24
+      },
+      "minimum_age_matched_peers": 3,
+      "observation_source": "actual stored collection timestamps; no interpolated observations"
+    },
+    "method_note": "Use the nearest supported age checkpoint with its stated tolerance and at least 3 distinct prior posts. If fewer than 3 peers exist, legacy lifetime views/day is only an exploratory, not age-matched, reference. Posts younger than 24 hours are preliminary. Results do not prove causation."
+  },
+  "collection_audit": {
+    "performance_date": "2026-12-04",
+    "timezone": "America/Chicago",
+    "platforms": {
+      "Instagram": {
+        "total_api_rows_retrieved": null,
+        "unique_posts_retrieved": null,
+        "previously_stored_posts_available": 0,
+        "posts_published_yesterday": 0,
+        "posts_included_in_report": 0,
+        "posts_with_usable_performance_metrics": 0,
+        "posts_with_valid_historical_comparisons": 0,
+        "earliest_retrieved_publication_timestamp": null,
+        "latest_retrieved_publication_timestamp": null,
+        "collection_started_at": null,
+        "collection_completed_at": null,
+        "collection_age_hours_at_report": null,
+        "materially_stale": true,
+        "collector_cap_reached": null,
+        "requested_date_boundary_reached": null,
+        "coverage_status": "Unknown",
+        "coverage_reason": "No collector evidence was available for this report run"
+      },
+      "Facebook": {
+        "total_api_rows_retrieved": null,
+        "unique_posts_retrieved": null,
+        "previously_stored_posts_available": 0,
+        "posts_published_yesterday": 0,
+        "posts_included_in_report": 0,
+        "posts_with_usable_performance_metrics": 0,
+        "posts_with_valid_historical_comparisons": 0,
+        "earliest_retrieved_publication_timestamp": null,
+        "latest_retrieved_publication_timestamp": null,
+        "collection_started_at": null,
+        "collection_completed_at": null,
+        "collection_age_hours_at_report": null,
+        "materially_stale": true,
+        "collector_cap_reached": null,
+        "requested_date_boundary_reached": null,
+        "coverage_status": "Unknown",
+        "coverage_reason": "No collector evidence was available for this report run"
+      },
+      "TikTok": {
+        "total_api_rows_retrieved": null,
+        "unique_posts_retrieved": null,
+        "previously_stored_posts_available": 0,
+        "posts_published_yesterday": 0,
+        "posts_included_in_report": 0,
+        "posts_with_usable_performance_metrics": 0,
+        "posts_with_valid_historical_comparisons": 0,
+        "earliest_retrieved_publication_timestamp": null,
+        "latest_retrieved_publication_timestamp": null,
+        "collection_started_at": null,
+        "collection_completed_at": null,
+        "collection_age_hours_at_report": null,
+        "materially_stale": true,
+        "collector_cap_reached": null,
+        "requested_date_boundary_reached": null,
+        "coverage_status": "Unknown",
+        "coverage_reason": "No collector evidence was available for this report run"
+      },
+      "X/Twitter": {
+        "total_api_rows_retrieved": null,
+        "unique_posts_retrieved": null,
+        "previously_stored_posts_available": 2,
+        "posts_published_yesterday": 0,
+        "posts_included_in_report": 0,
+        "posts_with_usable_performance_metrics": 0,
+        "posts_with_valid_historical_comparisons": 0,
+        "earliest_retrieved_publication_timestamp": null,
+        "latest_retrieved_publication_timestamp": null,
+        "collection_started_at": null,
+        "collection_completed_at": null,
+        "collection_age_hours_at_report": null,
+        "materially_stale": true,
+        "collector_cap_reached": null,
+        "requested_date_boundary_reached": null,
+        "coverage_status": "Unknown",
+        "coverage_reason": "No collector evidence was available for this report run"
+      },
+      "YouTube": {
+        "total_api_rows_retrieved": null,
+        "unique_posts_retrieved": null,
+        "previously_stored_posts_available": 0,
+        "posts_published_yesterday": 0,
+        "posts_included_in_report": 0,
+        "posts_with_usable_performance_metrics": 0,
+        "posts_with_valid_historical_comparisons": 0,
+        "earliest_retrieved_publication_timestamp": null,
+        "latest_retrieved_publication_timestamp": null,
+        "collection_started_at": null,
+        "collection_completed_at": null,
+        "collection_age_hours_at_report": null,
+        "materially_stale": true,
+        "collector_cap_reached": null,
+        "requested_date_boundary_reached": null,
+        "coverage_status": "Unknown",
+        "coverage_reason": "No collector evidence was available for this report run"
+      },
+      "Threads": {
+        "total_api_rows_retrieved": null,
+        "unique_posts_retrieved": null,
+        "previously_stored_posts_available": 0,
+        "posts_published_yesterday": 0,
+        "posts_included_in_report": 0,
+        "posts_with_usable_performance_metrics": 0,
+        "posts_with_valid_historical_comparisons": 0,
+        "earliest_retrieved_publication_timestamp": null,
+        "latest_retrieved_publication_timestamp": null,
+        "collection_started_at": null,
+        "collection_completed_at": null,
+        "collection_age_hours_at_report": null,
+        "materially_stale": true,
+        "collector_cap_reached": null,
+        "requested_date_boundary_reached": null,
+        "coverage_status": "Unknown",
+        "coverage_reason": "No collector evidence was available for this report run"
+      }
+    },
+    "incomplete_platforms": [
+      "Instagram",
+      "Facebook",
+      "TikTok",
+      "X/Twitter",
+      "YouTube",
+      "Threads"
+    ],
+    "stale_platforms": [
+      "Instagram",
+      "Facebook",
+      "TikTok",
+      "X/Twitter",
+      "YouTube",
+      "Threads"
+    ],
+    "warning": "Coverage is Instagram: Unknown, Facebook: Unknown, TikTok: Unknown, X/Twitter: Unknown, YouTube: Unknown, Threads: Unknown; Collection is materially stale or missing for Instagram, Facebook, TikTok, X/Twitter, YouTube, Threads"
+  },
+  "opportunity_brief": {
+    "status": "ok",
+    "generated_at": "2026-12-05T14:46:05.937790-06:00",
+    "editorial_focus": "Editorial lead: Wild · Game Preview: Wild vs Flyers. Use the creative route below. Keep the Minnesota Frost story as a distinct alternate.",
+    "opportunities": [
+      {
+        "id": "fa52af681a30884c",
+        "score": 73,
+        "score_breakdown": {
+          "audience_relevance": {
+            "points": 23,
+            "possible": 25
+          },
+          "entertainment_potential": {
+            "points": 11,
+            "possible": 25
+          },
+          "timeliness": {
+            "points": 20,
+            "possible": 20
+          },
+          "shareability_debate": {
+            "points": 9,
+            "possible": 15
+          },
+          "historical_performance": {
+            "points": null,
+            "possible": 10,
+            "evidence": 0
+          },
+          "ease_of_production": {
+            "points": 3,
+            "possible": 5
+          }
+        },
+        "team": "Wild",
+        "title": "Game Preview: Wild vs Flyers",
+        "url": "https://news.google.com/rss/articles/CBMickFVX3lxTE8zOGliU2ZhS0NFbHM4aDdrcmRGOG5JRk93THNfNnQ3b3hEbHNzZG1acnVfUWdnMkNYdUU1SEdvXzJyYmowVkw0bFdVUEtPVWptazE5SldxZThURzJza0NDSnpJS1QtbXhpeHRLc2FvZnRxdw?oc=5",
+        "published_at": "2026-12-05T17:51:18+00:00",
+        "category": "Minnesota team news",
+        "description": "Game Preview: Wild vs Flyers NHL.com",
+        "article_title": null,
+        "publication_date": "2026-12-05",
+        "event_date": null,
+        "context_status": "Publisher excerpt available",
+        "public_context_source": null,
+        "source": "NHL.com",
+        "source_kind": "news",
+        "tracked_account": null,
+        "corroborating_items": 1,
+        "trend_signal": "Single-source story",
+        "viral_cues": [],
+        "format": "Two-host debate clip",
+        "hook_draft": "Minnesota fans, are we celebrating this—or waiting for the other shoe to drop?",
+        "platform_adaptations": {
+          "Instagram": "Reel: cold open with the question; use captions and a concise 3-point breakdown.",
+          "Facebook": "Native short video: lead with the fan impact and invite a specific, respectful debate.",
+          "TikTok": "Vertical reaction: put the hook on screen immediately, then explain the source-backed context.",
+          "X": "Post a concise take with one verified stat or quote and link to the source."
+        },
+        "own_performance_note": "174 recent owned posts with view counts are available for a later format-level benchmark.",
+        "editorial_safeguard": "Verify the latest facts and use the linked source before recording. Hook is a draft, not a factual claim.",
+        "sources": [
+          {
+            "name": "NHL.com",
+            "url": "https://news.google.com/rss/articles/CBMickFVX3lxTE8zOGliU2ZhS0NFbHM4aDdrcmRGOG5JRk93THNfNnQ3b3hEbHNzZG1acnVfUWdnMkNYdUU1SEdvXzJyYmowVkw0bFdVUEtPVWptazE5SldxZThURzJza0NDSnpJS1QtbXhpeHRLc2FvZnRxdw?oc=5",
+            "description": "Game Preview: Wild vs Flyers NHL.com"
+          }
+        ],
+        "priority": "Worth testing",
+        "score_evidence_coverage": 90,
+        "score_confidence": "Moderate",
+        "short_title": "Game Preview: Wild vs Flyers",
+        "concept": "Two-host Minnesota fan debate: each host gets one source-backed point, then the audience votes in comments.",
+        "resonance_reason": "Uses the brand's fan-first humor and opinion format without presenting the article headline as the creative idea.",
+        "recommended_platforms": [
+          "TikTok",
+          "Instagram",
+          "Facebook"
+        ],
+        "generation_method": "editorial fallback (no AI API configured)",
+        "production_effort": "15–25 min",
+        "urgency": "Immediate · under 6h"
+      },
+      {
+        "id": "540e429647b6e3c9",
+        "score": 73,
+        "score_breakdown": {
+          "audience_relevance": {
+            "points": 23,
+            "possible": 25
+          },
+          "entertainment_potential": {
+            "points": 11,
+            "possible": 25
+          },
+          "timeliness": {
+            "points": 20,
+            "possible": 20
+          },
+          "shareability_debate": {
+            "points": 9,
+            "possible": 15
+          },
+          "historical_performance": {
+            "points": null,
+            "possible": 10,
+            "evidence": 0
+          },
+          "ease_of_production": {
+            "points": 3,
+            "possible": 5
+          }
+        },
+        "team": "Minnesota Frost",
+        "title": "Minnesota Frost vs San Jose Sea Lions Live Stream: How to Watch PWHL Hockey (Dec. 5, 2026)",
+        "url": "https://news.google.com/rss/articles/CBMi3gFBVV95cUxNTGFUdXhXa2xrTlQ0MXFfVlZyek1jb0NjUHlkd2RkaVpFejJ5bzN5cXpKZnVtZG9VMEZMemUyVE9MbC1DOWFuOVQ4T0VwbVQwQ2xnWmt3UGJrbzBLVEpiNmhhSDI0NXNiMGVlQ1hWQ3J5ZXZqcjB2YXhDZE1xWlpJUENkaG5pdzJOajZkSUFLeDJ4cmN5T3hCdVJDdEw1SmdMZFUweDVNbkNqekptT2U3bVVwb0U0MkJYZk1udmZERkYyWXFtWGVGYXhZWkNKekZ0amQ2NkMyaXRKb2NHOFE?oc=5",
+        "published_at": "2026-12-05T17:04:38+00:00",
+        "category": "Minnesota team news",
+        "description": "Minnesota Frost vs San Jose Sea Lions Live Stream: How to Watch PWHL Hockey (Dec. 5, 2026) Fubo",
+        "article_title": null,
+        "publication_date": "2026-12-05",
+        "event_date": null,
+        "context_status": "Publisher excerpt available",
+        "public_context_source": null,
+        "source": "Fubo",
+        "source_kind": "news",
+        "tracked_account": null,
+        "corroborating_items": 1,
+        "trend_signal": "Single-source story",
+        "viral_cues": [],
+        "format": "Comparison meme / short clip",
+        "hook_draft": "\"Watching Minnesota men's teams vs. Watching the Minnesota Frost actually take care of business.\"",
+        "platform_adaptations": {
+          "Instagram": "Reel: cold open with the question; use captions and a concise 3-point breakdown.",
+          "Facebook": "Native short video: lead with the fan impact and invite a specific, respectful debate.",
+          "TikTok": "Vertical reaction: put the hook on screen immediately, then explain the source-backed context.",
+          "X": "Post a concise take with one verified stat or quote and link to the source."
+        },
+        "own_performance_note": "174 recent owned posts with view counts are available for a later format-level benchmark.",
+        "editorial_safeguard": "Verify the latest facts and use the linked source before recording. Hook is a draft, not a factual claim.",
+        "sources": [
+          {
+            "name": "Fubo",
+            "url": "https://news.google.com/rss/articles/CBMi3gFBVV95cUxNTGFUdXhXa2xrTlQ0MXFfVlZyek1jb0NjUHlkd2RkaVpFejJ5bzN5cXpKZnVtZG9VMEZMemUyVE9MbC1DOWFuOVQ4T0VwbVQwQ2xnWmt3UGJrbzBLVEpiNmhhSDI0NXNiMGVlQ1hWQ3J5ZXZqcjB2YXhDZE1xWlpJUENkaG5pdzJOajZkSUFLeDJ4cmN5T3hCdVJDdEw1SmdMZFUweDVNbkNqekptT2U3bVVwb0U0MkJYZk1udmZERkYyWXFtWGVGYXhZWkNKekZ0amQ2NkMyaXRKb2NHOFE?oc=5",
+            "description": "Minnesota Frost vs San Jose Sea Lions Live Stream: How to Watch PWHL Hockey (Dec. 5, 2026) Fubo"
+          }
+        ],
+        "priority": "Worth testing",
+        "score_evidence_coverage": 90,
+        "score_confidence": "Moderate",
+        "short_title": "PWHL Frost Game-Day Fan Rituals",
+        "concept": "A cultural celebration meme and short video spotlighting how Minnesota Frost fans prep for a PWHL showdown against San Jose compared to watching the men's teams—contrasting relaxed championship pride with typical Minnesota sports misery.",
+        "resonance_reason": "The Frost have given Minnesota hockey fans a genuine winning pedigree and pride, creating an easy, authentic contrast with the state's historical men's sports trauma.",
+        "recommended_platforms": [
+          "Instagram",
+          "X/Twitter",
+          "Threads"
+        ],
+        "generation_method": "Gemini API / gemini-3.8-flash",
+        "production_effort": "10–15 min",
+        "urgency": "Immediate · under 6h"
+      },
+      {
+        "id": "94c2d3a3eef349df",
+        "score": 73,
+        "score_breakdown": {
+          "audience_relevance": {
+            "points": 23,
+            "possible": 25
+          },
+          "entertainment_potential": {
+            "points": 11,
+            "possible": 25
+          },
+          "timeliness": {
+            "points": 20,
+            "possible": 20
+          },
+          "shareability_debate": {
+            "points": 9,
+            "possible": 15
+          },
+          "historical_performance": {
+            "points": null,
+            "possible": 10,
+            "evidence": 0
+          },
+          "ease_of_production": {
+            "points": 3,
+            "possible": 5
+          }
+        },
+        "team": "Vikings",
+        "title": "NFL Week 13 Best Bets (Predictions for Panthers vs. Vikings, Dolphins vs. Broncos on Sunday)",
+        "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxNTTd3MjhvTHllaFNpMDNlR040ZWp1SjhEVE50eUZQU2FVMUtJelpOdjhFVnE5ZWN6TGJYZnhaS3Q5X3hMZ0hVbnVLT1VTRXBlem9Lek1YV1JfYnNXTHFSMFlGVTQ1T0JBQmZXUWZUR2hUYlllenhjdi1fSGZUNG9FVEpMbnZpRE42U3djU25aTW9aazVVV3M4YzdreUhmQ0dfU29SUUkwVHdLRlp0SU5QVkdGR0RESlN4ci1r?oc=5",
+        "published_at": "2026-12-05T17:00:00+00:00",
+        "category": "Minnesota team news",
+        "description": "NFL Week 13 Best Bets (Predictions for Panthers vs. Vikings, Dolphins vs. Broncos on Sunday) Sports Illustrated",
+        "article_title": null,
+        "publication_date": "2026-12-05",
+        "event_date": null,
+        "context_status": "Publisher excerpt available",
+        "public_context_source": null,
+        "source": "Sports Illustrated",
+        "source_kind": "news",
+        "tracked_account": null,
+        "corroborating_items": 1,
+        "trend_signal": "Single-source story",
+        "viral_cues": [],
+        "format": "Two-host debate clip",
+        "hook_draft": "Minnesota fans, are we celebrating this—or waiting for the other shoe to drop?",
+        "platform_adaptations": {
+          "Instagram": "Reel: cold open with the question; use captions and a concise 3-point breakdown.",
+          "Facebook": "Native short video: lead with the fan impact and invite a specific, respectful debate.",
+          "TikTok": "Vertical reaction: put the hook on screen immediately, then explain the source-backed context.",
+          "X": "Post a concise take with one verified stat or quote and link to the source."
+        },
+        "own_performance_note": "174 recent owned posts with view counts are available for a later format-level benchmark.",
+        "editorial_safeguard": "Verify the latest facts and use the linked source before recording. Hook is a draft, not a factual claim.",
+        "sources": [
+          {
+            "name": "Sports Illustrated",
+            "url": "https://news.google.com/rss/articles/CBMiuwFBVV95cUxNTTd3MjhvTHllaFNpMDNlR040ZWp1SjhEVE50eUZQU2FVMUtJelpOdjhFVnE5ZWN6TGJYZnhaS3Q5X3hMZ0hVbnVLT1VTRXBlem9Lek1YV1JfYnNXTHFSMFlGVTQ1T0JBQmZXUWZUR2hUYlllenhjdi1fSGZUNG9FVEpMbnZpRE42U3djU25aTW9aazVVV3M4YzdreUhmQ0dfU29SUUkwVHdLRlp0SU5QVkdGR0RESlN4ci1r?oc=5",
+            "description": "NFL Week 13 Best Bets (Predictions for Panthers vs. Vikings, Dolphins vs. Broncos on Sunday) Sports Illustrated"
+          }
+        ],
+        "priority": "Worth testing",
+        "score_evidence_coverage": 90,
+        "score_confidence": "Moderate",
+        "short_title": "Week 13 Best Bets (Predictions for Panthers vs. Vikings, Dolphins…",
+        "concept": "Two-host Minnesota fan debate: each host gets one source-backed point, then the audience votes in comments.",
+        "resonance_reason": "Uses the brand's fan-first humor and opinion format without presenting the article headline as the creative idea.",
+        "recommended_platforms": [
+          "TikTok",
+          "Instagram",
+          "Facebook"
+        ],
+        "generation_method": "editorial fallback (no AI API configured)",
+        "production_effort": "15–25 min",
+        "urgency": "Immediate · under 6h"
+      }
+    ],
+    "monitor": [
+      {
+        "id": "0b6bbaec8445ef1b",
+        "score": 73,
+        "score_breakdown": {
+          "audience_relevance": {
+            "points": 23,
+            "possible": 25
+          },
+          "entertainment_potential": {
+            "points": 15,
+            "possible": 25
+          },
+          "timeliness": {
+            "points": 20,
+            "possible": 20
+          },
+          "shareability_debate": {
+            "points": 5,
+            "possible": 15
+          },
+          "historical_performance": {
+            "points": null,
+            "possible": 10,
+            "evidence": 0
+          },
+          "ease_of_production": {
+            "points": 3,
+            "possible": 5
+          }
+        },
+        "team": "Vikings",
+        "title": "Panthers vs. Vikings Score Prediction for NFL Week 13 (Bet on Bryce Young and Panthers to Get Upset Win?)",
+        "url": "https://news.google.com/rss/articles/CBMixwFBVV95cUxPbXZ6M1JpYVpVX19KOTQzbmhpTDkyRG15RVZFUURiZExSYi1Sd2ZDNzBrMWtzVTR3VGVtcHc2WjRSNFZCRE5hTU5JLWxjUDhDWlVOOVdzQ2JFNlFlZUxjYVRabEJod3I3Q1J2eUpodlBGMVB4QV9jTGphQ1R0QnFGZWpyVVZ6dGNwUzJrVUtUTE54N2JqRXd5MjVLQU1jX1ZIZWV3ZVJfWDRfYS0wX3M0dFg4Q0w2WFVvcHFHc3owQTB0X3J2dVlv?oc=5",
+        "published_at": "2026-12-05T15:00:01+00:00",
+        "category": "Minnesota team news",
+        "description": "Panthers vs. Vikings Score Prediction for NFL Week 13 (Bet on Bryce Young and Panthers to Get Upset Win?) Sports Illustrated",
+        "article_title": null,
+        "publication_date": "2026-12-05",
+        "event_date": null,
+        "context_status": "Publisher excerpt available",
+        "public_context_source": null,
+        "source": "Sports Illustrated",
+        "source_kind": "news",
+        "tracked_account": null,
+        "corroborating_items": 1,
+        "trend_signal": "Single-source story",
+        "viral_cues": [
+          "upset"
+        ],
+        "format": "POV comedy / piece-to-camera",
+        "hook_draft": "\"POV: You see national media picking Bryce Young to upset the Vikings and your generational trauma activates.\"",
+        "platform_adaptations": {
+          "Instagram": "Reel: cold open with the question; use captions and a concise 3-point breakdown.",
+          "Facebook": "Native short video: lead with the fan impact and invite a specific, respectful debate.",
+          "TikTok": "Vertical reaction: put the hook on screen immediately, then explain the source-backed context.",
+          "X": "Post a concise take with one verified stat or quote and link to the source."
+        },
+        "own_performance_note": "174 recent owned posts with view counts are available for a later format-level benchmark.",
+        "editorial_safeguard": "Verify the latest facts and use the linked source before recording. Hook is a draft, not a factual claim.",
+        "sources": [
+          {
+            "name": "Sports Illustrated",
+            "url": "https://news.google.com/rss/articles/CBMixwFBVV95cUxPbXZ6M1JpYVpVX19KOTQzbmhpTDkyRG15RVZFUURiZExSYi1Sd2ZDNzBrMWtzVTR3VGVtcHc2WjRSNFZCRE5hTU5JLWxjUDhDWlVOOVdzQ2JFNlFlZUxjYVRabEJod3I3Q1J2eUpodlBGMVB4QV9jTGphQ1R0QnFGZWpyVVZ6dGNwUzJrVUtUTE54N2JqRXd5MjVLQU1jX1ZIZWV3ZVJfWDRfYS0wX3M0dFg4Q0w2WFVvcHFHc3owQTB0X3J2dVlv?oc=5",
+            "description": "Panthers vs. Vikings Score Prediction for NFL Week 13 (Bet on Bryce Young and Panthers to Get Upset Win?) Sports Illustrated"
+          }
+        ],
+        "priority": "Worth testing",
+        "score_evidence_coverage": 90,
+        "score_confidence": "Moderate",
+        "short_title": "Trap Game Panic Protocol",
+        "concept": "A POV comedy video breaking down the internal panic of every Vikings fan reading national pundits pick Bryce Young and Carolina for an upset. The creator walks through the official 'Vikings Fan Survival Checklist' for playing an underdog team you're expected to comfortably beat.",
+        "resonance_reason": "Vikings fans live in perpetual fear of classic trap games against struggling opponents, making anxiety-driven satire immediately relatable and shareable.",
+        "recommended_platforms": [
+          "Instagram",
+          "TikTok",
+          "X/Twitter"
+        ],
+        "generation_method": "Gemini API / gemini-3.8-flash",
+        "production_effort": "15–25 min",
+        "urgency": "Immediate · under 6h"
+      },
+      {
+        "id": "989ef5891db40d2a",
+        "score": 73,
+        "score_breakdown": {
+          "audience_relevance": {
+            "points": 23,
+            "possible": 25
+          },
+          "entertainment_potential": {
+            "points": 11,
+            "possible": 25
+          },
+          "timeliness": {
+            "points": 20,
+            "possible": 20
+          },
+          "shareability_debate": {
+            "points": 9,
+            "possible": 15
+          },
+          "historical_performance": {
+            "points": null,
+            "possible": 10,
+            "evidence": 0
+          },
+          "ease_of_production": {
+            "points": 3,
+            "possible": 5
+          }
+        },
+        "team": "Timberwolves",
+        "title": "Timberwolves have a case as the NBA's best team once Anthony Edwards returns",
+        "url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxPWER4cnpHVVNOQkMtOGY0UkpsV0sxMkJwRE9yOW9mTmIyVHpTTE9rd3RuMGQ5TFA2NFJ5TUlrcE9reEh0bGpDOVlpaTBabndUUjJkX2ZYUXEyMTZyRmNRR3B2dEpFMG11V2ZTZjlORUdoUHpwMEM1ajQzbERFQkZUUWQ4OGlnN3RaVFhlcE94YlR2M2JqZGxwcHlXeV9QdjRBdU1sdzVySEFMUQ?oc=5",
+        "published_at": "2026-12-05T15:00:00+00:00",
+        "category": "Minnesota team news",
+        "description": "Timberwolves have a case as the NBA's best team once Anthony Edwards returns Dunking with Wolves",
+        "article_title": null,
+        "publication_date": "2026-12-05",
+        "event_date": null,
+        "context_status": "Publisher excerpt available",
+        "public_context_source": null,
+        "source": "Dunking with Wolves",
+        "source_kind": "news",
+        "tracked_account": null,
+        "corroborating_items": 1,
+        "trend_signal": "Single-source story",
+        "viral_cues": [],
+        "format": "Short-form skit / video",
+        "hook_draft": "\"Timberwolves fans 0.001 seconds after seeing Anthony Edwards is warming up:\"",
+        "platform_adaptations": {
+          "Instagram": "Reel: cold open with the question; use captions and a concise 3-point breakdown.",
+          "Facebook": "Native short video: lead with the fan impact and invite a specific, respectful debate.",
+          "TikTok": "Vertical reaction: put the hook on screen immediately, then explain the source-backed context.",
+          "X": "Post a concise take with one verified stat or quote and link to the source."
+        },
+        "own_performance_note": "174 recent owned posts with view counts are available for a later format-level benchmark.",
+        "editorial_safeguard": "Verify the latest facts and use the linked source before recording. Hook is a draft, not a factual claim.",
+        "sources": [
+          {
+            "name": "Dunking with Wolves",
+            "url": "https://news.google.com/rss/articles/CBMiqgFBVV95cUxPWER4cnpHVVNOQkMtOGY0UkpsV0sxMkJwRE9yOW9mTmIyVHpTTE9rd3RuMGQ5TFA2NFJ5TUlrcE9reEh0bGpDOVlpaTBabndUUjJkX2ZYUXEyMTZyRmNRR3B2dEpFMG11V2ZTZjlORUdoUHpwMEM1ajQzbERFQkZUUWQ4OGlnN3RaVFhlcE94YlR2M2JqZGxwcHlXeV9QdjRBdU1sdzVySEFMUQ?oc=5",
+            "description": "Timberwolves have a case as the NBA's best team once Anthony Edwards returns Dunking with Wolves"
+          }
+        ],
+        "priority": "Worth testing",
+        "score_evidence_coverage": 90,
+        "score_confidence": "Moderate",
+        "short_title": "The Anthony Edwards Return Delusion",
+        "concept": "A satirical skit depicting a Timberwolves fan pacing in their living room, drafting absurd statistical charts and declaring the Wolves uncontested 2027 NBA champions the literal second Anthony Edwards returns to the lineup. (Note: verify Edwards' official medical status and target return timeline before filming).",
+        "resonance_reason": "Minnesota sports fans constantly toggle between total doom and irrational overconfidence; tapping into Edwards' savior status hits the exact pulse of Wolves fandom.",
+        "recommended_platforms": [
+          "TikTok",
+          "Instagram",
+          "YouTube"
+        ],
+        "generation_method": "Gemini API / gemini-3.8-flash",
+        "production_effort": "15–25 min",
+        "urgency": "Immediate · under 6h"
+      },
+      {
+        "id": "58ff4af308619c32",
+        "score": 71,
+        "score_breakdown": {
+          "audience_relevance": {
+            "points": 23,
+            "possible": 25
+          },
+          "entertainment_potential": {
+            "points": 11,
+            "possible": 25
+          },
+          "timeliness": {
+            "points": 18,
+            "possible": 20
+          },
+          "shareability_debate": {
+            "points": 9,
+            "possible": 15
+          },
+          "historical_performance": {
+            "points": null,
+            "possible": 10,
+            "evidence": 0
+          },
+          "ease_of_production": {
+            "points": 3,
+            "possible": 5
+          }
+        },
+        "team": "Vikings",
+        "title": "How to watch Minnesota Vikings vs Carolina Panthers NFL game LIVE: Vikings defense look to tame the surging Panthers, online streams, TV channels, and kick-off time",
+        "url": "https://news.google.com/rss/articles/CBMixAFBVV95cUxNTHcydnFoeWZhSlQxQjk4LTRvM0ttY3I4c3ZyUDF0eUVWWjF4OUlIdi1qRWtlY2RIMTFVbEZpNUZkWi1KMGxuRHdwUXlzTlZWX1RDNmNEcjZoVTFOY2s3ZWtpVjdPcXAtVmdBZHR0SndDdy1mYmZ2LUpEXzhWeThwVWlHcTRQR0pEUUUxbGFHakVVdWp3YTJNQXhOV0ZiTERXbW95N2pBZUg1cTY4eklRMnJ2clZibHFzX1hpMUQzVEVWZ3At?oc=5",
+        "published_at": "2026-12-05T14:42:07+00:00",
+        "category": "Minnesota team news",
+        "description": "How to watch Minnesota Vikings vs Carolina Panthers NFL game LIVE: Vikings defense look to tame the surging Panthers, online streams, TV channels, and kick-off time Goal.com",
+        "article_title": null,
+        "publication_date": "2026-12-05",
+        "event_date": null,
+        "context_status": "Publisher excerpt available",
+        "public_context_source": null,
+        "source": "Goal.com",
+        "source_kind": "news",
+        "tracked_account": null,
+        "corroborating_items": 1,
+        "trend_signal": "Single-source story",
+        "viral_cues": [],
+        "format": "Two-host debate clip",
+        "hook_draft": "Minnesota fans, are we celebrating this—or waiting for the other shoe to drop?",
+        "platform_adaptations": {
+          "Instagram": "Reel: cold open with the question; use captions and a concise 3-point breakdown.",
+          "Facebook": "Native short video: lead with the fan impact and invite a specific, respectful debate.",
+          "TikTok": "Vertical reaction: put the hook on screen immediately, then explain the source-backed context.",
+          "X": "Post a concise take with one verified stat or quote and link to the source."
+        },
+        "own_performance_note": "174 recent owned posts with view counts are available for a later format-level benchmark.",
+        "editorial_safeguard": "Verify the latest facts and use the linked source before recording. Hook is a draft, not a factual claim.",
+        "sources": [
+          {
+            "name": "Goal.com",
+            "url": "https://news.google.com/rss/articles/CBMixAFBVV95cUxNTHcydnFoeWZhSlQxQjk4LTRvM0ttY3I4c3ZyUDF0eUVWWjF4OUlIdi1qRWtlY2RIMTFVbEZpNUZkWi1KMGxuRHdwUXlzTlZWX1RDNmNEcjZoVTFOY2s3ZWtpVjdPcXAtVmdBZHR0SndDdy1mYmZ2LUpEXzhWeThwVWlHcTRQR0pEUUUxbGFHakVVdWp3YTJNQXhOV0ZiTERXbW95N2pBZUg1cTY4eklRMnJ2clZibHFzX1hpMUQzVEVWZ3At?oc=5",
+            "description": "How to watch Minnesota Vikings vs Carolina Panthers NFL game LIVE: Vikings defense look to tame the surging Panthers, online streams, TV channels, and kick-off time Goal.com"
+          }
+        ],
+        "priority": "Worth testing",
+        "score_evidence_coverage": 90,
+        "score_confidence": "Moderate",
+        "short_title": "How to watch Minnesota Vikings vs Carolina Panthers NFL game LIVE…",
+        "concept": "Two-host Minnesota fan debate: each host gets one source-backed point, then the audience votes in comments.",
+        "resonance_reason": "Uses the brand's fan-first humor and opinion format without presenting the article headline as the creative idea.",
+        "recommended_platforms": [
+          "TikTok",
+          "Instagram",
+          "Facebook"
+        ],
+        "generation_method": "editorial fallback (no AI API configured)",
+        "production_effort": "15–25 min",
+        "urgency": "Today · under 24h"
+      }
+    ],
+    "generation_method": "Gemini API / gemini-3.8-flash",
+    "ai_generation": {
+      "provider": "gemini",
+      "model": "gemini-3.8-flash",
+      "request_count": 1,
+      "request_limit": 1,
+      "input_token_limit": 20000,
+      "output_token_limit": 4000,
+      "input_tokens": 4187,
+      "output_tokens": 599,
+      "thinking_tokens": null,
+      "total_tokens": 4786,
+      "estimated_cost_usd": 0.005386,
+      "status": "ai_generated",
+      "diagnostics": {
+        "http_status": 200,
+        "request_duration_ms": 7181,
+        "candidate_count": 1,
+        "finish_reason": "STOP",
+        "model_version": "gemini-3.8-flash",
+        "response_id": "JHsUa_7KF7rp2OMP7KiysAs",
+        "blocked": false,
+        "response_text_present": true,
+        "json_parsed": true,
+        "schema_valid": true,
+        "semantic_valid": true,
+        "validation_errors": [],
+        "block_reason": null
+      },
+      "estimated_input_tokens": 2737,
+      "performance_insights": []
+    },
+    "scoring_weights": {
+      "audience_relevance": 25,
+      "entertainment_potential": 25,
+      "timeliness": 20,
+      "shareability_debate": 15,
+      "historical_performance": 10,
+      "ease_of_production": 5
+    },
+    "coverage_note": "News and RSS signals update automatically. Tracked-account coverage starts when RSS feeds are added to config/monitored_sources.json. Social-platform trends are not inferred from news volume."
+  },
+  "diagnosis": "A verified yesterday-only diagnosis is not available yet because matching post snapshots are missing. The report does not substitute lifetime counters or estimated account totals.",
+  "actions": [
+    "Before repeating yesterday's creative, open its platform insights and record the reporting-window metrics; no publication-cohort counter delta is available yet.",
+    "Collect a complete daily snapshot series for at least 7 days before ranking platform performance; keep the first comparison within each platform.",
+    "Log post type, hook, topic, length, and any paid boost for each new post today so future recommendations can separate observed patterns from missing context."
+  ],
+  "confidence": "High confidence: reporting-date boundaries and publication dates are assigned in America/Chicago. Moderate confidence: counter changes for posts present in both snapshots; platform API counters can arrive late. Historical comparisons are not available until at least 7 valid daily pairs exist. Low confidence: whole-account impressions, older posts outside the collector window, unsupported metrics, and causal explanations. 0 platform(s) had measurable tracked-post changes.",
+  "collection_status": {
+    "status": "unavailable",
+    "reason": "saved coverage record missing or invalid"
+  }
+}
