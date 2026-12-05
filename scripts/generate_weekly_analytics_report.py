@@ -6,6 +6,7 @@ import csv
 import html
 import json
 import os
+import re
 import sys
 import unicodedata
 import urllib.error
@@ -20,9 +21,8 @@ from reportlab.lib.pagesizes import letter
 from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import inch
 from reportlab.pdfbase.pdfmetrics import stringWidth
-from reportlab.platypus import (Flowable, HRFlowable, Image, Paragraph,
-                                SimpleDocTemplate, Spacer, Table, TableStyle,
-                                PageBreak)
+from reportlab.platypus import (CondPageBreak, Flowable, HRFlowable, Image, Paragraph,
+                                SimpleDocTemplate, Spacer, Table, TableStyle)
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA_DIR = ROOT / ".github" / "content-report-data"
@@ -87,6 +87,21 @@ def post_key(row):
 
 def exposure_value(row):
     return as_int(row.get("views"))
+
+
+def post_wording_keys(caption):
+    """Match the same post wording across platforms despite case or hashtags."""
+    wording = unicodedata.normalize("NFKC", str(caption or "")).casefold()
+    full = " ".join(re.findall(r"\w+", wording))
+    before_hashtags = " ".join(re.findall(r"\w+", wording.split("#", 1)[0]))
+    keys = {full} if full else set()
+    if len(before_hashtags.split()) >= 5:
+        keys.add(before_hashtags)
+    hashtags = sorted(set(re.findall(r"#(\w+)", wording)))
+    prefix = before_hashtags.split()[:8]
+    if len(prefix) == 8 and hashtags:
+        keys.add(" ".join(prefix) + " #" + " #".join(hashtags))
+    return keys
 
 
 def latest_follower_date(report_day):
@@ -237,13 +252,28 @@ def top_posts_for_week(start_day, end_day):
             continue
         platform = row.get("platform", "Unknown")
         ranked.append({"platform": platform, "url": row.get("url", ""),
+                       "wording_keys": post_wording_keys(row.get("caption")),
                        "title": pdf_text((row.get("caption") or "").strip().replace("\n", " ")[:145]) or row.get("format") or "Untitled post",
                        "format": row.get("format") or "Post",
                        "published": posted.astimezone(TZ).strftime("%b %-d"),
                        "captured": snapshot_day.isoformat(),
                        "exposure": count, "measure": EXPOSURE.get(platform, EXPOSURE["default"])[1]})
     ranked.sort(key=lambda item: item["exposure"], reverse=True)
-    return ranked[:5]
+    unique = []
+    seen_wording = set()
+    seen_urls = set()
+    for post in ranked:
+        url = str(post["url"]).rstrip("/")
+        keys = post.pop("wording_keys")
+        if (url and url in seen_urls) or (keys and keys & seen_wording):
+            continue
+        unique.append(post)
+        seen_wording.update(keys)
+        if url:
+            seen_urls.add(url)
+        if len(unique) == 5:
+            break
+    return unique
 
 
 def latest_snapshot_date(requested=None):
@@ -476,24 +506,6 @@ def render_pdf(report, path):
         date.fromisoformat(report["follower_window"]["start"]).strftime("%b %-d"),
         date.fromisoformat(report["follower_window"]["end"]).strftime("%b %-d, %Y")) if report["follower_window"]["start"] else "Follower count readings for a 7-day comparison are unavailable."
     story += [Paragraph(follower_range, s["small"]), follower_table("main", MAIN_PLATFORMS, follower_main)]
-    x_counts = report.get("latest_x_followers", {})
-    if x_counts:
-        story.extend(section_rule())
-        story.append(Paragraph("Latest X/Twitter Follower Counts", s["section"]))
-        story.append(Paragraph(
-            "These are the latest saved audience counts for each account. Capture dates are shown because a missing weekly baseline prevents a reliable net-change calculation.",
-            s["small"]))
-        x_rows = [[Paragraph("Account", s["tablehead"]),
-                   Paragraph("Followers", s["tablehead"]),
-                   Paragraph("Captured", s["tablehead"])]]
-        for account in (MAIN,) + SUBSIDIARIES:
-            item = x_counts.get(account)
-            x_rows.append([
-                Paragraph(account, s["cell"]),
-                Paragraph(fmt(item["followers"] if item else None), s["cellright"]),
-                Paragraph(date.fromisoformat(item["date"]).strftime("%b %-d, %Y") if item else "Unavailable", s["cellright"]),
-            ])
-        story.append(make_table(x_rows, [doc.width*.5, doc.width*.25, doc.width*.25]))
     story.extend(section_rule())
     story.append(Paragraph("Subsidiary Followers Gained By Account", s["section"]))
     account_rows = [[Paragraph("Account", s["tablehead"]), Paragraph("Total", s["tablehead"])] +
@@ -517,7 +529,7 @@ def render_pdf(report, path):
     account_widths = [doc.width*.22, doc.width*.12] + [doc.width*.132]*5
     story += [make_table(account_rows, account_widths)]
     story.extend(section_rule())
-    story += [PageBreak(), Paragraph("Main Account Views And Impressions", s["section"]),
+    story += [CondPageBreak(1.65*inch), Paragraph("Main Account Views And Impressions", s["section"]),
               Paragraph("Each value is the platform's saved rolling 7-day views metric (impressions for X), compared with that platform's reading from seven days earlier. All Available totals sum readings present for each period; the comparable row and change use only platforms with both readings. These are mixed native measures, not standardized cross-platform metrics.", s["small"]), Spacer(1, 5)]
     imp_rows = [[Paragraph(x, s["tablehead"]) for x in ("Platform", "Measure", "Last 7 Days", "Prior 7 Days", "Change", "% Change")]]
     for row in imp["platforms"]:
@@ -547,7 +559,7 @@ def render_pdf(report, path):
     story.extend(section_rule())
     top_capture = report["top_posts"][0].get("captured") if report["top_posts"] else None
     notes = ["Follower changes compare saved counts 7 days apart. The capture dates are shown above; stale or missing account-platform pairs are unavailable, not zero.",
-             "Top posts are posts published during the reporting week, ranked by their cumulative view or impression counters at the latest saved capture{}. The posts have different ages, so these are not equal-age comparisons.".format(" on " + top_capture if top_capture else ""),
+             "Top posts are five distinct post captions published during the reporting week, ranked by their cumulative view or impression counters at the latest saved capture{}. Cross-platform copies with the same wording count once. The posts have different ages, so these are not equal-age comparisons.".format(" on " + top_capture if top_capture else ""),
              "Views and X impressions are different native measures. All Available totals sum readings present for each period; the change uses only platforms with both readings. Combined totals are a convenience sum, not a standardized cross-platform metric."]
     if imp["current_dates"]:
         notes.append("Comparable rolling-metric captures: {}. Missing or stale platforms: {}.".format(", ".join(imp["current_dates"]), ", ".join(imp["missing_platforms"]) if imp["missing_platforms"] else "none"))
