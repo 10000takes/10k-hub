@@ -42,15 +42,26 @@ class MonthlyCollectionTests(unittest.TestCase):
             with open(facebook.OUT, newline="") as source:
                 self.assertEqual(list(csv.reader(source)), [facebook.HEADER, row])
 
-    def test_instagram_requests_time_series_and_skips_incomplete_day(self):
-        payload = {"data": [{"name": "views", "values": [
-            {"value": 7, "end_time": "2026-12-09T00:00:00+0000"},
-            {"value": 3, "end_time": "2026-12-10T00:00:00+0000"},
-        ]}]}
-        with patch.object(instagram.urllib.request, "urlopen", return_value=Response(payload)) as call:
+    def test_instagram_requests_one_total_per_completed_day(self):
+        payload = {"data": [{"name": "views", "total_value": {"value": 7}}]}
+        with patch.object(instagram.urllib.request, "urlopen", side_effect=lambda *_args, **_kwargs: Response(payload)) as call:
             daily = instagram.completed_daily("ig", "token", "views", date(2026, 12, 9))
-        self.assertEqual(daily, [("2026-12-08", 7)])
-        self.assertIn("metric_type=time_series", call.call_args.args[0].full_url)
+        self.assertEqual(daily, [(day.isoformat(), 7) for day in
+                                 [date(2026, 12, n) for n in range(2, 9)]])
+        self.assertEqual(call.call_count, 7)
+        first_url = call.call_args_list[0].args[0].full_url
+        last_url = call.call_args_list[-1].args[0].full_url
+        self.assertIn("metric_type=total_value", first_url)
+        self.assertIn("since=2026-12-02", first_url)
+        self.assertIn("until=2026-12-03", first_url)
+        self.assertIn("since=2026-12-08", last_url)
+        self.assertIn("until=2026-12-09", last_url)
+
+    def test_instagram_rejects_missing_day_total(self):
+        payload = {"data": [{"name": "views", "total_value": {}}]}
+        with patch.object(instagram.urllib.request, "urlopen", return_value=Response(payload)):
+            with self.assertRaisesRegex(RuntimeError, "no numeric total"):
+                instagram.completed_daily("ig", "token", "views", date(2026, 12, 9))
 
     def test_threads_day_range_observes_daylight_saving_boundary(self):
         def get(_path, params, _token):
