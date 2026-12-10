@@ -30,6 +30,13 @@ test('daily increments, missing days, cumulative reset, rolling windows',()=>{
  assert.equal(x.cells['2026-11'].Facebook.impressions.complete,false);
  assert.equal(x.cells['2026-11'].Facebook.engagements.value,null);
 });
+test('views are shown separately from impressions and do not sum rolling windows',()=>{
+ const x=aggregate([], [v('2026-12-01','Facebook','views_daily',12),v('2026-12-02','Facebook','views_daily',8),v('2026-12-02','Facebook','views_7d',90)],[],'2026-12-09');
+ assert.equal(x.cells['2026-12'].Facebook.views.value,20);
+ assert.equal(x.cells['2026-12'].Facebook.impressions.value,null);
+ assert.equal(x.cells['2026-12'].Facebook.views.complete,false);
+ assert.match(csv(x,['2026-12']),/"Views"/);
+});
 test('comparison guards zero, negative and unavailable denominators',()=>{
  assert.equal(mom(10,0),null);assert.equal(mom(10,-2),null);assert.equal(mom(null,2),null);assert.equal(mom(12,10),20);
 });
