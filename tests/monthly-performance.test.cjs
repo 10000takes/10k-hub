@@ -37,6 +37,17 @@ test('views are shown separately from impressions and do not sum rolling windows
  assert.equal(x.cells['2026-12'].Facebook.views.complete,false);
  assert.match(csv(x,['2026-12']),/"Views"/);
 });
+test('YouTube daily metrics are Pacific-period partial and override rounded lifetime counters',()=>{
+ const x=aggregate([f('2026-11-30','YouTube',1000),f('2026-12-09','YouTube',1000)],
+ [v('2026-12-01','YouTube','views_daily',20),v('2026-12-01','YouTube','engagements_daily',3),v('2026-12-01','YouTube','followers_gained_daily',2),v('2026-11-30','YouTube','views_total',1000),v('2026-12-09','YouTube','views_total',1000)],[],'2026-12-09');
+ assert.equal(x.cells['2026-12'].YouTube.views.value,20);
+ assert.equal(x.cells['2026-12'].YouTube.engagements.value,3);
+ assert.equal(x.cells['2026-12'].YouTube.followers.value,2);
+ assert.equal(x.cells['2026-12'].YouTube.views.complete,false);
+ assert.match(x.cells['2026-12'].YouTube.views.note,/Pacific Time/);
+ const old=aggregate([], [v('2026-10-31','YouTube','views_total',1000),v('2026-11-30','YouTube','views_total',1100)],[],'2026-12-09');
+ assert.equal(old.cells['2026-11'].YouTube.views.value,null);
+});
 test('comparison guards zero, negative and unavailable denominators',()=>{
  assert.equal(mom(10,0),null);assert.equal(mom(10,-2),null);assert.equal(mom(null,2),null);assert.equal(mom(12,10),20);
 });
@@ -57,6 +68,6 @@ test('Chicago calendar boundary differs from UTC around midnight',()=>{
  assert.equal(todayCentral(new Date('2026-12-01T06:30:00Z')),'2026-12-01');
 });
 test('valid cumulative counter difference is used without summing rolling windows',()=>{
- const x=aggregate([], [v('2026-10-31','YouTube','impressions_total',100),v('2026-11-30','YouTube','impressions_total',140),v('2026-11-20','YouTube','views_7d',999)],[],'2026-12-09');
- assert.equal(x.cells['2026-11'].YouTube.impressions.value,40);
+ const x=aggregate([], [v('2026-10-31','Facebook','impressions_total',100),v('2026-11-30','Facebook','impressions_total',140),v('2026-11-20','Facebook','views_7d',999)],[],'2026-12-09');
+ assert.equal(x.cells['2026-11'].Facebook.impressions.value,40);
 });

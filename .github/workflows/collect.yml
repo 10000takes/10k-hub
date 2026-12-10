@@ -158,6 +158,17 @@ jobs:
           THREADS_ACCESS_TOKEN_CAPTAINS_PATCH: ${{ secrets.THREADS_ACCESS_TOKEN_CAPTAINS_PATCH }}
         run: python collect_posts.py
 
+      - name: Collect YouTube finalized daily analytics
+        id: collector_youtube_daily
+        if: ${{ vars.YOUTUBE_ANALYTICS_ENABLED == 'true' }}
+        continue-on-error: true
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          YT_ANALYTICS_CLIENT_ID: ${{ secrets.YT_ANALYTICS_CLIENT_ID }}
+          YT_ANALYTICS_CLIENT_SECRET: ${{ secrets.YT_ANALYTICS_CLIENT_SECRET }}
+          YT_ANALYTICS_REFRESH_TOKEN: ${{ secrets.YT_ANALYTICS_REFRESH_TOKEN }}
+        run: python collect_youtube_daily_analytics.py
+
       - name: Save results
         if: always()
         run: |
