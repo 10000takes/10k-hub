@@ -1,6 +1,6 @@
 # Monthly Performance data contract
 
-The Analytics → Monthly Performance view is scoped to the 10K Takes main account. It reuses `followers.csv` and `metrics.csv` already loaded by the Hub. It makes no external platform requests.
+The Analytics → Main Account → Monthly Performance accordion is scoped to the 10K Takes main account. It appears above Growth Over Time. Older Monthly Performance links open this accordion on Main Account. It reuses `followers.csv` and `metrics.csv` already loaded by the Hub. It makes no external platform requests.
 
 The older `history.csv` is weekly and cannot establish most calendar-month boundaries, so it is excluded from monthly calculations. Only months with a calculable stored value, plus the current month, appear in the picker. The selected months persist in the URL query string.
 
