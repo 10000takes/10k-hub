@@ -7,7 +7,6 @@ Saves rolling summary and dated daily rows to metrics.csv:
                    distinct from Page impressions
   engagements_7d   post engagements over the last 7 days
   views_daily / engagements_daily  provider-reported completed days
-  impressions_daily  Page impressions if this account/API version exposes them
 
 Needs FACEBOOK_PAGE_ID and FACEBOOK_PAGE_TOKEN (same secrets as the follower
 script). The token must carry the read_insights permission.
@@ -28,8 +27,7 @@ ACCOUNT = "10K Takes"
 PLATFORM = "Facebook"
 OUT = "metrics.csv"
 HEADER = ["date", "account", "platform", "metric", "value"]
-METRICS = {"views_7d": "page_media_view", "engagements_7d": "page_post_engagements",
-           "impressions_7d": "page_impressions"}
+METRICS = {"views_7d": "page_media_view", "engagements_7d": "page_post_engagements"}
 
 
 def week_series(page_id, token, metric, today=None):
@@ -91,8 +89,7 @@ def main():
         try:
             daily = week_series(page_id, token, metric, today)
         except RuntimeError as e:
-            if name != "impressions_7d":
-                failed.append(name)
+            failed.append(name)
             print("::warning::{}".format(e))
             continue
         value = sum(v for _, v in daily)

@@ -26,6 +26,7 @@ class Response:
 
 class MonthlyCollectionTests(unittest.TestCase):
     def test_facebook_dated_values_are_exclusive_and_save_idempotently(self):
+        self.assertNotIn("impressions_7d", facebook.METRICS)
         payload = {"data": [{"name": "page_media_view", "values": [
             {"value": 11, "end_time": "2026-12-08T06:00:00+0000"},
             {"value": 14, "end_time": "2026-12-09T06:00:00+0000"},
@@ -72,6 +73,24 @@ class MonthlyCollectionTests(unittest.TestCase):
         self.assertEqual((day, views, engagements), ("2026-03-08", 2, 8))
         args = call.call_args_list[0].args[1]
         self.assertEqual(args["until"] - args["since"], 23 * 3600)
+
+    def test_threads_selects_completed_pacific_day_from_multiple_views_points(self):
+        def get(_path, params, _token):
+            if params["metric"] == "views":
+                return {"data": [{"name": "views", "values": [
+                    {"value": 7, "end_time": "2026-12-09T08:00:00+0000"},
+                    {"value": 11, "end_time": "2026-12-10T08:00:00+0000"},
+                ]}]}
+            return {"data": [{"name": params["metric"], "total_value": {"value": 2}}]}
+
+        with patch.object(threads, "get", side_effect=get):
+            result = threads.completed_day_metrics("token", date(2026, 12, 10))
+        self.assertEqual(result, ("2026-12-09", 11, 8))
+        rows = [["2026-12-08", "10K Takes", "Threads", name, "1"]
+                for name in ("views_daily", "engagements_daily")]
+        missing = threads.missing_completed_days(date(2026, 12, 10), rows)
+        self.assertNotIn(date(2026, 12, 8), missing)
+        self.assertIn(date(2026, 12, 9), missing)
 
 
 if __name__ == "__main__":
