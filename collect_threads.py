@@ -20,6 +20,7 @@ Uses only the Python standard library.
 import csv
 import json
 import os
+import re
 import sys
 import urllib.error
 import urllib.parse
@@ -92,12 +93,14 @@ def week_metrics(token):
 def completed_day_metrics(token, today):
     """Use a single completed provider date range, never a rolling total."""
     yesterday = today - timedelta(days=1)
-    since = int(datetime.combine(yesterday, datetime.min.time(), ZoneInfo("America/Chicago")).timestamp())
-    until = int(datetime.combine(today, datetime.min.time(), ZoneInfo("America/Chicago")).timestamp())
+    zone = ZoneInfo("America/Los_Angeles")
+    since = int(datetime.combine(yesterday, datetime.min.time(), zone).timestamp())
+    until = int(datetime.combine(today, datetime.min.time(), zone).timestamp())
     names = ("views", "likes", "replies", "reposts", "quotes")
     values = {}
     for name in names:
-        data = get("/threads_insights", {"metric": name, "since": since, "until": until}, token)
+        data = get("/threads_insights", {"metric": name, "period": "day",
+                                        "since": since, "until": until}, token)
         item = next((x for x in data.get("data", []) if x.get("name") == name), None)
         if item is None:
             raise RuntimeError("No {} insight for completed day {}".format(name, yesterday))
@@ -105,11 +108,28 @@ def completed_day_metrics(token, today):
             value = item["total_value"].get("value")
         else:
             points = item.get("values") or []
-            value = points[-1].get("value") if len(points) == 1 else None
+            dated = []
+            for point in points:
+                try:
+                    stamp = re.sub(r"([+-]\d{2})(\d{2})$", r"\1:\2", point["end_time"])
+                    end_day = datetime.fromisoformat(stamp).astimezone(zone).date()
+                except (KeyError, TypeError, ValueError):
+                    continue
+                if end_day == today:
+                    dated.append(point.get("value"))
+            value = dated[0] if len(dated) == 1 else None
         if not isinstance(value, (int, float)) or isinstance(value, bool):
             raise RuntimeError("No numeric {} insight for completed day {}".format(name, yesterday))
         values[name] = int(value)
     return yesterday.isoformat(), values["views"], sum(values[n] for n in names[1:])
+
+
+def missing_completed_days(today, rows):
+    """Retry recent days that lack either saved daily metric."""
+    saved = {(r[0], r[1], r[2], r[3]) for r in rows if len(r) >= 5}
+    return [today - timedelta(days=offset) for offset in range(7, 0, -1)
+            if any(((today - timedelta(days=offset)).isoformat(), "10K Takes", PLATFORM, metric)
+                   not in saved for metric in ("views_daily", "engagements_daily"))]
  
  
 def save_metric_rows(new_rows):
@@ -165,13 +185,19 @@ def main():
         except RuntimeError as e:
             print("::warning::{} views/engagement not saved: {}".format(account, e))
         if account == "10K Takes":
-            try:
-                day, views, engagements = completed_day_metrics(token, today_date)
-                metric_rows += [[day, account, PLATFORM, "views_daily", str(views)],
-                                [day, account, PLATFORM, "engagements_daily", str(engagements)]]
-                print("   {} completed day: {:,} views, {:,} engagements".format(day, views, engagements))
-            except RuntimeError as e:
-                print("::warning::{} completed-day insights not saved: {}".format(account, e))
+            existing = []
+            if os.path.exists(METRICS_FILE):
+                with open(METRICS_FILE, newline="", encoding="utf-8") as f:
+                    existing = [r for r in csv.reader(f) if r and r != METRICS_HEADER]
+            provider_today = datetime.now(ZoneInfo("America/Los_Angeles")).date()
+            for missing in missing_completed_days(provider_today, existing):
+                try:
+                    day, views, engagements = completed_day_metrics(token, missing + timedelta(days=1))
+                    metric_rows += [[day, account, PLATFORM, "views_daily", str(views)],
+                                    [day, account, PLATFORM, "engagements_daily", str(engagements)]]
+                    print("   {} completed Pacific day: {:,} views, {:,} engagements".format(day, views, engagements))
+                except RuntimeError as e:
+                    print("::warning::{} completed-day insights not saved: {}".format(account, e))
     if new_rows:
         save_rows(new_rows)
     if metric_rows:
