@@ -70,6 +70,8 @@ Every `/v1/sales/*` request requires `Authorization: Bearer <individual user tok
 
 The drawer reads the existing communications endpoint when opened. A reply is flagged when the latest matched Gmail reply in an outreach thread comes after the most recent logged outreach. The CRM has no separate reply acknowledgment flag. Follow-up dates use America/Chicago. The queue shows the earliest open task or existing manual lead follow-up date.
 
+Optional automatic Gmail follow-up drafting is off by default. When enabled with a start date and a reconnected mailbox granting `gmail.compose`, the scheduled sync prepares one editable draft in the original thread for an unanswered, due, contact-linked send. It never sends the draft. Apply migration 0008 and follow [the activation and verification guide](../../docs/gmail-follow-up-drafts.md) before enabling it.
+
 The dashboard routes for explicit prospect promotion and follow-up task updates delegate to the same scoped, audited CRM handlers. They require an individual dashboard token, the configured dashboard origin, and the existing idempotency header. This update uses the existing tables and requires no migration.
 
 ## Current scope

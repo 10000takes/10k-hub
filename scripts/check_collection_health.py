@@ -3,8 +3,14 @@ import csv
 import json
 import os
 import sys
-from datetime import datetime, timezone
+from datetime import datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
+
+CHICAGO = ZoneInfo('America/Chicago')
+
+def collection_day(now=None):
+    return (now or datetime.now(CHICAGO)).astimezone(CHICAGO).date().isoformat()
 
 def check(root, today):
     latest = {}
@@ -24,7 +30,7 @@ def check(root, today):
     return missing
 
 def main():
-    missing = check('.', datetime.now(timezone.utc).date().isoformat())
+    missing = check('.', collection_day())
     outcomes = json.loads(os.environ.get('COLLECTION_STEPS', '{}'))
     failures = [name for name, step in outcomes.items() if step.get('outcome') == 'failure']
     lines = ['## Collection health', *['- ' + item for item in missing], *['- Failed step: ' + name for name in failures]]

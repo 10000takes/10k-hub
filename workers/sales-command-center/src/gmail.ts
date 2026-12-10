@@ -1,5 +1,6 @@
 const MAILBOX = "partnerships@10ktakesmn.com";
 const GMAIL_SCOPE = "https://www.googleapis.com/auth/gmail.metadata";
+const GMAIL_DRAFT_SCOPE = "https://www.googleapis.com/auth/gmail.compose";
 const AUTHORIZATION_ENDPOINT = "https://accounts.google.com/o/oauth2/v2/auth";
 const TOKEN_ENDPOINT = "https://oauth2.googleapis.com/token";
 const GMAIL_API = "https://gmail.googleapis.com/gmail/v1/users/me";
@@ -26,9 +27,13 @@ interface GmailEnv {
   GOOGLE_OAUTH_CLIENT_SECRET?: string;
   GOOGLE_OAUTH_REDIRECT_URI?: string;
   GMAIL_TOKEN_ENCRYPTION_KEY?: string;
+  GMAIL_FOLLOWUP_DRAFTS_ENABLED?: string;
+  GMAIL_FOLLOWUP_DRAFTS_START_AT?: string;
   SALES_JACK_TOKEN?: string;
   SALES_CODY_TOKEN?: string;
 }
+const followUpDraftsEnabled = (env: GmailEnv): boolean => env.GMAIL_FOLLOWUP_DRAFTS_ENABLED === "true";
+const requestedGmailScopes = (env: GmailEnv): string[] => followUpDraftsEnabled(env) ? [GMAIL_SCOPE, GMAIL_DRAFT_SCOPE] : [GMAIL_SCOPE];
 interface GmailActor { id: string; display_name: string; role: string; legacy: boolean }
 interface GmailMessage { id: string; threadId?: string; labelIds?: string[]; internalDate?: string; payload?: { headers?: Array<{ name: string; value: string }> } }
 
@@ -114,7 +119,7 @@ async function createConnectUrl(env: GmailEnv, actor: GmailActor): Promise<strin
   url.searchParams.set("client_id", env.GOOGLE_OAUTH_CLIENT_ID!);
   url.searchParams.set("redirect_uri", env.GOOGLE_OAUTH_REDIRECT_URI!);
   url.searchParams.set("response_type", "code");
-  url.searchParams.set("scope", GMAIL_SCOPE);
+  url.searchParams.set("scope", requestedGmailScopes(env).join(" "));
   url.searchParams.set("access_type", "offline");
   url.searchParams.set("prompt", "consent");
   url.searchParams.set("include_granted_scopes", "false");
@@ -245,7 +250,9 @@ function isoDate(message: GmailMessage, dateHeader: string): string {
 }
 
 function addBusinessDays(start: Date, businessDays: number): string {
-  const result = new Date(start);
+  // Follow-up dates are displayed and worked in Central time, including
+  // messages sent after UTC midnight but before local midnight.
+  const result = new Date(`${chicagoDay(start)}T12:00:00Z`);
   let remaining = businessDays;
   while (remaining > 0) {
     result.setUTCDate(result.getUTCDate() + 1);
@@ -505,7 +512,8 @@ export async function handleGmailRoute(request: Request, env: GmailEnv, url: URL
       const result = await env.DB.prepare(`SELECT s.mailbox_email,s.status,s.last_success_at,s.last_attempt_at,s.error_summary,s.initial_sync_complete,s.last_sync_counts_json,c.scopes_json,c.connected_at,c.status AS credential_status
         FROM sales_gmail_sync_state s LEFT JOIN sales_gmail_oauth_credentials c ON c.mailbox_email=s.mailbox_email WHERE s.mailbox_email=?`).bind(MAILBOX).all<Record<string, unknown>>();
       const row = result.results?.[0];
-      return json({ configured: oauthReady(env), mailbox: row ? { email: row.mailbox_email, status: row.status, credential_status: row.credential_status, last_success_at: row.last_success_at, last_attempt_at: row.last_attempt_at, error: row.error_summary || null, initial_sync_complete: Number(row.initial_sync_complete) === 1, last_sync_counts: safeJson(row.last_sync_counts_json, {}), scopes: safeJson(row.scopes_json, []), connected_at: row.connected_at } : null }, 200, headers);
+      const scopes = safeJson(row?.scopes_json, []);
+      return json({ configured: oauthReady(env), follow_up_drafts: { enabled: followUpDraftsEnabled(env), start_at: env.GMAIL_FOLLOWUP_DRAFTS_START_AT ?? null, authorized: Array.isArray(scopes) && scopes.includes(GMAIL_DRAFT_SCOPE) }, mailbox: row ? { email: row.mailbox_email, status: row.status, credential_status: row.credential_status, last_success_at: row.last_success_at, last_attempt_at: row.last_attempt_at, error: row.error_summary || null, initial_sync_complete: Number(row.initial_sync_complete) === 1, last_sync_counts: safeJson(row.last_sync_counts_json, {}), scopes, connected_at: row.connected_at } : null }, 200, headers);
     }
     if (request.method === "GET" && path === "/v1/sales/gmail/communications") {
       const recordId = String(url.searchParams.get("record_id") ?? "").trim().slice(0, 80);
@@ -534,8 +542,8 @@ export async function handleGmailRoute(request: Request, env: GmailEnv, url: URL
     if (request.method === "POST" && path === "/v1/sales/gmail/connect") {
       if (actor.role !== "sales_admin" || actor.id !== "jack") return fail("Only the sales administrator can connect the shared mailbox.", 403);
       const authorizationUrl = await createConnectUrl(env, actor);
-      await audit(env, actor.id, "gmail_oauth_started", { mailbox: MAILBOX, scope: "gmail.metadata" });
-      return json({ authorization_url: authorizationUrl, mailbox: MAILBOX, scope: GMAIL_SCOPE }, 200, headers);
+      await audit(env, actor.id, "gmail_oauth_started", { mailbox: MAILBOX, scopes: requestedGmailScopes(env) });
+      return json({ authorization_url: authorizationUrl, mailbox: MAILBOX, scope: requestedGmailScopes(env).join(" "), scopes: requestedGmailScopes(env) }, 200, headers);
     }
     if (request.method === "POST" && path === "/v1/sales/gmail/sync") {
       try {
@@ -601,8 +609,9 @@ export async function handleGmailCallback(request: Request, env: GmailEnv): Prom
     const verifier = await decryptSecret(env, String(saved.pkce_verifier_ciphertext), String(saved.pkce_verifier_nonce));
     const token = await exchangeCode(env, code, verifier);
     tokenToRevoke = String(token.refresh_token ?? token.access_token ?? "");
-    const grantedScopes = typeof token.scope === "string" ? token.scope.split(/\s+/).filter(Boolean) : [GMAIL_SCOPE];
-    if (grantedScopes.length !== 1 || grantedScopes[0] !== GMAIL_SCOPE) {
+    const expectedScopes = requestedGmailScopes(env);
+    const grantedScopes = typeof token.scope === "string" ? token.scope.split(/\s+/).filter(Boolean) : [];
+    if (grantedScopes.length !== expectedScopes.length || expectedScopes.some((scope) => !grantedScopes.includes(scope))) {
       await fetch("https://oauth2.googleapis.com/revoke", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ token: String(token.refresh_token ?? token.access_token) }) });
       tokenToRevoke = "";
       return mailboxPage("Gmail connection failed", "Google returned a different or broader permission set. No mailbox token was stored.", 403);
@@ -617,23 +626,132 @@ export async function handleGmailCallback(request: Request, env: GmailEnv): Prom
     const prior = await env.DB.prepare("SELECT refresh_token_ciphertext,refresh_token_nonce FROM sales_gmail_oauth_credentials WHERE mailbox_email=?").bind(MAILBOX).all<Record<string, unknown>>();
     let encrypted: { ciphertext: string; nonce: string };
     if (typeof token.refresh_token === "string" && token.refresh_token.length > 0) encrypted = await encryptSecret(env, token.refresh_token);
-    else if (prior.results?.[0]) encrypted = { ciphertext: String(prior.results[0].refresh_token_ciphertext), nonce: String(prior.results[0].refresh_token_nonce) };
+    else if (prior.results?.[0] && !followUpDraftsEnabled(env)) encrypted = { ciphertext: String(prior.results[0].refresh_token_ciphertext), nonce: String(prior.results[0].refresh_token_nonce) };
     else throw new Error("Google did not issue a refresh token. Revoke the previous app access and connect again.");
     const connected = new Date().toISOString(), historyId = String(profile.historyId ?? "");
     await env.DB.prepare(`INSERT INTO sales_gmail_oauth_credentials(mailbox_email,refresh_token_ciphertext,refresh_token_nonce,scopes_json,connected_by,connected_at,updated_at,status,error_summary)
       VALUES(?,?,?,?,?,?,?,'connected','') ON CONFLICT(mailbox_email) DO UPDATE SET refresh_token_ciphertext=excluded.refresh_token_ciphertext,refresh_token_nonce=excluded.refresh_token_nonce,scopes_json=excluded.scopes_json,connected_by=excluded.connected_by,connected_at=excluded.connected_at,updated_at=excluded.updated_at,status='connected',error_summary=''`)
-      .bind(MAILBOX, encrypted.ciphertext, encrypted.nonce, JSON.stringify([GMAIL_SCOPE]), String(saved.actor_id), connected, connected).run();
+      .bind(MAILBOX, encrypted.ciphertext, encrypted.nonce, JSON.stringify(expectedScopes), String(saved.actor_id), connected, connected).run();
     await env.DB.prepare(`INSERT INTO sales_gmail_sync_state(mailbox_email,history_id,last_success_at,last_attempt_at,status,error_summary,updated_at,initial_page_token,initial_sync_complete,initial_sync_started_at,history_page_token,last_sync_counts_json)
       VALUES(?,?,NULL,NULL,'syncing','',?,'',0,?,'','{}') ON CONFLICT(mailbox_email) DO UPDATE SET history_id=excluded.history_id,status='syncing',error_summary='',initial_page_token='',initial_sync_complete=0,initial_sync_started_at=excluded.initial_sync_started_at,history_page_token='',updated_at=excluded.updated_at`)
       .bind(MAILBOX, historyId, connected, connected).run();
     tokenToRevoke = "";
-    await audit(env, String(saved.actor_id), "gmail_mailbox_connected", { mailbox: MAILBOX, scopes: ["gmail.metadata"] });
-    return mailboxPage("Gmail connected", `${MAILBOX} is connected with metadata-only, read-only access. Initial reconciliation will run in the background.`);
+    await audit(env, String(saved.actor_id), "gmail_mailbox_connected", { mailbox: MAILBOX, scopes: expectedScopes });
+    return mailboxPage("Gmail connected", `${MAILBOX} is connected. Initial reconciliation will run in the background. ${followUpDraftsEnabled(env) ? "Follow-up drafts are enabled; sending remains manual." : "Access remains metadata-only and read-only."}`);
   } catch {
     if (tokenToRevoke) {
       try { await fetch("https://oauth2.googleapis.com/revoke", { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded" }, body: new URLSearchParams({ token: tokenToRevoke }) }); } catch { /* Do not expose OAuth tokens in callback errors. */ }
     }
     return mailboxPage("Gmail connection failed", "Google authorization could not be completed. No token values were displayed or logged; review Worker configuration and try again.", 400);
+  }
+}
+
+function chicagoDay(now: Date): string {
+  const parts = new Intl.DateTimeFormat("en-US", { timeZone: "America/Chicago", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(now);
+  const value = (name: string): string => parts.find((part) => part.type === name)?.value ?? "";
+  return `${value("year")}-${value("month")}-${value("day")}`;
+}
+
+function mailHeader(value: string): string {
+  return value.replace(/[\r\n]+/g, " ").trim();
+}
+
+export async function scheduledFollowUpDrafts(env: GmailEnv): Promise<void> {
+  if (!followUpDraftsEnabled(env)) return;
+  const startAt = env.GMAIL_FOLLOWUP_DRAFTS_START_AT ?? "";
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(startAt)) {
+    console.log(JSON.stringify({ event: "gmail_followup_drafts", outcome: "skipped_missing_start_date" }));
+    return;
+  }
+  const state = await env.DB.prepare(`SELECT s.initial_sync_complete,s.last_success_at,c.scopes_json,
+    (SELECT COUNT(*) FROM sales_gmail_sync_queue q WHERE q.mailbox_email=s.mailbox_email) AS queued
+    FROM sales_gmail_sync_state s JOIN sales_gmail_oauth_credentials c ON c.mailbox_email=s.mailbox_email
+    WHERE s.mailbox_email=? AND c.status='connected'`).bind(MAILBOX).all<Record<string, unknown>>();
+  const current = state.results?.[0];
+  const scopes = safeJson(current?.scopes_json, []);
+  if (!current || Number(current.initial_sync_complete) !== 1 || Number(current.queued) !== 0 ||
+      !Array.isArray(scopes) || !scopes.includes(GMAIL_DRAFT_SCOPE) ||
+      !Number.isFinite(Date.parse(String(current.last_success_at))) ||
+      Date.now() - Date.parse(String(current.last_success_at)) > 30 * 60_000) {
+    console.log(JSON.stringify({ event: "gmail_followup_drafts", outcome: "skipped_sync_or_permission" }));
+    return;
+  }
+  const due = await env.DB.prepare(`SELECT t.id AS task_id,c.id AS source_id,c.gmail_message_id,c.gmail_thread_id,
+      c.to_emails_json,c.subject,c.contact_id,c.company_id,c.occurred_at
+    FROM sales_follow_up_tasks t JOIN sales_communications c ON c.id=t.source_communication_id
+    WHERE t.status='open' AND t.generated_by='gmail_sync' AND t.due_at>=? AND t.due_at<=?
+      AND c.provider='gmail' AND c.direction='sent' AND c.deleted_at IS NULL
+      AND c.contact_id IS NOT NULL AND c.company_id IS NOT NULL
+      AND NOT EXISTS (SELECT 1 FROM sales_gmail_follow_up_drafts d WHERE d.source_communication_id=c.id)
+      AND NOT EXISTS (SELECT 1 FROM sales_gmail_follow_up_drafts prior
+        JOIN sales_communications earlier ON earlier.id=prior.source_communication_id
+        WHERE earlier.gmail_thread_id=c.gmail_thread_id)
+      AND NOT EXISTS (SELECT 1 FROM sales_communications later WHERE later.provider='gmail'
+        AND later.deleted_at IS NULL AND later.company_id=c.company_id AND later.occurred_at>c.occurred_at
+        AND later.direction IN ('sent','received','draft'))
+    ORDER BY t.due_at,t.id LIMIT 5`).bind(startAt, chicagoDay(new Date())).all<Record<string, unknown>>();
+  if (!due.results?.length) return;
+  const { accessToken } = await refreshAccessToken(env);
+  for (const row of due.results) {
+    const sourceId = String(row.source_id), taskId = String(row.task_id);
+    const threadId = String(row.gmail_thread_id ?? "");
+    const recipients = safeJson(row.to_emails_json, []);
+    if (!threadId || !Array.isArray(recipients) || recipients.length !== 1 || typeof recipients[0] !== "string") continue;
+    const recipient = String(recipients[0]).toLowerCase();
+    const linked = await env.DB.prepare(`SELECT 1 FROM sales_contact_emails WHERE contact_id=? AND lower(normalized_email)=? LIMIT 1`)
+      .bind(String(row.contact_id), recipient).all();
+    if (!linked.results?.length) continue;
+    const messageUrl = new URL(`${GMAIL_API}/messages/${encodeURIComponent(String(row.gmail_message_id))}`);
+    messageUrl.searchParams.set("format", "metadata");
+    for (const header of ["From", "To", "Subject", "Message-ID", "References"]) messageUrl.searchParams.append("metadataHeaders", header);
+    const original = await googleRequest<GmailMessage>(accessToken, messageUrl);
+    const headers = getHeaders(original);
+    const messageId = mailHeader(headers.get("message-id") ?? "");
+    const subject = mailHeader(headers.get("subject") ?? "");
+    if (original.threadId !== threadId || !(original.labelIds ?? []).includes("SENT") ||
+        !addressEmails(headers.get("from") ?? "").includes(MAILBOX) ||
+        !addressEmails(headers.get("to") ?? "").includes(recipient) ||
+        !/^<[^<>\s]+>$/.test(messageId) || !subject || subject !== mailHeader(String(row.subject))) continue;
+    // Recheck Gmail itself immediately before drafting, in case a reply or
+    // human-written draft arrived after the last scheduled sync checkpoint.
+    const threadUrl = new URL(`${GMAIL_API}/threads/${encodeURIComponent(threadId)}`);
+    threadUrl.searchParams.set("format", "metadata");
+    const thread = await googleRequest<{ messages?: GmailMessage[] }>(accessToken, threadUrl);
+    const threadMessages = thread.messages ?? [];
+    const originalIndex = threadMessages.findIndex((item) => item.id === original.id);
+    if (originalIndex < 0 || originalIndex !== threadMessages.length - 1) continue;
+    const references = [mailHeader(headers.get("references") ?? ""), messageId].filter(Boolean).join(" ");
+    const body = "Hi,\r\n\r\nI wanted to follow up on my earlier email about a possible partnership with 10K Takes. If this is of interest, I'd be glad to share a few ideas tailored to your team.\r\n\r\nBest,\r\n10K Takes Partnerships\r\n";
+    const raw = [
+      `To: ${recipient}`, `Subject: ${subject}`, `In-Reply-To: ${messageId}`,
+      `References: ${references}`, "MIME-Version: 1.0", "Content-Type: text/plain; charset=UTF-8", "", body,
+    ].join("\r\n");
+    const reserved = await env.DB.prepare(`INSERT OR IGNORE INTO sales_gmail_follow_up_drafts
+      (source_communication_id,task_id,status,created_at,updated_at) VALUES (?,?,'pending',?,?)
+      RETURNING source_communication_id`).bind(sourceId, taskId, new Date().toISOString(), new Date().toISOString()).all();
+    if (!reserved.results?.length) continue;
+    try {
+      const response = await fetch(`${GMAIL_API}/drafts`, {
+        method: "POST", headers: { Authorization: `Bearer ${accessToken}`, "Content-Type": "application/json" },
+        body: JSON.stringify({ message: { threadId, raw: b64url(new TextEncoder().encode(raw)) } }),
+      });
+      if (!response.ok) throw new Error(`Gmail draft API returned HTTP ${response.status}.`);
+      const draft = await response.json() as { id?: string; message?: { id?: string; threadId?: string } };
+      if (!draft.id || draft.message?.threadId !== threadId) throw new Error("Gmail returned an incomplete draft response.");
+      await env.DB.prepare(`UPDATE sales_gmail_follow_up_drafts SET status='created',gmail_draft_id=?,gmail_message_id=?,updated_at=?
+        WHERE source_communication_id=?`).bind(draft.id, draft.message?.id ?? null, new Date().toISOString(), sourceId).run();
+      await env.DB.prepare("UPDATE sales_follow_up_tasks SET title='Review Gmail follow-up draft',updated_at=? WHERE id=? AND status='open'")
+        .bind(new Date().toISOString(), taskId).run();
+      await audit(env, "system:gmail_sync", "gmail_followup_draft_created", { source_id: sourceId, task_id: taskId, draft_id: draft.id });
+    } catch (error) {
+      const reason = error instanceof Error ? error.message.slice(0, 160) : "Gmail draft creation needs review.";
+      await env.DB.prepare(`UPDATE sales_gmail_follow_up_drafts SET status='needs_review',error_summary=?,updated_at=?
+        WHERE source_communication_id=?`).bind(reason, new Date().toISOString(), sourceId).run();
+      await env.DB.prepare(`UPDATE sales_follow_up_tasks SET title='Follow-up draft needs review',
+        notes='Automatic Gmail draft creation could not be confirmed. Check the original thread before taking action.',updated_at=?
+        WHERE id=? AND status='open'`).bind(new Date().toISOString(), taskId).run();
+      await audit(env, "system:gmail_sync", "gmail_followup_draft_needs_review", { source_id: sourceId, task_id: taskId, error: reason });
+    }
   }
 }
 
@@ -645,6 +763,12 @@ export async function scheduledGmailSync(env: GmailEnv): Promise<void> {
       const result = await runGmailSync(env);
       await audit(env, "system:gmail_sync", "gmail_sync_scheduled", { mailbox: MAILBOX, ...result });
       console.log(JSON.stringify({ event: "gmail_sync_cron", outcome: "success", ...result, at: new Date().toISOString() }));
+      try { await scheduledFollowUpDrafts(env); }
+      catch (error) {
+        const reason = error instanceof Error ? error.message.slice(0, 160) : "Follow-up draft preparation failed.";
+        await audit(env, "system:gmail_sync", "gmail_followup_draft_job_failed", { error: reason });
+        console.error(JSON.stringify({ event: "gmail_followup_drafts", outcome: "error", error: reason }));
+      }
     }
     catch (error) {
       const reason = error instanceof Error && /history or message/.test(error.message) ? "Gmail history needs a fresh reconciliation." : error instanceof Error ? error.message.slice(0, 180) : "Gmail synchronization failed.";
