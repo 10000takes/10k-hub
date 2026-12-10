@@ -162,7 +162,6 @@ html.locked #gate{display:flex}
 
 <nav class="tabs subtabs" role="tablist" aria-label="Analytics views">
 <button role="tab" id="tabbtn-main" aria-controls="tab-main" aria-selected="true" data-tab="main">Main Account</button>
-<button role="tab" id="tabbtn-monthly" aria-controls="tab-monthly" aria-selected="false" tabindex="-1" data-tab="monthly">Monthly Performance</button>
 <button role="tab" id="tabbtn-subsidiary" aria-controls="tab-subsidiary" aria-selected="false" tabindex="-1" data-tab="subsidiary">Subsidiary Accounts</button>
 <button role="tab" id="tabbtn-partner" aria-controls="tab-partner" aria-selected="false" tabindex="-1" data-tab="partner">Campaign Tracker</button>
 </nav>
@@ -173,6 +172,14 @@ html.locked #gate{display:flex}
 <div class="analytics-section-body">
 <div class="sub" style="margin-bottom:6px">Followers, views and engagement for the main account on each platform. Views are each platform's own view count, so compare trends, not platforms.</div>
 <div class="plats" id="mainCards"></div>
+</div>
+</details>
+<hr class="section-divider" aria-hidden="true">
+
+<details class="analytics-section" id="monthlyDetails">
+<summary>Monthly Performance</summary>
+<div class="analytics-section-body">
+<div id="monthlyPerformance" class="monthly-performance" aria-live="polite"><p class="sub">Loading monthly performance…</p></div>
 </div>
 </details>
 <hr class="section-divider" aria-hidden="true">
@@ -205,10 +212,6 @@ html.locked #gate{display:flex}
 </div>
 </details>
 <hr class="section-divider" aria-hidden="true">
-</section>
-
-<section role="tabpanel" id="tab-monthly" aria-labelledby="tabbtn-monthly" hidden>
-<div id="monthlyPerformance" class="monthly-performance" aria-live="polite"><p class="sub">Loading monthly performance…</p></div>
 </section>
 
 <section role="tabpanel" id="tab-subsidiary" aria-labelledby="tabbtn-subsidiary" hidden>
@@ -712,12 +715,14 @@ function renderGrowth(){
  s3=[{name:'All subsidiaries',color:'var(--ink)',bold:true,pts:tot(s3.map(s=>s.pts))}].concat(s3);
  [[1,s1,ann],[2,s2,null],[3,s3,null]].forEach(x=>{drawChart(x[0],x[1],x[2]);statsTable(x[0],x[1])})}
 $('sm').onchange=renderGrowth;
-const SECS=['analytics','content-generation','partnerships','merchandise'],SUBS=['main','monthly','subsidiary','partner'];
-const SECNAME={analytics:'Analytics','content-generation':'Content Intelligence',partnerships:'Partnerships',merchandise:'Merchandise'},SUBNAME={main:'Main Account',monthly:'Monthly Performance',subsidiary:'Subsidiary Accounts',partner:'Campaign Tracker'};
+const SECS=['analytics','content-generation','partnerships','merchandise'],SUBS=['main','subsidiary','partner'];
+const SECNAME={analytics:'Analytics','content-generation':'Content Intelligence',partnerships:'Partnerships',merchandise:'Merchandise'},SUBNAME={main:'Main Account',subsidiary:'Subsidiary Accounts',partner:'Campaign Tracker'};
 let lastSub='main';
 function route(){let [sec,sub]=location.hash.slice(1).split('/');
  if(sec==='sales')sec='partnerships'; // keep earlier Sales tab links working
+ if(sec==='monthly'){sec='analytics';sub='monthly'}
  if(SUBS.includes(sec)){sub=sec;sec='analytics'}      // old bookmarks like #subsidiary still work
+ if(sub==='monthly'){sub='main';$('monthlyDetails').open=true} // keep old Monthly Performance links working
  if(!SECS.includes(sec))sec='analytics';if(!SUBS.includes(sub))sub=lastSub;lastSub=sub;
  SECS.forEach(x=>{const on=x===sec,b=$('secbtn-'+x);$('sec-'+x).hidden=!on;b.setAttribute('aria-selected',on?'true':'false');b.tabIndex=on?0:-1});
  SUBS.forEach(x=>{const on=x===sub,b=$('tabbtn-'+x);$('tab-'+x).hidden=!on;b.setAttribute('aria-selected',on?'true':'false');b.tabIndex=on?0:-1});

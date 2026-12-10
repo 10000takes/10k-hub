@@ -19,6 +19,8 @@
 		}
 	},
 	"vars": {
+		"GMAIL_FOLLOWUP_DRAFTS_ENABLED": "true",
+		"GMAIL_FOLLOWUP_DRAFTS_START_AT": "2026-12-10",
 		"PUBLIC_READ_ORIGIN": "https://10000takes.github.io",
 		"MCP_ENVIRONMENT": "production",
 		"MCP_SERVICE_NAME": "10K Hub CRM — Production",
