@@ -45,6 +45,15 @@ class YouTubeDailyTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "duplicate"):
             youtube.parse_rows([["2026-12-07", 1, 1, 1, 1, 1]] * 2, start, end)
 
+    def test_signed_daily_corrections_are_preserved_and_malformed_values_rejected(self):
+        day = date(2026, 5, 29)
+        rows = youtube.parse_rows([["2026-05-29", -2, -1, 0, 0, 3]], day, day)
+        self.assertEqual([row[-1] for row in rows], ["-2", "-1", "-3"])
+        with self.assertRaisesRegex(RuntimeError, "likes count on 2026-05-29"):
+            youtube.parse_rows([["2026-05-29", 1, None, 0, 0, 0]], day, day)
+        with self.assertRaisesRegex(RuntimeError, "views count on 2026-05-29"):
+            youtube.parse_rows([["2026-05-29", float("nan"), 0, 0, 0, 0]], day, day)
+
     def test_incremental_refresh_revisits_recent_two_weeks(self):
         rows = [["2026-12-07", "10K Takes", "YouTube", "views_daily", "1"]]
         self.assertEqual(youtube.start_date(rows, date(2026, 12, 8)), date(2026, 11, 23))

@@ -8,6 +8,7 @@ never derives daily activity from lifetime video counters.
 import argparse
 import csv
 import json
+import math
 import os
 import sys
 import urllib.error
@@ -96,9 +97,13 @@ def parse_rows(raw, start, end):
             raise RuntimeError("Unexpected or duplicate YouTube Analytics date: {}".format(day))
         seen.add(day)
         numbers = []
-        for value in item[1:]:
-            if isinstance(value, bool) or not isinstance(value, (int, float)) or value < 0 or int(value) != value:
-                raise RuntimeError("Invalid YouTube Analytics count on {}".format(day))
+        for metric, value in zip(METRICS, item[1:]):
+            # Preserve signed daily corrections from Analytics instead of
+            # dropping the entire report. Net subscriber growth is signed too.
+            if (isinstance(value, bool) or not isinstance(value, (int, float))
+                    or not math.isfinite(value) or int(value) != value):
+                raise RuntimeError("Invalid YouTube Analytics {} count on {}: {!r}".format(
+                    metric, day, value))
             numbers.append(int(value))
         views, likes, comments, gained, lost = numbers
         out.extend([[day.isoformat(), ACCOUNT, PLATFORM, "views_daily", str(views)],
