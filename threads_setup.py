@@ -2,18 +2,25 @@
 """
 Threads token helper. Run on YOUR computer, not in GitHub.
 
-  python3 threads_setup.py exchange 'SHORT_LIVED_TOKEN'
+  python3 threads_setup.py exchange
       Swaps the 1-hour token from the Threads token generator for a 60-day
-      token. Needs THREADS_APP_SECRET set (the Threads app secret, not the
-      Facebook app secret).
+      token. Prompts for the short-lived token and Threads app secret without
+      displaying them. THREADS_APP_SECRET may also be set in the environment.
 
-  python3 threads_setup.py refresh 'LONG_LIVED_TOKEN'
+  python3 threads_setup.py refresh
       Extends a still-valid 60-day token for another 60 days. The token must
-      be at least 24 hours old. Do this about every 50 days.
+      be at least 24 hours old. Do this about every 50 days. Prompts for the
+      token without displaying it.
 
-Always wrap the token in SINGLE quotes. Prints the new token; save it as the
-GitHub secret for that account. Never share it.
+  python3 threads_setup.py verify
+      Read-only check that the token works and belongs to the expected Threads
+      account. Prompts without displaying the token; does not print it.
+
+For compatibility, a token may still be supplied as an argument, though that
+can expose it in shell history. Prints the new token; save it as the GitHub
+secret for that account. Never share it.
 """
+from getpass import getpass
 import json
 import os
 import sys
@@ -35,13 +42,23 @@ def get(url, params, secrets):
 
 
 def main():
-    if len(sys.argv) < 3 or sys.argv[1] not in ("exchange", "refresh"):
+    if len(sys.argv) < 2 or len(sys.argv) > 3 or sys.argv[1] not in ("exchange", "refresh", "verify"):
         sys.exit(__doc__)
-    token = sys.argv[2].strip()
+    token = (sys.argv[2] if len(sys.argv) == 3 else
+             getpass("Paste Threads access token: ")).strip()
+    if not token:
+        sys.exit("No Threads access token provided.")
+    if sys.argv[1] == "verify":
+        data = get("https://graph.threads.net/v1.0/me",
+                   {"fields": "id,username", "access_token": token}, [token])
+        print("Threads account: @{} (ID {})".format(data.get("username", "unknown"),
+                                                   data.get("id", "unknown")))
+        return
     if sys.argv[1] == "exchange":
-        secret = os.environ.get("THREADS_APP_SECRET", "").strip()
+        secret = (os.environ.get("THREADS_APP_SECRET", "") or
+                  getpass("Paste Threads App Secret: ")).strip()
         if not secret:
-            sys.exit("Set THREADS_APP_SECRET first.")
+            sys.exit("No Threads App Secret provided.")
         data = get("https://graph.threads.net/access_token",
                    {"grant_type": "th_exchange_token", "client_secret": secret,
                     "access_token": token}, [token, secret])
