@@ -8,6 +8,7 @@ API and saves a dated row to followers.csv:  date,account,platform,followers
 It also records views and engagement for the last 7 days in metrics.csv
 (date,account,platform,metric,value) for the dashboard's performance section.
 Engagements = likes + replies + reposts + quotes.
+For the main account, it also saves completed-day views and engagements.
  
 Each account needs a long-lived Threads access token stored as a GitHub secret
 (variable names in ACCOUNTS). Accounts whose variable is empty are skipped, so
@@ -24,7 +25,8 @@ import urllib.error
 import urllib.parse
 import time
 import urllib.request
-from datetime import date
+from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
  
 ACCOUNTS = {
     "10K Takes": "THREADS_ACCESS_TOKEN_10K_TAKES",
@@ -85,6 +87,29 @@ def week_metrics(token):
     for name in ("likes", "replies", "reposts", "quotes"):
         engagements += metric_total(token, name, since, until)
     return views, engagements
+
+
+def completed_day_metrics(token, today):
+    """Use a single completed provider date range, never a rolling total."""
+    yesterday = today - timedelta(days=1)
+    since = int(datetime.combine(yesterday, datetime.min.time(), ZoneInfo("America/Chicago")).timestamp())
+    until = int(datetime.combine(today, datetime.min.time(), ZoneInfo("America/Chicago")).timestamp())
+    names = ("views", "likes", "replies", "reposts", "quotes")
+    values = {}
+    for name in names:
+        data = get("/threads_insights", {"metric": name, "since": since, "until": until}, token)
+        item = next((x for x in data.get("data", []) if x.get("name") == name), None)
+        if item is None:
+            raise RuntimeError("No {} insight for completed day {}".format(name, yesterday))
+        if "total_value" in item:
+            value = item["total_value"].get("value")
+        else:
+            points = item.get("values") or []
+            value = points[-1].get("value") if len(points) == 1 else None
+        if not isinstance(value, (int, float)) or isinstance(value, bool):
+            raise RuntimeError("No numeric {} insight for completed day {}".format(name, yesterday))
+        values[name] = int(value)
+    return yesterday.isoformat(), values["views"], sum(values[n] for n in names[1:])
  
  
 def save_metric_rows(new_rows):
@@ -116,7 +141,8 @@ def save_rows(new_rows):
  
  
 def main():
-    today, new_rows, metric_rows, failed = date.today().isoformat(), [], [], []
+    today_date = datetime.now(ZoneInfo("America/Chicago")).date()
+    today, new_rows, metric_rows, failed = today_date.isoformat(), [], [], []
     for account, var in ACCOUNTS.items():
         token = os.environ.get(var, "").strip()
         if not token:
@@ -138,6 +164,14 @@ def main():
             print("   last 7 days: {:,} views, {:,} engagements".format(views, engagements))
         except RuntimeError as e:
             print("::warning::{} views/engagement not saved: {}".format(account, e))
+        if account == "10K Takes":
+            try:
+                day, views, engagements = completed_day_metrics(token, today_date)
+                metric_rows += [[day, account, PLATFORM, "views_daily", str(views)],
+                                [day, account, PLATFORM, "engagements_daily", str(engagements)]]
+                print("   {} completed day: {:,} views, {:,} engagements".format(day, views, engagements))
+            except RuntimeError as e:
+                print("::warning::{} completed-day insights not saved: {}".format(account, e))
     if new_rows:
         save_rows(new_rows)
     if metric_rows:

@@ -2,10 +2,12 @@
 """
 10K Takes: Facebook Page views and engagement collector (main Page).
 
-Saves two rows to metrics.csv (date,account,platform,metric,value):
-  views_7d         Page media views over the last 7 days (Meta's replacement
-                   for the retired "impressions" metric)
+Saves rolling summary and dated daily rows to metrics.csv:
+  views_7d         Page media views over the last 7 completed days;
+                   distinct from Page impressions
   engagements_7d   post engagements over the last 7 days
+  views_daily / engagements_daily  provider-reported completed days
+  impressions_daily  Page impressions if this account/API version exposes them
 
 Needs FACEBOOK_PAGE_ID and FACEBOOK_PAGE_TOKEN (same secrets as the follower
 script). The token must carry the read_insights permission.
@@ -15,23 +17,25 @@ import csv
 import json
 import os
 import sys
-import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from datetime import date
+from datetime import date, datetime, timedelta
+from zoneinfo import ZoneInfo
 
 GRAPH_VERSION = "v26.0"
 ACCOUNT = "10K Takes"
 PLATFORM = "Facebook"
 OUT = "metrics.csv"
 HEADER = ["date", "account", "platform", "metric", "value"]
-METRICS = {"views_7d": "page_media_view", "engagements_7d": "page_post_engagements"}
+METRICS = {"views_7d": "page_media_view", "engagements_7d": "page_post_engagements",
+           "impressions_7d": "page_impressions"}
 
 
-def week_total(page_id, token, metric):
-    until = int(time.time())
-    since = until - 7 * 86400
+def week_series(page_id, token, metric, today=None):
+    today = today or datetime.now(ZoneInfo("America/Chicago")).date()
+    until = today.isoformat()
+    since = (today - timedelta(days=7)).isoformat()
     url = "https://graph.facebook.com/{}/{}/insights?".format(GRAPH_VERSION, page_id) + \
         urllib.parse.urlencode({"metric": metric, "period": "day", "since": since, "until": until})
     req = urllib.request.Request(url, headers={"Authorization": "Bearer " + token})
@@ -44,7 +48,22 @@ def week_total(page_id, token, metric):
         raise RuntimeError("{} unreachable: {}".format(metric, e.reason))
     for item in data.get("data", []):
         if item.get("name") == metric:
-            return sum(int(v.get("value") or 0) for v in item.get("values", []) if isinstance(v.get("value"), (int, float)))
+            daily = []
+            for point in item.get("values", []):
+                value, end_time = point.get("value"), point.get("end_time")
+                if not isinstance(value, (int, float)) or isinstance(value, bool) or not end_time:
+                    continue
+                # A daily insight's end_time is the exclusive end of its day.
+                try:
+                    end_day = date.fromisoformat(end_time[:10])
+                except ValueError:
+                    continue
+                day = end_day - timedelta(days=1)
+                if today - timedelta(days=7) <= day < today:
+                    daily.append((day.isoformat(), int(value)))
+            if not daily:
+                raise RuntimeError("{} returned no dated completed-day values".format(metric))
+            return daily
     raise RuntimeError("{} returned no data: {}".format(metric, json.dumps(data)[:200]))
 
 
@@ -67,16 +86,19 @@ def main():
     token = os.environ.get("FACEBOOK_PAGE_TOKEN", "").strip()
     if not page_id or not token:
         sys.exit("Set FACEBOOK_PAGE_ID and FACEBOOK_PAGE_TOKEN first.")
-    today, rows, failed = date.today().isoformat(), [], []
+    today, rows, failed = datetime.now(ZoneInfo("America/Chicago")).date(), [], []
     for name, metric in METRICS.items():
         try:
-            value = week_total(page_id, token, metric)
+            daily = week_series(page_id, token, metric, today)
         except RuntimeError as e:
-            failed.append(name)
+            if name != "impressions_7d":
+                failed.append(name)
             print("::warning::{}".format(e))
             continue
-        rows.append([today, ACCOUNT, PLATFORM, name, str(value)])
-        print("{} | {} | {} | {}={:,}".format(today, ACCOUNT, PLATFORM, name, value))
+        value = sum(v for _, v in daily)
+        rows.append([today.isoformat(), ACCOUNT, PLATFORM, name, str(value)])
+        rows.extend([[day, ACCOUNT, PLATFORM, name.replace("_7d", "_daily"), str(v)] for day, v in daily])
+        print("{} | {} | {} | {}={:,}; {} completed days".format(today, ACCOUNT, PLATFORM, name, value, len(daily)))
     if rows:
         save(rows)
     if failed:
