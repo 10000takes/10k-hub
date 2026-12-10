@@ -74,22 +74,16 @@ def week_total(ig_id, token, metric):
 
 
 def completed_daily(ig_id, token, metric, today):
-    item = insights(ig_id, token, metric, "time_series",
-                    (today - timedelta(days=7)).isoformat(), today.isoformat())
     daily = []
-    for point in item.get("values", []):
-        value, end_time = point.get("value"), point.get("end_time")
-        if not isinstance(value, (int, float)) or isinstance(value, bool) or not end_time:
-            continue
-        try:
-            end_day = date.fromisoformat(end_time[:10])
-        except ValueError:
-            continue
-        day = end_day - timedelta(days=1)
-        if today - timedelta(days=7) <= day < today:
-            daily.append((day.isoformat(), int(value)))
-    if not daily:
-        raise RuntimeError("{} returned no dated completed-day values".format(metric))
+    for days_ago in range(7, 0, -1):
+        day = today - timedelta(days=days_ago)
+        item = insights(ig_id, token, metric, "total_value",
+                        day.isoformat(), (day + timedelta(days=1)).isoformat())
+        total = item.get("total_value")
+        value = total.get("value") if isinstance(total, dict) else None
+        if not isinstance(value, (int, float)) or isinstance(value, bool):
+            raise RuntimeError("{} returned no numeric total for completed day {}".format(metric, day))
+        daily.append((day.isoformat(), int(value)))
     return daily
 
 

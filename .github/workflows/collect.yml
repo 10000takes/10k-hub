@@ -10,6 +10,7 @@ on:
     paths:
       - posts.csv
       - collect_posts.py
+      - collect_instagram_metrics.py
       - campaign_common.py
       - .github/workflows/collect.yml
   workflow_dispatch:        # lets you run it by hand from the Actions tab
