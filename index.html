@@ -5,7 +5,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/sales-pipeline.css">
 <link rel="stylesheet" href="assets/content-intelligence.css">
-<link rel="stylesheet" href="assets/monthly-performance.css">
+<link rel="stylesheet" href="assets/monthly-performance.css?v=20261211-accuracy">
 <style>
 :root{--bg:#eef1f4;--panel:#fff;--ink:#15202b;--mute:#5d6b79;--line:#d9e0e6;--acc:#1d5c48;--up:#17794f;--down:#b3382c;--chip:#e4ebf0;--link:#b42318;--link-hover:#8f1d14;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -1188,4 +1188,4 @@ fetch('metrics.csv?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():Prom
 fetch('history.csv?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():Promise.reject()).then(t=>{
  const names=new Set(AC.map(a=>a.n));
  HIST=t.split(/\r?\n/).slice(1).map(l=>l.split(',')).filter(c=>c.length>=5&&names.has(c[1].trim())).map(c=>({d:c[0].trim(),a:c[1].trim(),p:c[2].trim(),m:c[3].trim(),v:Number(c[4])})).filter(r=>isFinite(r.v));renderGrowth();window.renderMonthlyPerformance?.()}).catch(()=>{$('histNote').textContent='history.csv has not loaded yet.';window.renderMonthlyPerformance?.()});
-</script><script src="assets/monthly-performance.js"></script></body></html>
+</script><script src="assets/monthly-performance.js?v=20261211-accuracy"></script></body></html>
