@@ -19,6 +19,13 @@ test('MTD uses latest snapshot and remains partial',()=>{
  assert.equal(x.cells['2026-12'].Facebook.followers.value,3);
  assert.equal(x.totals['2026-12'].followers.complete,false);
 });
+test('current month shows observed follower change when prior boundary is missing',()=>{
+ const x=aggregate([f('2026-11-29','X/Twitter',46355),f('2026-12-01','X/Twitter',46389),f('2026-12-10','X/Twitter',46506)],[],[],'2026-12-10');
+ assert.equal(x.cells['2026-12']['X/Twitter'].followers.value,117);
+ assert.equal(x.cells['2026-12']['X/Twitter'].followers.complete,false);
+ assert.match(x.cells['2026-12']['X/Twitter'].followers.note,/2026-12-01 to 2026-12-10 only/);
+ assert.match(x.cells['2026-12']['X/Twitter'].followers.note,/earlier growth is excluded/);
+});
 test('calendar month math handles leap year and year rollover',()=>{
  assert.equal(monthEnd('2024-02'),'2024-02-29');
  assert.equal(previous('2027-01'),'2026-12');
@@ -33,9 +40,21 @@ test('daily increments, missing days, cumulative reset, rolling windows',()=>{
 test('views are shown separately from impressions and do not sum rolling windows',()=>{
  const x=aggregate([], [v('2026-12-01','Facebook','views_daily',12),v('2026-12-02','Facebook','views_daily',8),v('2026-12-02','Facebook','views_7d',90)],[],'2026-12-09');
  assert.equal(x.cells['2026-12'].Facebook.views.value,20);
+ assert.equal(x.cells['2026-12'].Facebook.views.through,'2026-12-02');
  assert.equal(x.cells['2026-12'].Facebook.impressions.value,null);
  assert.equal(x.cells['2026-12'].Facebook.views.complete,false);
+ assert.deepEqual([x.totals['2026-12'].views.covered,x.totals['2026-12'].views.total],[1,1]);
  assert.match(csv(x,['2026-12']),/"Views"/);
+});
+test('partial totals expose contributing platforms and their different data dates',()=>{
+ const x=aggregate([f('2026-11-30','Facebook',100),f('2026-12-10','Facebook',105)],
+ [v('2026-12-10','Facebook','views_daily',20),v('2026-12-08','YouTube','views_daily',7),v('2026-12-10','TikTok','views_7d',400)],[],'2026-12-11');
+ assert.equal(x.totals['2026-12'].views.value,27);
+ assert.equal(x.totals['2026-12'].views.covered,2);
+ assert.equal(x.totals['2026-12'].views.total,3);
+ assert.equal(x.totals['2026-12'].views.firstThrough,'2026-12-08');
+ assert.equal(x.totals['2026-12'].views.lastThrough,'2026-12-10');
+ assert.equal(x.cells['2026-12'].TikTok.views.value,null);
 });
 test('YouTube daily metrics are Pacific-period partial and override rounded lifetime counters',()=>{
  const x=aggregate([f('2026-11-30','YouTube',1000),f('2026-12-09','YouTube',1000)],
