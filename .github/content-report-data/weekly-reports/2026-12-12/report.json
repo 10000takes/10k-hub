@@ -1,0 +1,320 @@
+{
+  "report_date": "2026-12-12",
+  "generated_at": "2026-12-12T01:20:33.732730-06:00",
+  "window": {
+    "start": "2026-12-05",
+    "end_exclusive": "2026-12-12",
+    "previous_start": "2026-11-28",
+    "previous_end_exclusive": "2026-12-05"
+  },
+  "follower_window": {
+    "start": "2026-12-05",
+    "end": "2026-12-12"
+  },
+  "main_followers": {
+    "platforms": {
+      "Facebook": {
+        "gained": null,
+        "coverage": 0,
+        "expected": 1
+      },
+      "Instagram": {
+        "gained": null,
+        "coverage": 0,
+        "expected": 1
+      },
+      "TikTok": {
+        "gained": null,
+        "coverage": 0,
+        "expected": 1
+      },
+      "Threads": {
+        "gained": null,
+        "coverage": 0,
+        "expected": 1
+      },
+      "X/Twitter": {
+        "gained": 136,
+        "coverage": 1,
+        "expected": 1
+      },
+      "YouTube": {
+        "gained": null,
+        "coverage": 0,
+        "expected": 1
+      }
+    },
+    "total": null,
+    "partial_total": 136,
+    "complete": false,
+    "observed_pairs": 1,
+    "expected_pairs": 6
+  },
+  "subsidiary_followers": {
+    "platforms": {
+      "Facebook": {
+        "gained": null,
+        "coverage": 0,
+        "expected": 5
+      },
+      "Instagram": {
+        "gained": null,
+        "coverage": 0,
+        "expected": 5
+      },
+      "TikTok": {
+        "gained": null,
+        "coverage": 0,
+        "expected": 5
+      },
+      "Threads": {
+        "gained": null,
+        "coverage": 0,
+        "expected": 5
+      },
+      "X/Twitter": {
+        "gained": null,
+        "coverage": 0,
+        "expected": 5
+      }
+    },
+    "total": null,
+    "partial_total": null,
+    "complete": false,
+    "observed_pairs": 0,
+    "expected_pairs": 25
+  },
+  "subsidiaries_by_account": [
+    {
+      "account": "Wild Takes",
+      "platforms": {
+        "Facebook": null,
+        "Instagram": null,
+        "TikTok": null,
+        "Threads": null,
+        "X/Twitter": null
+      },
+      "total": null,
+      "partial_total": null,
+      "coverage": 0,
+      "expected": 5,
+      "complete": false
+    },
+    {
+      "account": "10K Howls",
+      "platforms": {
+        "Facebook": null,
+        "Instagram": null,
+        "TikTok": null,
+        "Threads": null,
+        "X/Twitter": null
+      },
+      "total": null,
+      "partial_total": null,
+      "coverage": 0,
+      "expected": 5,
+      "complete": false
+    },
+    {
+      "account": "State of Skol",
+      "platforms": {
+        "Facebook": null,
+        "Instagram": null,
+        "TikTok": null,
+        "Threads": null,
+        "X/Twitter": null
+      },
+      "total": null,
+      "partial_total": null,
+      "coverage": 0,
+      "expected": 5,
+      "complete": false
+    },
+    {
+      "account": "The Underline",
+      "platforms": {
+        "Facebook": null,
+        "Instagram": null,
+        "TikTok": null,
+        "Threads": null,
+        "X/Twitter": null
+      },
+      "total": null,
+      "partial_total": null,
+      "coverage": 0,
+      "expected": 5,
+      "complete": false
+    },
+    {
+      "account": "Captain's Patch",
+      "platforms": {
+        "Facebook": null,
+        "Instagram": null,
+        "TikTok": null,
+        "Threads": null,
+        "X/Twitter": null
+      },
+      "total": null,
+      "partial_total": null,
+      "coverage": 0,
+      "expected": 5,
+      "complete": false
+    }
+  ],
+  "latest_x_followers": {
+    "10K Howls": {
+      "followers": 2400,
+      "date": "2026-12-12"
+    },
+    "10K Takes": {
+      "followers": 46552,
+      "date": "2026-12-12"
+    },
+    "Captain's Patch": {
+      "followers": 3177,
+      "date": "2026-12-12"
+    },
+    "State of Skol": {
+      "followers": 2216,
+      "date": "2026-12-12"
+    },
+    "The Underline": {
+      "followers": 639,
+      "date": "2026-12-12"
+    },
+    "Wild Takes": {
+      "followers": 8547,
+      "date": "2026-12-12"
+    }
+  },
+  "impressions": {
+    "platforms": [
+      {
+        "platform": "Facebook",
+        "measure": "views",
+        "current": 1723059,
+        "previous": 969905,
+        "current_date": "2026-12-11",
+        "previous_date": "2026-12-04",
+        "change": 753154,
+        "change_pct": "+77.7%"
+      },
+      {
+        "platform": "Instagram",
+        "measure": "views",
+        "current": 830177,
+        "previous": 563071,
+        "current_date": "2026-12-11",
+        "previous_date": "2026-12-04",
+        "change": 267106,
+        "change_pct": "+47.4%"
+      },
+      {
+        "platform": "TikTok",
+        "measure": "views",
+        "current": 683781,
+        "previous": 121635,
+        "current_date": "2026-12-11",
+        "previous_date": "2026-12-04",
+        "change": 562146,
+        "change_pct": "+462.2%"
+      },
+      {
+        "platform": "Threads",
+        "measure": "views",
+        "current": 7117,
+        "previous": 8047,
+        "current_date": "2026-12-11",
+        "previous_date": "2026-12-04",
+        "change": -930,
+        "change_pct": "-11.6%"
+      },
+      {
+        "platform": "X/Twitter",
+        "measure": "impressions",
+        "current": 823121,
+        "previous": null,
+        "current_date": "2026-12-12",
+        "previous_date": "2026-12-05",
+        "change": null,
+        "change_pct": "Unavailable"
+      },
+      {
+        "platform": "YouTube",
+        "measure": "views",
+        "current": 137581,
+        "previous": 122118,
+        "current_date": "2026-12-11",
+        "previous_date": "2026-12-04",
+        "change": 15463,
+        "change_pct": "+12.7%"
+      }
+    ],
+    "current_total": 4204836,
+    "previous_total": 1784776,
+    "comparable_current_total": 3381715,
+    "comparable_previous_total": 1784776,
+    "change": 1596939,
+    "change_pct": "+89.5%",
+    "coverage": 5,
+    "expected_platforms": 6,
+    "current_dates": [
+      "2026-12-11"
+    ],
+    "missing_platforms": [
+      "X/Twitter"
+    ]
+  },
+  "top_posts": [
+    {
+      "platform": "TikTok",
+      "url": "https://tiktok.com/@10ktakes/video/7717089659657981198",
+      "title": "@Bossman_10K lost a bet, so he had to stay at the Mall of America from open to close with a few rules... #mallofamerica #minnesota #chall...",
+      "format": "Video",
+      "published": "Dec 8",
+      "captured": "2026-12-12",
+      "exposure": 588913,
+      "measure": "views"
+    },
+    {
+      "platform": "Facebook",
+      "url": "https://facebook.com/reel/4663373693905392",
+      "title": "Updated NFC North Standings... #minnesotavikings #nfcnorth #nflmemes",
+      "format": "Video",
+      "published": "Dec 9",
+      "captured": "2026-12-12",
+      "exposure": 358270,
+      "measure": "views"
+    },
+    {
+      "platform": "Facebook",
+      "url": "https://facebook.com/reel/4422079051419475",
+      "title": "You cannot be hitting the SKOL chant down 16 in the 4th quarter #minnesotavikings #skol #nfl",
+      "format": "Video",
+      "published": "Dec 7",
+      "captured": "2026-12-12",
+      "exposure": 120790,
+      "measure": "views"
+    },
+    {
+      "platform": "YouTube",
+      "url": "https://youtube.com/watch?v=Lk5iaqJS9Qw",
+      "title": "This pass from Kirk Cousins to Justin Jefferson",
+      "format": "Short",
+      "published": "Dec 7",
+      "captured": "2026-12-12",
+      "exposure": 83593,
+      "measure": "views"
+    },
+    {
+      "platform": "Facebook",
+      "url": "https://facebook.com/reel/1750384296757577",
+      "title": "Is JJ McCarthy one of the dumbest Vikings players of all time? Mike Silvers report today puts him high on the list #minnesotavikings...",
+      "format": "Video",
+      "published": "Dec 11",
+      "captured": "2026-12-12",
+      "exposure": 60315,
+      "measure": "views"
+    }
+  ]
+}
