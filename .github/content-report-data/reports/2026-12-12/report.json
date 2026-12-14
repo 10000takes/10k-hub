@@ -1,0 +1,868 @@
+{
+  "reporting_date": "2026-12-12",
+  "performance_date": "2026-12-11",
+  "generated_at": "2026-12-12T00:14:02.781110-06:00",
+  "timezone": "America/Chicago",
+  "window": {
+    "reporting_start": "2026-12-11T00:00:00-06:00",
+    "reporting_end_exclusive": "2026-12-12T00:00:00-06:00",
+    "start_capture": null,
+    "end_capture": null,
+    "capture_age_hours": null,
+    "freshness": "stale",
+    "captured_platforms": [],
+    "missing_platforms": [
+      "Instagram",
+      "Facebook",
+      "TikTok",
+      "X/Twitter",
+      "YouTube",
+      "Threads"
+    ]
+  },
+  "publication_cohort_count": 0,
+  "covered_platform_count": 0,
+  "covered_platforms": [],
+  "all_account_impressions": null,
+  "score": null,
+  "platforms": [
+    {
+      "platform": "Instagram",
+      "measure": "views",
+      "observed": null,
+      "baseline": null,
+      "delta_percent": null,
+      "baseline_days": 0,
+      "posts_measured": 0,
+      "signal": "No matching post counters in both snapshots"
+    },
+    {
+      "platform": "Facebook",
+      "measure": "views",
+      "observed": null,
+      "baseline": null,
+      "delta_percent": null,
+      "baseline_days": 0,
+      "posts_measured": 0,
+      "signal": "No matching post counters in both snapshots"
+    },
+    {
+      "platform": "TikTok",
+      "measure": "views",
+      "observed": null,
+      "baseline": null,
+      "delta_percent": null,
+      "baseline_days": 0,
+      "posts_measured": 0,
+      "signal": "No matching post counters in both snapshots"
+    },
+    {
+      "platform": "X/Twitter",
+      "measure": "impressions",
+      "observed": null,
+      "baseline": null,
+      "delta_percent": null,
+      "baseline_days": 0,
+      "posts_measured": 0,
+      "signal": "No matching post counters in both snapshots"
+    },
+    {
+      "platform": "YouTube",
+      "measure": "views",
+      "observed": null,
+      "baseline": null,
+      "delta_percent": null,
+      "baseline_days": 0,
+      "posts_measured": 0,
+      "signal": "No matching post counters in both snapshots"
+    },
+    {
+      "platform": "Threads",
+      "measure": "views",
+      "observed": null,
+      "baseline": null,
+      "delta_percent": null,
+      "baseline_days": 0,
+      "posts_measured": 0,
+      "signal": "No matching post counters in both snapshots"
+    }
+  ],
+  "publication_cohort": [],
+  "publication_cohort_total": 0,
+  "measurement_notes": [
+    "One or both midnight snapshots are missing; daily activity cannot be measured yet.",
+    "Collectors sample posts shortly after midnight. Reported changes are capture-to-capture deltas; counters may include a short collection delay around midnight.",
+    "The post feed covers a limited recent-post set (up to each platform collector's API limit and roughly 30 days). It does not include older posts, so an all-post account impression total is unavailable.",
+    "Views and X impressions are different platform measures and are compared only within their platform.",
+    "Platform baselines require at least 7 valid historical daily comparisons; missing or stale days are not counted as zero."
+  ],
+  "performance": {
+    "posts_analyzed": 0,
+    "views_total": null,
+    "benchmarked": 0,
+    "above": 0,
+    "below": 0,
+    "at": 0,
+    "unbenchmarked": 0,
+    "above_pct": null,
+    "below_pct": null,
+    "platforms": [
+      {
+        "platform": "Instagram",
+        "posts": 0,
+        "relative": null
+      },
+      {
+        "platform": "Facebook",
+        "posts": 0,
+        "relative": null
+      },
+      {
+        "platform": "TikTok",
+        "posts": 0,
+        "relative": null
+      },
+      {
+        "platform": "X/Twitter",
+        "posts": 0,
+        "relative": null
+      },
+      {
+        "platform": "YouTube",
+        "posts": 0,
+        "relative": null
+      },
+      {
+        "platform": "Threads",
+        "posts": 0,
+        "relative": null
+      }
+    ],
+    "top_posts": [],
+    "top_concepts": [],
+    "below_posts": [],
+    "concept_groups": [],
+    "cross_platform_wins": [],
+    "worked": "No posts had enough comparable benchmark data to identify a reliable winner.",
+    "needs_improvement": "No posts had enough comparable benchmark data to identify a reliable underperformer.",
+    "actions": [
+      {
+        "type": "Experiment",
+        "text": "Test one fan-debate graphic against a short skit using a fresh, source-verified Minnesota story; record both at the same post age.",
+        "url": ""
+      },
+      {
+        "type": "Investigate",
+        "text": "No clear negative pattern supports an underperformance investigation; keep capturing post age, topic, and paid status for better comparisons.",
+        "url": ""
+      }
+    ],
+    "capture_at": "2026-12-12T07:00:00-06:00",
+    "all_posts": [],
+    "snapshot_policy": {
+      "age_checkpoints_hours": [
+        1,
+        3,
+        6,
+        12,
+        24,
+        48,
+        168
+      ],
+      "age_tolerances_hours": {
+        "1": 0.5,
+        "3": 1,
+        "6": 1.5,
+        "12": 2,
+        "24": 6,
+        "48": 8,
+        "168": 24
+      },
+      "minimum_age_matched_peers": 3,
+      "observation_source": "actual stored collection timestamps; no interpolated observations"
+    },
+    "method_note": "Use the nearest supported age checkpoint with its stated tolerance and at least 3 distinct prior posts. If fewer than 3 peers exist, legacy lifetime views/day is only an exploratory, not age-matched, reference. Posts younger than 24 hours are preliminary. Results do not prove causation."
+  },
+  "collection_audit": {
+    "performance_date": "2026-12-11",
+    "timezone": "America/Chicago",
+    "platforms": {
+      "Instagram": {
+        "total_api_rows_retrieved": null,
+        "unique_posts_retrieved": null,
+        "previously_stored_posts_available": 0,
+        "posts_published_yesterday": 0,
+        "posts_included_in_report": 0,
+        "posts_with_usable_performance_metrics": 0,
+        "posts_with_valid_historical_comparisons": 0,
+        "earliest_retrieved_publication_timestamp": null,
+        "latest_retrieved_publication_timestamp": null,
+        "collection_started_at": null,
+        "collection_completed_at": null,
+        "collection_age_hours_at_report": null,
+        "materially_stale": true,
+        "collector_cap_reached": null,
+        "requested_date_boundary_reached": null,
+        "coverage_status": "Unknown",
+        "coverage_reason": "No collector evidence was available for this report run"
+      },
+      "Facebook": {
+        "total_api_rows_retrieved": null,
+        "unique_posts_retrieved": null,
+        "previously_stored_posts_available": 0,
+        "posts_published_yesterday": 0,
+        "posts_included_in_report": 0,
+        "posts_with_usable_performance_metrics": 0,
+        "posts_with_valid_historical_comparisons": 0,
+        "earliest_retrieved_publication_timestamp": null,
+        "latest_retrieved_publication_timestamp": null,
+        "collection_started_at": null,
+        "collection_completed_at": null,
+        "collection_age_hours_at_report": null,
+        "materially_stale": true,
+        "collector_cap_reached": null,
+        "requested_date_boundary_reached": null,
+        "coverage_status": "Unknown",
+        "coverage_reason": "No collector evidence was available for this report run"
+      },
+      "TikTok": {
+        "total_api_rows_retrieved": null,
+        "unique_posts_retrieved": null,
+        "previously_stored_posts_available": 0,
+        "posts_published_yesterday": 0,
+        "posts_included_in_report": 0,
+        "posts_with_usable_performance_metrics": 0,
+        "posts_with_valid_historical_comparisons": 0,
+        "earliest_retrieved_publication_timestamp": null,
+        "latest_retrieved_publication_timestamp": null,
+        "collection_started_at": null,
+        "collection_completed_at": null,
+        "collection_age_hours_at_report": null,
+        "materially_stale": true,
+        "collector_cap_reached": null,
+        "requested_date_boundary_reached": null,
+        "coverage_status": "Unknown",
+        "coverage_reason": "No collector evidence was available for this report run"
+      },
+      "X/Twitter": {
+        "total_api_rows_retrieved": null,
+        "unique_posts_retrieved": null,
+        "previously_stored_posts_available": 0,
+        "posts_published_yesterday": 0,
+        "posts_included_in_report": 0,
+        "posts_with_usable_performance_metrics": 0,
+        "posts_with_valid_historical_comparisons": 0,
+        "earliest_retrieved_publication_timestamp": null,
+        "latest_retrieved_publication_timestamp": null,
+        "collection_started_at": null,
+        "collection_completed_at": null,
+        "collection_age_hours_at_report": null,
+        "materially_stale": true,
+        "collector_cap_reached": null,
+        "requested_date_boundary_reached": null,
+        "coverage_status": "Unknown",
+        "coverage_reason": "No collector evidence was available for this report run"
+      },
+      "YouTube": {
+        "total_api_rows_retrieved": null,
+        "unique_posts_retrieved": null,
+        "previously_stored_posts_available": 0,
+        "posts_published_yesterday": 0,
+        "posts_included_in_report": 0,
+        "posts_with_usable_performance_metrics": 0,
+        "posts_with_valid_historical_comparisons": 0,
+        "earliest_retrieved_publication_timestamp": null,
+        "latest_retrieved_publication_timestamp": null,
+        "collection_started_at": null,
+        "collection_completed_at": null,
+        "collection_age_hours_at_report": null,
+        "materially_stale": true,
+        "collector_cap_reached": null,
+        "requested_date_boundary_reached": null,
+        "coverage_status": "Unknown",
+        "coverage_reason": "No collector evidence was available for this report run"
+      },
+      "Threads": {
+        "total_api_rows_retrieved": null,
+        "unique_posts_retrieved": null,
+        "previously_stored_posts_available": 0,
+        "posts_published_yesterday": 0,
+        "posts_included_in_report": 0,
+        "posts_with_usable_performance_metrics": 0,
+        "posts_with_valid_historical_comparisons": 0,
+        "earliest_retrieved_publication_timestamp": null,
+        "latest_retrieved_publication_timestamp": null,
+        "collection_started_at": null,
+        "collection_completed_at": null,
+        "collection_age_hours_at_report": null,
+        "materially_stale": true,
+        "collector_cap_reached": null,
+        "requested_date_boundary_reached": null,
+        "coverage_status": "Unknown",
+        "coverage_reason": "No collector evidence was available for this report run"
+      }
+    },
+    "incomplete_platforms": [
+      "Instagram",
+      "Facebook",
+      "TikTok",
+      "X/Twitter",
+      "YouTube",
+      "Threads"
+    ],
+    "stale_platforms": [
+      "Instagram",
+      "Facebook",
+      "TikTok",
+      "X/Twitter",
+      "YouTube",
+      "Threads"
+    ],
+    "warning": "Coverage is Instagram: Unknown, Facebook: Unknown, TikTok: Unknown, X/Twitter: Unknown, YouTube: Unknown, Threads: Unknown; Collection is materially stale or missing for Instagram, Facebook, TikTok, X/Twitter, YouTube, Threads"
+  },
+  "opportunity_brief": {
+    "status": "ok",
+    "generated_at": "2026-12-12T00:00:00.773948-06:00",
+    "editorial_focus": "Editorial lead: Vikings · December Vikings Math Panic. Use the creative route below. Keep the Wild story as a distinct alternate.",
+    "opportunities": [
+      {
+        "id": "57d47e135f167a6b",
+        "score": 73,
+        "score_breakdown": {
+          "audience_relevance": {
+            "points": 23,
+            "possible": 25
+          },
+          "entertainment_potential": {
+            "points": 15,
+            "possible": 25
+          },
+          "timeliness": {
+            "points": 15,
+            "possible": 20
+          },
+          "shareability_debate": {
+            "points": 9,
+            "possible": 15
+          },
+          "historical_performance": {
+            "points": null,
+            "possible": 10,
+            "evidence": 0
+          },
+          "ease_of_production": {
+            "points": 4,
+            "possible": 5
+          }
+        },
+        "team": "Vikings",
+        "title": "Minnesota Vikings 2026 NFL Playoff Simulator",
+        "url": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxNVjR3aTJIZHBrQXpsTFBnemc2enhzekQtSFdSOGtLWDZTTEhwUW5UNTlxTDl3a1pvQ25PQjBycDBSVUZWNWtWbXpMUlI0b19hYkkyeHNoelNuZGZacUFDaTR6STJaSnVveGhTT2Y4NEdVdEYxVGZBQkM3YU41VGowYmZjTjNtYkV2Z1BBREZ6M2FSSXpDZVpHaG4zRXJDU3FudFpZVEJFUWRFX1FPOWhGMjBfM29wMFY0?oc=5",
+        "published_at": "2026-12-11T16:47:26+00:00",
+        "category": "Minnesota team news",
+        "description": "Minnesota Vikings 2026 NFL Playoff Simulator The New York Times",
+        "article_title": null,
+        "publication_date": "2026-12-11",
+        "event_date": null,
+        "context_status": "Publisher excerpt available",
+        "public_context_source": null,
+        "source": "The New York Times",
+        "source_kind": "news",
+        "tracked_account": null,
+        "corroborating_items": 1,
+        "trend_signal": "Single-source story",
+        "viral_cues": [
+          "playoff"
+        ],
+        "format": "Comedy Skit / Short-Form Video",
+        "hook_draft": "\"Checking the playoff simulator to see how the Vikings can still get the 6-seed if the NFC West collapses\"",
+        "platform_adaptations": {
+          "Instagram": "Reel: cold open with the question; use captions and a concise 3-point breakdown.",
+          "Facebook": "Native short video: lead with the fan impact and invite a specific, respectful debate.",
+          "TikTok": "Vertical reaction: put the hook on screen immediately, then explain the source-backed context.",
+          "X": "Post a concise take with one verified stat or quote and link to the source."
+        },
+        "own_performance_note": "175 recent owned posts with view counts are available for a later format-level benchmark.",
+        "editorial_safeguard": "Verify the latest facts and use the linked source before recording. Hook is a draft, not a factual claim.",
+        "sources": [
+          {
+            "name": "The New York Times",
+            "url": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxNVjR3aTJIZHBrQXpsTFBnemc2enhzekQtSFdSOGtLWDZTTEhwUW5UNTlxTDl3a1pvQ25PQjBycDBSVUZWNWtWbXpMUlI0b19hYkkyeHNoelNuZGZacUFDaTR6STJaSnVveGhTT2Y4NEdVdEYxVGZBQkM3YU41VGowYmZjTjNtYkV2Z1BBREZ6M2FSSXpDZVpHaG4zRXJDU3FudFpZVEJFUWRFX1FPOWhGMjBfM29wMFY0?oc=5",
+            "description": "Minnesota Vikings 2026 NFL Playoff Simulator The New York Times"
+          }
+        ],
+        "priority": "Worth testing",
+        "score_evidence_coverage": 90,
+        "score_confidence": "Moderate",
+        "short_title": "December Vikings Math Panic",
+        "concept": "A fast-paced parody skit depicting a Minnesota fan running every improbable scenario on the 2026 NFL Playoff Machine, needing three ties, a cross-conference upset, and a coin flip just to avoid heartbreak.",
+        "resonance_reason": "Minnesota football fans universally bond over late-season mathematical delusions and overanalyzing conference tiebreakers in December.",
+        "recommended_platforms": [
+          "TikTok",
+          "Instagram",
+          "X/Twitter"
+        ],
+        "generation_method": "Gemini API / gemini-3.8-flash",
+        "production_effort": "15–25 min",
+        "urgency": "Today · under 24h"
+      },
+      {
+        "id": "5e1197d371fe651d",
+        "score": 71,
+        "score_breakdown": {
+          "audience_relevance": {
+            "points": 23,
+            "possible": 25
+          },
+          "entertainment_potential": {
+            "points": 15,
+            "possible": 25
+          },
+          "timeliness": {
+            "points": 18,
+            "possible": 20
+          },
+          "shareability_debate": {
+            "points": 5,
+            "possible": 15
+          },
+          "historical_performance": {
+            "points": null,
+            "possible": 10,
+            "evidence": 0
+          },
+          "ease_of_production": {
+            "points": 3,
+            "possible": 5
+          }
+        },
+        "team": "Wild",
+        "title": "Seven cannon blasts, 1 ugly start as the Wild’s comeback falls short in Columbus: Takeaways",
+        "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxQd1JMTkx2OEZCSjdsM3BhcjNkbVVleF9zRzUzdWhjdEM2NDBCMFZCQ2ROck4zY3gzR1djZE9uZHFTaVM3X3dNTzl0M1ZJMllfbUl3MTRRNHgzRU1hcXRZQjMyT3BTY3d0bTBSbkh0Rlo4ZXAwUGtWaVNRcm84YURRaG9iQk82d3RFMFl6bUcwazUzeXNObDI1WDByOGI3dnR0NThSWF9mcGQ?oc=5",
+        "published_at": "2026-12-11T21:55:52+00:00",
+        "category": "Minnesota team news",
+        "description": "Seven cannon blasts, 1 ugly start as the Wild’s comeback falls short in Columbus: Takeaways The New York Times",
+        "article_title": null,
+        "publication_date": "2026-12-11",
+        "event_date": null,
+        "context_status": "Publisher excerpt available",
+        "public_context_source": null,
+        "source": "The New York Times",
+        "source_kind": "news",
+        "tracked_account": null,
+        "corroborating_items": 1,
+        "trend_signal": "Single-source story",
+        "viral_cues": [
+          "comeback"
+        ],
+        "format": "Reaction Meme / Video",
+        "hook_draft": "\"My eardrums after having to hear seven Blue Jackets cannon blasts while tracking an almost-comeback\"",
+        "platform_adaptations": {
+          "Instagram": "Reel: cold open with the question; use captions and a concise 3-point breakdown.",
+          "Facebook": "Native short video: lead with the fan impact and invite a specific, respectful debate.",
+          "TikTok": "Vertical reaction: put the hook on screen immediately, then explain the source-backed context.",
+          "X": "Post a concise take with one verified stat or quote and link to the source."
+        },
+        "own_performance_note": "175 recent owned posts with view counts are available for a later format-level benchmark.",
+        "editorial_safeguard": "Verify the latest facts and use the linked source before recording. Hook is a draft, not a factual claim.",
+        "sources": [
+          {
+            "name": "The New York Times",
+            "url": "https://news.google.com/rss/articles/CBMiqAFBVV95cUxQd1JMTkx2OEZCSjdsM3BhcjNkbVVleF9zRzUzdWhjdEM2NDBCMFZCQ2ROck4zY3gzR1djZE9uZHFTaVM3X3dNTzl0M1ZJMllfbUl3MTRRNHgzRU1hcXRZQjMyT3BTY3d0bTBSbkh0Rlo4ZXAwUGtWaVNRcm84YURRaG9iQk82d3RFMFl6bUcwazUzeXNObDI1WDByOGI3dnR0NThSWF9mcGQ?oc=5",
+            "description": "Seven cannon blasts, 1 ugly start as the Wild’s comeback falls short in Columbus: Takeaways The New York Times"
+          }
+        ],
+        "priority": "Worth testing",
+        "score_evidence_coverage": 90,
+        "score_confidence": "Moderate",
+        "short_title": "Surviving the Columbus Cannon",
+        "concept": "A satirical reaction reel contrasting the optimism of a late Wild rally against the physical trauma of listening to Columbus fire their goal cannon seven times in one game.",
+        "resonance_reason": "Wild fans share the visceral annoyance of high-scoring road losses in Columbus where the arena cannon rubs salt in the wound.",
+        "recommended_platforms": [
+          "Instagram",
+          "TikTok",
+          "Threads"
+        ],
+        "generation_method": "Gemini API / gemini-3.8-flash",
+        "production_effort": "10–15 min",
+        "urgency": "Today · under 24h"
+      },
+      {
+        "id": "0610b312e632a4f7",
+        "score": 69,
+        "score_breakdown": {
+          "audience_relevance": {
+            "points": 23,
+            "possible": 25
+          },
+          "entertainment_potential": {
+            "points": 11,
+            "possible": 25
+          },
+          "timeliness": {
+            "points": 20,
+            "possible": 20
+          },
+          "shareability_debate": {
+            "points": 5,
+            "possible": 15
+          },
+          "historical_performance": {
+            "points": null,
+            "possible": 10,
+            "evidence": 0
+          },
+          "ease_of_production": {
+            "points": 3,
+            "possible": 5
+          }
+        },
+        "team": "Lynx",
+        "title": "Minnesota Lynx Used the Core Tag on Napheesa Collier in April and Cannot Use It Again",
+        "url": "https://news.google.com/rss/articles/CBMiigFBVV95cUxQR2cwekJjZTNOaEctNHNmeHlpOGt4bkQyWGhyUWJrRDZCclBhbUxBa3FsUS0ycXNtZlhHSFd1NGxOdEwxTUhhUzNtakZUSXQyNDhabF9HR1JSZmxlT2lFeWVUdGZpZHlleWNxemlabWZieXlpc1RFNWFWTUNJRVFIU1lCa0FKLTVsN1E?oc=5",
+        "published_at": "2026-12-12T05:45:16+00:00",
+        "category": "Minnesota team news",
+        "description": "Minnesota Lynx Used the Core Tag on Napheesa Collier in April and Cannot Use It Again Yahoo Sports",
+        "article_title": null,
+        "publication_date": "2026-12-12",
+        "event_date": null,
+        "context_status": "Publisher excerpt available",
+        "public_context_source": null,
+        "source": "Yahoo Sports",
+        "source_kind": "news",
+        "tracked_account": null,
+        "corroborating_items": 1,
+        "trend_signal": "Single-source story",
+        "viral_cues": [],
+        "format": "Infographic / Meme Carousel",
+        "hook_draft": "\"Explaining WNBA core tag rules using only Minnesota sports anxiety\"",
+        "platform_adaptations": {
+          "Instagram": "Reel: cold open with the question; use captions and a concise 3-point breakdown.",
+          "Facebook": "Native short video: lead with the fan impact and invite a specific, respectful debate.",
+          "TikTok": "Vertical reaction: put the hook on screen immediately, then explain the source-backed context.",
+          "X": "Post a concise take with one verified stat or quote and link to the source."
+        },
+        "own_performance_note": "175 recent owned posts with view counts are available for a later format-level benchmark.",
+        "editorial_safeguard": "Verify the latest facts and use the linked source before recording. Hook is a draft, not a factual claim.",
+        "sources": [
+          {
+            "name": "Yahoo Sports",
+            "url": "https://news.google.com/rss/articles/CBMiigFBVV95cUxQR2cwekJjZTNOaEctNHNmeHlpOGt4bkQyWGhyUWJrRDZCclBhbUxBa3FsUS0ycXNtZlhHSFd1NGxOdEwxTUhhUzNtakZUSXQyNDhabF9HR1JSZmxlT2lFeWVUdGZpZHlleWNxemlabWZieXlpc1RFNWFWTUNJRVFIU1lCa0FKLTVsN1E?oc=5",
+            "description": "Minnesota Lynx Used the Core Tag on Napheesa Collier in April and Cannot Use It Again Yahoo Sports"
+          }
+        ],
+        "priority": "If time allows",
+        "score_evidence_coverage": 90,
+        "score_confidence": "Moderate",
+        "short_title": "Napheesa Core Tag Contract Lore",
+        "concept": "A breakdown meme illustrating Lynx front office stress, explaining WNBA roster mechanics through local Minnesota panic over protecting Napheesa Collier without another core tag.",
+        "resonance_reason": "Lynx fans are fiercely defensive of Napheesa Collier and engage heavily with front-office roster maneuvers that keep their superstar in town.",
+        "recommended_platforms": [
+          "X/Twitter",
+          "Instagram",
+          "Threads"
+        ],
+        "generation_method": "Gemini API / gemini-3.8-flash",
+        "production_effort": "10–15 min",
+        "urgency": "Immediate · under 6h"
+      }
+    ],
+    "monitor": [
+      {
+        "id": "b9bbfb8ddd4ef057",
+        "score": 69,
+        "score_breakdown": {
+          "audience_relevance": {
+            "points": 23,
+            "possible": 25
+          },
+          "entertainment_potential": {
+            "points": 11,
+            "possible": 25
+          },
+          "timeliness": {
+            "points": 20,
+            "possible": 20
+          },
+          "shareability_debate": {
+            "points": 5,
+            "possible": 15
+          },
+          "historical_performance": {
+            "points": null,
+            "possible": 10,
+            "evidence": 0
+          },
+          "ease_of_production": {
+            "points": 3,
+            "possible": 5
+          }
+        },
+        "team": "Vikings",
+        "title": "Vikings dealt brutal injury blow to depth TE",
+        "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxQdGVMNHRtWXJRTEtnSDZjZzdRRHVXd0Z1R1E0eUhCYWpLMVFzR3FqaDNna3VxdVdLUGZ1TVE3a1dJOXRFRWNsUXZrb0F1RFNmamJqbWVEOVhNbUhHOGI5WTdmYkF4YmF1enZNMHY4THNEVUtvWFZSd3llZUhKYjdlMjZuc1RjZ0szOGpqeWJB?oc=5",
+        "published_at": "2026-12-12T04:24:00+00:00",
+        "category": "Minnesota team news",
+        "description": "Vikings dealt brutal injury blow to depth TE Yahoo Sports",
+        "article_title": null,
+        "publication_date": "2026-12-12",
+        "event_date": null,
+        "context_status": "Publisher excerpt available",
+        "public_context_source": null,
+        "source": "Yahoo Sports",
+        "source_kind": "news",
+        "tracked_account": null,
+        "corroborating_items": 1,
+        "trend_signal": "Single-source story",
+        "viral_cues": [
+          "injury"
+        ],
+        "format": "Two-host debate clip",
+        "hook_draft": "Minnesota fans, are we celebrating this—or waiting for the other shoe to drop?",
+        "platform_adaptations": {
+          "Instagram": "Reel: cold open with the question; use captions and a concise 3-point breakdown.",
+          "Facebook": "Native short video: lead with the fan impact and invite a specific, respectful debate.",
+          "TikTok": "Vertical reaction: put the hook on screen immediately, then explain the source-backed context.",
+          "X": "Post a concise take with one verified stat or quote and link to the source."
+        },
+        "own_performance_note": "175 recent owned posts with view counts are available for a later format-level benchmark.",
+        "editorial_safeguard": "Verify the latest facts and use the linked source before recording. Hook is a draft, not a factual claim.",
+        "sources": [
+          {
+            "name": "Yahoo Sports",
+            "url": "https://news.google.com/rss/articles/CBMijgFBVV95cUxQdGVMNHRtWXJRTEtnSDZjZzdRRHVXd0Z1R1E0eUhCYWpLMVFzR3FqaDNna3VxdVdLUGZ1TVE3a1dJOXRFRWNsUXZrb0F1RFNmamJqbWVEOVhNbUhHOGI5WTdmYkF4YmF1enZNMHY4THNEVUtvWFZSd3llZUhKYjdlMjZuc1RjZ0szOGpqeWJB?oc=5",
+            "description": "Vikings dealt brutal injury blow to depth TE Yahoo Sports"
+          }
+        ],
+        "priority": "If time allows",
+        "score_evidence_coverage": 90,
+        "score_confidence": "Moderate",
+        "short_title": "Vikings dealt brutal injury blow to depth TE",
+        "concept": "Two-host Minnesota fan debate: each host gets one source-backed point, then the audience votes in comments.",
+        "resonance_reason": "Uses the brand's fan-first humor and opinion format without presenting the article headline as the creative idea.",
+        "recommended_platforms": [
+          "TikTok",
+          "Instagram",
+          "Facebook"
+        ],
+        "generation_method": "editorial fallback (no AI API configured)",
+        "production_effort": "15–25 min",
+        "urgency": "Immediate · under 6h"
+      },
+      {
+        "id": "f548d1ea01cb1b2d",
+        "score": 69,
+        "score_breakdown": {
+          "audience_relevance": {
+            "points": 23,
+            "possible": 25
+          },
+          "entertainment_potential": {
+            "points": 11,
+            "possible": 25
+          },
+          "timeliness": {
+            "points": 20,
+            "possible": 20
+          },
+          "shareability_debate": {
+            "points": 5,
+            "possible": 15
+          },
+          "historical_performance": {
+            "points": null,
+            "possible": 10,
+            "evidence": 0
+          },
+          "ease_of_production": {
+            "points": 3,
+            "possible": 5
+          }
+        },
+        "team": "Lynx",
+        "title": "Re-drafting the 2026 WNBA Draft: Does Azzi Fudd stay No. 1 over Olivia Miles?",
+        "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxPOExxWWhlbWVaZ0Nqbkpna0g5VTVEMXdHVkdwN3hwTFNqZXBMVUpNLUhCdUw3U0U0azdGUExEYlJ6TF81Rlh5ZHU4WHhYZ1hXZE85M2VObUp0cGlvX19Gb1E4Vlp5YVJ4NkM0TUQ5bmtoUjhoOXo5SnhFdmlVRVZ6Zko5aUtkcVhrdjlFMXAtSDVSeGpmNi1UMHNRZ3hKbDMxUkE?oc=5",
+        "published_at": "2026-12-12T04:00:00+00:00",
+        "category": "Minnesota team news",
+        "description": "Re-drafting the 2026 WNBA Draft: Does Azzi Fudd stay No. 1 over Olivia Miles? High Post Hoops",
+        "article_title": null,
+        "publication_date": "2026-12-12",
+        "event_date": null,
+        "context_status": "Publisher excerpt available",
+        "public_context_source": null,
+        "source": "High Post Hoops",
+        "source_kind": "news",
+        "tracked_account": null,
+        "corroborating_items": 1,
+        "trend_signal": "Single-source story",
+        "viral_cues": [
+          "draft"
+        ],
+        "format": "Two-host debate clip",
+        "hook_draft": "Minnesota fans, are we celebrating this—or waiting for the other shoe to drop?",
+        "platform_adaptations": {
+          "Instagram": "Reel: cold open with the question; use captions and a concise 3-point breakdown.",
+          "Facebook": "Native short video: lead with the fan impact and invite a specific, respectful debate.",
+          "TikTok": "Vertical reaction: put the hook on screen immediately, then explain the source-backed context.",
+          "X": "Post a concise take with one verified stat or quote and link to the source."
+        },
+        "own_performance_note": "175 recent owned posts with view counts are available for a later format-level benchmark.",
+        "editorial_safeguard": "Verify the latest facts and use the linked source before recording. Hook is a draft, not a factual claim.",
+        "sources": [
+          {
+            "name": "High Post Hoops",
+            "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxPOExxWWhlbWVaZ0Nqbkpna0g5VTVEMXdHVkdwN3hwTFNqZXBMVUpNLUhCdUw3U0U0azdGUExEYlJ6TF81Rlh5ZHU4WHhYZ1hXZE85M2VObUp0cGlvX19Gb1E4Vlp5YVJ4NkM0TUQ5bmtoUjhoOXo5SnhFdmlVRVZ6Zko5aUtkcVhrdjlFMXAtSDVSeGpmNi1UMHNRZ3hKbDMxUkE?oc=5",
+            "description": "Re-drafting the 2026 WNBA Draft: Does Azzi Fudd stay No. 1 over Olivia Miles? High Post Hoops"
+          }
+        ],
+        "priority": "If time allows",
+        "score_evidence_coverage": 90,
+        "score_confidence": "Moderate",
+        "short_title": "Re-drafting the 2026 WNBA Draft: Does Azzi Fudd stay No. 1 over O…",
+        "concept": "Two-host Minnesota fan debate: each host gets one source-backed point, then the audience votes in comments.",
+        "resonance_reason": "Uses the brand's fan-first humor and opinion format without presenting the article headline as the creative idea.",
+        "recommended_platforms": [
+          "TikTok",
+          "Instagram",
+          "Facebook"
+        ],
+        "generation_method": "editorial fallback (no AI API configured)",
+        "production_effort": "15–25 min",
+        "urgency": "Immediate · under 6h"
+      },
+      {
+        "id": "67c2c030819190e0",
+        "score": 69,
+        "score_breakdown": {
+          "audience_relevance": {
+            "points": 23,
+            "possible": 25
+          },
+          "entertainment_potential": {
+            "points": 11,
+            "possible": 25
+          },
+          "timeliness": {
+            "points": 20,
+            "possible": 20
+          },
+          "shareability_debate": {
+            "points": 5,
+            "possible": 15
+          },
+          "historical_performance": {
+            "points": null,
+            "possible": 10,
+            "evidence": 0
+          },
+          "ease_of_production": {
+            "points": 3,
+            "possible": 5
+          }
+        },
+        "team": "Wild",
+        "title": "Wild Players Get Positive Injury Updates",
+        "url": "https://news.google.com/rss/articles/CBMikwFBVV95cUxORGFkZndUOTRfN28wZUpJeXpYUTZBS0RRdXNQaGNyZFRHOENmWVBjT1lIb0NCRW1QVmc1YVAzZHlnZGIxVEM2QXpYWk1PUDg2X2pjc0VnaVlQZXdnbWw5WXU0ejBUOGhmTnp2MTF5SVE0Vlp1dmQ3YXBlZHo0LWFhS0lxYzROVGtGUG43SlgxZTItcGc?oc=5",
+        "published_at": "2026-12-12T03:56:00+00:00",
+        "category": "Minnesota team news",
+        "description": "Wild Players Get Positive Injury Updates Yahoo Sports",
+        "article_title": null,
+        "publication_date": "2026-12-12",
+        "event_date": null,
+        "context_status": "Publisher excerpt available",
+        "public_context_source": null,
+        "source": "Yahoo Sports",
+        "source_kind": "news",
+        "tracked_account": null,
+        "corroborating_items": 1,
+        "trend_signal": "Single-source story",
+        "viral_cues": [
+          "injury"
+        ],
+        "format": "Two-host debate clip",
+        "hook_draft": "Minnesota fans, are we celebrating this—or waiting for the other shoe to drop?",
+        "platform_adaptations": {
+          "Instagram": "Reel: cold open with the question; use captions and a concise 3-point breakdown.",
+          "Facebook": "Native short video: lead with the fan impact and invite a specific, respectful debate.",
+          "TikTok": "Vertical reaction: put the hook on screen immediately, then explain the source-backed context.",
+          "X": "Post a concise take with one verified stat or quote and link to the source."
+        },
+        "own_performance_note": "175 recent owned posts with view counts are available for a later format-level benchmark.",
+        "editorial_safeguard": "Verify the latest facts and use the linked source before recording. Hook is a draft, not a factual claim.",
+        "sources": [
+          {
+            "name": "Yahoo Sports",
+            "url": "https://news.google.com/rss/articles/CBMikwFBVV95cUxORGFkZndUOTRfN28wZUpJeXpYUTZBS0RRdXNQaGNyZFRHOENmWVBjT1lIb0NCRW1QVmc1YVAzZHlnZGIxVEM2QXpYWk1PUDg2X2pjc0VnaVlQZXdnbWw5WXU0ejBUOGhmTnp2MTF5SVE0Vlp1dmQ3YXBlZHo0LWFhS0lxYzROVGtGUG43SlgxZTItcGc?oc=5",
+            "description": "Wild Players Get Positive Injury Updates Yahoo Sports"
+          }
+        ],
+        "priority": "If time allows",
+        "score_evidence_coverage": 90,
+        "score_confidence": "Moderate",
+        "short_title": "Wild Players Get Positive Injury Updates",
+        "concept": "Two-host Minnesota fan debate: each host gets one source-backed point, then the audience votes in comments.",
+        "resonance_reason": "Uses the brand's fan-first humor and opinion format without presenting the article headline as the creative idea.",
+        "recommended_platforms": [
+          "TikTok",
+          "Instagram",
+          "Facebook"
+        ],
+        "generation_method": "editorial fallback (no AI API configured)",
+        "production_effort": "15–25 min",
+        "urgency": "Immediate · under 6h"
+      }
+    ],
+    "generation_method": "Gemini API / gemini-3.8-flash",
+    "ai_generation": {
+      "provider": "gemini",
+      "model": "gemini-3.8-flash",
+      "request_count": 1,
+      "request_limit": 1,
+      "input_token_limit": 20000,
+      "output_token_limit": 4000,
+      "input_tokens": 3990,
+      "output_tokens": 538,
+      "thinking_tokens": null,
+      "total_tokens": 4528,
+      "estimated_cost_usd": 0.00501,
+      "status": "ai_generated",
+      "diagnostics": {
+        "http_status": 200,
+        "request_duration_ms": 6554,
+        "candidate_count": 1,
+        "finish_reason": "STOP",
+        "model_version": "gemini-3.8-flash",
+        "response_id": "KuYca7CSOOvmz7IP_sef2QY",
+        "blocked": false,
+        "response_text_present": true,
+        "json_parsed": true,
+        "schema_valid": true,
+        "semantic_valid": true,
+        "validation_errors": [],
+        "block_reason": null
+      },
+      "estimated_input_tokens": 2598,
+      "performance_insights": []
+    },
+    "scoring_weights": {
+      "audience_relevance": 25,
+      "entertainment_potential": 25,
+      "timeliness": 20,
+      "shareability_debate": 15,
+      "historical_performance": 10,
+      "ease_of_production": 5
+    },
+    "coverage_note": "News and RSS signals update automatically. Tracked-account coverage starts when RSS feeds are added to config/monitored_sources.json. Social-platform trends are not inferred from news volume."
+  },
+  "diagnosis": "A verified yesterday-only diagnosis is not available yet because matching post snapshots are missing. The report does not substitute lifetime counters or estimated account totals.",
+  "actions": [
+    "Before repeating yesterday's creative, open its platform insights and record the reporting-window metrics; no publication-cohort counter delta is available yet.",
+    "Collect a complete daily snapshot series for at least 7 days before ranking platform performance; keep the first comparison within each platform.",
+    "Log post type, hook, topic, length, and any paid boost for each new post today so future recommendations can separate observed patterns from missing context."
+  ],
+  "confidence": "High confidence: reporting-date boundaries and publication dates are assigned in America/Chicago. Moderate confidence: counter changes for posts present in both snapshots; platform API counters can arrive late. Historical comparisons are not available until at least 7 valid daily pairs exist. Low confidence: whole-account impressions, older posts outside the collector window, unsupported metrics, and causal explanations. 0 platform(s) had measurable tracked-post changes.",
+  "collection_status": {
+    "status": "unavailable",
+    "reason": "saved coverage record missing or invalid"
+  }
+}

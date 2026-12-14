@@ -1,0 +1,877 @@
+{
+  "reporting_date": "2026-12-11",
+  "performance_date": "2026-12-10",
+  "generated_at": "2026-12-11T00:15:58.160502-06:00",
+  "timezone": "America/Chicago",
+  "window": {
+    "reporting_start": "2026-12-10T00:00:00-06:00",
+    "reporting_end_exclusive": "2026-12-11T00:00:00-06:00",
+    "start_capture": null,
+    "end_capture": null,
+    "capture_age_hours": null,
+    "freshness": "stale",
+    "captured_platforms": [],
+    "missing_platforms": [
+      "Instagram",
+      "Facebook",
+      "TikTok",
+      "X/Twitter",
+      "YouTube",
+      "Threads"
+    ]
+  },
+  "publication_cohort_count": 0,
+  "covered_platform_count": 0,
+  "covered_platforms": [],
+  "all_account_impressions": null,
+  "score": null,
+  "platforms": [
+    {
+      "platform": "Instagram",
+      "measure": "views",
+      "observed": null,
+      "baseline": null,
+      "delta_percent": null,
+      "baseline_days": 0,
+      "posts_measured": 0,
+      "signal": "No matching post counters in both snapshots"
+    },
+    {
+      "platform": "Facebook",
+      "measure": "views",
+      "observed": null,
+      "baseline": null,
+      "delta_percent": null,
+      "baseline_days": 0,
+      "posts_measured": 0,
+      "signal": "No matching post counters in both snapshots"
+    },
+    {
+      "platform": "TikTok",
+      "measure": "views",
+      "observed": null,
+      "baseline": null,
+      "delta_percent": null,
+      "baseline_days": 0,
+      "posts_measured": 0,
+      "signal": "No matching post counters in both snapshots"
+    },
+    {
+      "platform": "X/Twitter",
+      "measure": "impressions",
+      "observed": null,
+      "baseline": null,
+      "delta_percent": null,
+      "baseline_days": 0,
+      "posts_measured": 0,
+      "signal": "No matching post counters in both snapshots"
+    },
+    {
+      "platform": "YouTube",
+      "measure": "views",
+      "observed": null,
+      "baseline": null,
+      "delta_percent": null,
+      "baseline_days": 0,
+      "posts_measured": 0,
+      "signal": "No matching post counters in both snapshots"
+    },
+    {
+      "platform": "Threads",
+      "measure": "views",
+      "observed": null,
+      "baseline": null,
+      "delta_percent": null,
+      "baseline_days": 0,
+      "posts_measured": 0,
+      "signal": "No matching post counters in both snapshots"
+    }
+  ],
+  "publication_cohort": [],
+  "publication_cohort_total": 0,
+  "measurement_notes": [
+    "One or both midnight snapshots are missing; daily activity cannot be measured yet.",
+    "Collectors sample posts shortly after midnight. Reported changes are capture-to-capture deltas; counters may include a short collection delay around midnight.",
+    "The post feed covers a limited recent-post set (up to each platform collector's API limit and roughly 30 days). It does not include older posts, so an all-post account impression total is unavailable.",
+    "Views and X impressions are different platform measures and are compared only within their platform.",
+    "Platform baselines require at least 7 valid historical daily comparisons; missing or stale days are not counted as zero."
+  ],
+  "performance": {
+    "posts_analyzed": 0,
+    "views_total": null,
+    "benchmarked": 0,
+    "above": 0,
+    "below": 0,
+    "at": 0,
+    "unbenchmarked": 0,
+    "above_pct": null,
+    "below_pct": null,
+    "platforms": [
+      {
+        "platform": "Instagram",
+        "posts": 0,
+        "relative": null
+      },
+      {
+        "platform": "Facebook",
+        "posts": 0,
+        "relative": null
+      },
+      {
+        "platform": "TikTok",
+        "posts": 0,
+        "relative": null
+      },
+      {
+        "platform": "X/Twitter",
+        "posts": 0,
+        "relative": null
+      },
+      {
+        "platform": "YouTube",
+        "posts": 0,
+        "relative": null
+      },
+      {
+        "platform": "Threads",
+        "posts": 0,
+        "relative": null
+      }
+    ],
+    "top_posts": [],
+    "top_concepts": [],
+    "below_posts": [],
+    "concept_groups": [],
+    "cross_platform_wins": [],
+    "worked": "No posts had enough comparable benchmark data to identify a reliable winner.",
+    "needs_improvement": "No posts had enough comparable benchmark data to identify a reliable underperformer.",
+    "actions": [
+      {
+        "type": "Experiment",
+        "text": "Test one fan-debate graphic against a short skit using a fresh, source-verified Minnesota story; record both at the same post age.",
+        "url": ""
+      },
+      {
+        "type": "Investigate",
+        "text": "No clear negative pattern supports an underperformance investigation; keep capturing post age, topic, and paid status for better comparisons.",
+        "url": ""
+      }
+    ],
+    "capture_at": "2026-12-11T07:00:00-06:00",
+    "all_posts": [],
+    "snapshot_policy": {
+      "age_checkpoints_hours": [
+        1,
+        3,
+        6,
+        12,
+        24,
+        48,
+        168
+      ],
+      "age_tolerances_hours": {
+        "1": 0.5,
+        "3": 1,
+        "6": 1.5,
+        "12": 2,
+        "24": 6,
+        "48": 8,
+        "168": 24
+      },
+      "minimum_age_matched_peers": 3,
+      "observation_source": "actual stored collection timestamps; no interpolated observations"
+    },
+    "method_note": "Use the nearest supported age checkpoint with its stated tolerance and at least 3 distinct prior posts. If fewer than 3 peers exist, legacy lifetime views/day is only an exploratory, not age-matched, reference. Posts younger than 24 hours are preliminary. Results do not prove causation."
+  },
+  "collection_audit": {
+    "performance_date": "2026-12-10",
+    "timezone": "America/Chicago",
+    "platforms": {
+      "Instagram": {
+        "total_api_rows_retrieved": null,
+        "unique_posts_retrieved": null,
+        "previously_stored_posts_available": 0,
+        "posts_published_yesterday": 0,
+        "posts_included_in_report": 0,
+        "posts_with_usable_performance_metrics": 0,
+        "posts_with_valid_historical_comparisons": 0,
+        "earliest_retrieved_publication_timestamp": null,
+        "latest_retrieved_publication_timestamp": null,
+        "collection_started_at": null,
+        "collection_completed_at": null,
+        "collection_age_hours_at_report": null,
+        "materially_stale": true,
+        "collector_cap_reached": null,
+        "requested_date_boundary_reached": null,
+        "coverage_status": "Unknown",
+        "coverage_reason": "No collector evidence was available for this report run"
+      },
+      "Facebook": {
+        "total_api_rows_retrieved": null,
+        "unique_posts_retrieved": null,
+        "previously_stored_posts_available": 0,
+        "posts_published_yesterday": 0,
+        "posts_included_in_report": 0,
+        "posts_with_usable_performance_metrics": 0,
+        "posts_with_valid_historical_comparisons": 0,
+        "earliest_retrieved_publication_timestamp": null,
+        "latest_retrieved_publication_timestamp": null,
+        "collection_started_at": null,
+        "collection_completed_at": null,
+        "collection_age_hours_at_report": null,
+        "materially_stale": true,
+        "collector_cap_reached": null,
+        "requested_date_boundary_reached": null,
+        "coverage_status": "Unknown",
+        "coverage_reason": "No collector evidence was available for this report run"
+      },
+      "TikTok": {
+        "total_api_rows_retrieved": null,
+        "unique_posts_retrieved": null,
+        "previously_stored_posts_available": 0,
+        "posts_published_yesterday": 0,
+        "posts_included_in_report": 0,
+        "posts_with_usable_performance_metrics": 0,
+        "posts_with_valid_historical_comparisons": 0,
+        "earliest_retrieved_publication_timestamp": null,
+        "latest_retrieved_publication_timestamp": null,
+        "collection_started_at": null,
+        "collection_completed_at": null,
+        "collection_age_hours_at_report": null,
+        "materially_stale": true,
+        "collector_cap_reached": null,
+        "requested_date_boundary_reached": null,
+        "coverage_status": "Unknown",
+        "coverage_reason": "No collector evidence was available for this report run"
+      },
+      "X/Twitter": {
+        "total_api_rows_retrieved": null,
+        "unique_posts_retrieved": null,
+        "previously_stored_posts_available": 0,
+        "posts_published_yesterday": 0,
+        "posts_included_in_report": 0,
+        "posts_with_usable_performance_metrics": 0,
+        "posts_with_valid_historical_comparisons": 0,
+        "earliest_retrieved_publication_timestamp": null,
+        "latest_retrieved_publication_timestamp": null,
+        "collection_started_at": null,
+        "collection_completed_at": null,
+        "collection_age_hours_at_report": null,
+        "materially_stale": true,
+        "collector_cap_reached": null,
+        "requested_date_boundary_reached": null,
+        "coverage_status": "Unknown",
+        "coverage_reason": "No collector evidence was available for this report run"
+      },
+      "YouTube": {
+        "total_api_rows_retrieved": null,
+        "unique_posts_retrieved": null,
+        "previously_stored_posts_available": 0,
+        "posts_published_yesterday": 0,
+        "posts_included_in_report": 0,
+        "posts_with_usable_performance_metrics": 0,
+        "posts_with_valid_historical_comparisons": 0,
+        "earliest_retrieved_publication_timestamp": null,
+        "latest_retrieved_publication_timestamp": null,
+        "collection_started_at": null,
+        "collection_completed_at": null,
+        "collection_age_hours_at_report": null,
+        "materially_stale": true,
+        "collector_cap_reached": null,
+        "requested_date_boundary_reached": null,
+        "coverage_status": "Unknown",
+        "coverage_reason": "No collector evidence was available for this report run"
+      },
+      "Threads": {
+        "total_api_rows_retrieved": null,
+        "unique_posts_retrieved": null,
+        "previously_stored_posts_available": 0,
+        "posts_published_yesterday": 0,
+        "posts_included_in_report": 0,
+        "posts_with_usable_performance_metrics": 0,
+        "posts_with_valid_historical_comparisons": 0,
+        "earliest_retrieved_publication_timestamp": null,
+        "latest_retrieved_publication_timestamp": null,
+        "collection_started_at": null,
+        "collection_completed_at": null,
+        "collection_age_hours_at_report": null,
+        "materially_stale": true,
+        "collector_cap_reached": null,
+        "requested_date_boundary_reached": null,
+        "coverage_status": "Unknown",
+        "coverage_reason": "No collector evidence was available for this report run"
+      }
+    },
+    "incomplete_platforms": [
+      "Instagram",
+      "Facebook",
+      "TikTok",
+      "X/Twitter",
+      "YouTube",
+      "Threads"
+    ],
+    "stale_platforms": [
+      "Instagram",
+      "Facebook",
+      "TikTok",
+      "X/Twitter",
+      "YouTube",
+      "Threads"
+    ],
+    "warning": "Coverage is Instagram: Unknown, Facebook: Unknown, TikTok: Unknown, X/Twitter: Unknown, YouTube: Unknown, Threads: Unknown; Collection is materially stale or missing for Instagram, Facebook, TikTok, X/Twitter, YouTube, Threads"
+  },
+  "opportunity_brief": {
+    "status": "partial",
+    "generated_at": "2026-12-11T00:02:32.746623-06:00",
+    "editorial_focus": "Editorial lead: Vikings · How did the Thursday night game impact the Vikings’ playoff posit…. Use the creative route below. Keep the Lynx story as a distinct alternate.",
+    "opportunities": [
+      {
+        "id": "a327a27a9d242bed",
+        "score": 79,
+        "score_breakdown": {
+          "audience_relevance": {
+            "points": 23,
+            "possible": 25
+          },
+          "entertainment_potential": {
+            "points": 15,
+            "possible": 25
+          },
+          "timeliness": {
+            "points": 20,
+            "possible": 20
+          },
+          "shareability_debate": {
+            "points": 9,
+            "possible": 15
+          },
+          "historical_performance": {
+            "points": null,
+            "possible": 10,
+            "evidence": 0
+          },
+          "ease_of_production": {
+            "points": 4,
+            "possible": 5
+          }
+        },
+        "team": "Vikings",
+        "title": "How did the Thursday night game impact the Vikings’ playoff position?",
+        "url": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxQcnNVSDA2aGkyNHpqMmpiS2ppWmZtaWhrSXVYUnR1TC1xYXU2WjZTNFJ0aWVfaU1hcmczSnZKZWxpMFpScjdGaHBHUllSM3R0UlZ2OXpqVndjTGpVSTRsc0pjcldVMUhoQVdMZXY3TndFOTNJaEs0WGxuRzM2SDZBb241VUl0RExIU3hmakdMRC1qTmszcUlCMGdEMmZlVlgyUVA3VTlXaVc4dzFvdnFPaDg0alVGTEhxaHRZS042SjQ5cFhDQnM3NmFzckhPUGFpVHc?oc=5",
+        "published_at": "2026-12-11T04:24:45+00:00",
+        "category": "Minnesota team news",
+        "description": "How did the Thursday night game impact the Vikings’ playoff position? Daily Norseman",
+        "article_title": null,
+        "publication_date": "2026-12-11",
+        "event_date": null,
+        "context_status": "Publisher excerpt available",
+        "public_context_source": null,
+        "source": "Daily Norseman",
+        "source_kind": "news",
+        "tracked_account": null,
+        "corroborating_items": 1,
+        "trend_signal": "Single-source story",
+        "viral_cues": [
+          "playoff"
+        ],
+        "format": "Two-host debate clip",
+        "hook_draft": "Minnesota fans, are we celebrating this—or waiting for the other shoe to drop?",
+        "platform_adaptations": {
+          "Instagram": "Reel: cold open with the question; use captions and a concise 3-point breakdown.",
+          "Facebook": "Native short video: lead with the fan impact and invite a specific, respectful debate.",
+          "TikTok": "Vertical reaction: put the hook on screen immediately, then explain the source-backed context.",
+          "X": "Post a concise take with one verified stat or quote and link to the source."
+        },
+        "own_performance_note": "175 recent owned posts with view counts are available for a later format-level benchmark.",
+        "editorial_safeguard": "Verify the latest facts and use the linked source before recording. Hook is a draft, not a factual claim.",
+        "sources": [
+          {
+            "name": "Daily Norseman",
+            "url": "https://news.google.com/rss/articles/CBMi0gFBVV95cUxQcnNVSDA2aGkyNHpqMmpiS2ppWmZtaWhrSXVYUnR1TC1xYXU2WjZTNFJ0aWVfaU1hcmczSnZKZWxpMFpScjdGaHBHUllSM3R0UlZ2OXpqVndjTGpVSTRsc0pjcldVMUhoQVdMZXY3TndFOTNJaEs0WGxuRzM2SDZBb241VUl0RExIU3hmakdMRC1qTmszcUlCMGdEMmZlVlgyUVA3VTlXaVc4dzFvdnFPaDg0alVGTEhxaHRZS042SjQ5cFhDQnM3NmFzckhPUGFpVHc?oc=5",
+            "description": "How did the Thursday night game impact the Vikings’ playoff position? Daily Norseman"
+          }
+        ],
+        "priority": "Worth testing",
+        "score_evidence_coverage": 90,
+        "score_confidence": "Moderate",
+        "short_title": "How did the Thursday night game impact the Vikings’ playoff posit…",
+        "concept": "Two-host Minnesota fan debate: each host gets one source-backed point, then the audience votes in comments.",
+        "resonance_reason": "Uses the brand's fan-first humor and opinion format without presenting the article headline as the creative idea.",
+        "recommended_platforms": [
+          "TikTok",
+          "Instagram",
+          "Facebook"
+        ],
+        "generation_method": "editorial fallback (no AI API configured)",
+        "production_effort": "15–25 min",
+        "urgency": "Immediate · under 6h"
+      },
+      {
+        "id": "c38cf5ab93e7564b",
+        "score": 77,
+        "score_breakdown": {
+          "audience_relevance": {
+            "points": 23,
+            "possible": 25
+          },
+          "entertainment_potential": {
+            "points": 15,
+            "possible": 25
+          },
+          "timeliness": {
+            "points": 18,
+            "possible": 20
+          },
+          "shareability_debate": {
+            "points": 9,
+            "possible": 15
+          },
+          "historical_performance": {
+            "points": null,
+            "possible": 10,
+            "evidence": 0
+          },
+          "ease_of_production": {
+            "points": 4,
+            "possible": 5
+          }
+        },
+        "team": "Lynx",
+        "title": "Chicago Sky and Minnesota Lynx Agreed to a Trade Ahead of Olivia Miles Move",
+        "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxQd19qQmxYbUMyaTdOOFBDSkZwbGowLUNfVDIwWjNPUkVJWUtKN3gzWm5XanRsN3hHbEh4MURfNHpESm1FVmZpRnZYS3hnSEd5NksteEhBSG1BSEo0d3lsSTFXdTRTOGRDZjJBX0FmWnF2WHZuOUI1VEl2dDJ6S01MbkJ1Q0J5Mk8yOExPbTU0dEhQSEdRQ2loNy02R1lzMllkSlJsc2R0aDVZQThBQ3pV?oc=5",
+        "published_at": "2026-12-10T20:41:43+00:00",
+        "category": "Minnesota team news",
+        "description": "Chicago Sky and Minnesota Lynx Agreed to a Trade Ahead of Olivia Miles Move Athlon Sports",
+        "article_title": null,
+        "publication_date": "2026-12-10",
+        "event_date": null,
+        "context_status": "Publisher excerpt available",
+        "public_context_source": null,
+        "source": "Athlon Sports",
+        "source_kind": "news",
+        "tracked_account": null,
+        "corroborating_items": 1,
+        "trend_signal": "Single-source story",
+        "viral_cues": [
+          "trade"
+        ],
+        "format": "Carousel graphic / Reaction post",
+        "hook_draft": "Cook Cheryl, cook: Breaking down Minnesota's sneaky offseason power move.",
+        "platform_adaptations": {
+          "Instagram": "Reel: cold open with the question; use captions and a concise 3-point breakdown.",
+          "Facebook": "Native short video: lead with the fan impact and invite a specific, respectful debate.",
+          "TikTok": "Vertical reaction: put the hook on screen immediately, then explain the source-backed context.",
+          "X": "Post a concise take with one verified stat or quote and link to the source."
+        },
+        "own_performance_note": "175 recent owned posts with view counts are available for a later format-level benchmark.",
+        "editorial_safeguard": "Verify the latest facts and use the linked source before recording. Hook is a draft, not a factual claim.",
+        "sources": [
+          {
+            "name": "Athlon Sports",
+            "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxQd19qQmxYbUMyaTdOOFBDSkZwbGowLUNfVDIwWjNPUkVJWUtKN3gzWm5XanRsN3hHbEh4MURfNHpESm1FVmZpRnZYS3hnSEd5NksteEhBSG1BSEo0d3lsSTFXdTRTOGRDZjJBX0FmWnF2WHZuOUI1VEl2dDJ6S01MbkJ1Q0J5Mk8yOExPbTU0dEhQSEdRQ2loNy02R1lzMllkSlJsc2R0aDVZQThBQ3pV?oc=5",
+            "description": "Chicago Sky and Minnesota Lynx Agreed to a Trade Ahead of Olivia Miles Move Athlon Sports"
+          }
+        ],
+        "priority": "Worth testing",
+        "score_evidence_coverage": 90,
+        "score_confidence": "Moderate",
+        "short_title": "Lynx Trade GM Reaction",
+        "concept": "A quick-hit social breakdown and fan sentiment thread discussing the Lynx agreeing to a trade with the Chicago Sky connected to Olivia Miles, framing the front office as playing 4D chess. Note: Full trade return details must be verified from the final transaction wire.",
+        "resonance_reason": "The Minnesota Lynx front office is fiercely trusted by the fan community, and offseason draft/trade maneuvering sparks high engagement and speculation about title contention.",
+        "recommended_platforms": [
+          "X/Twitter",
+          "Instagram",
+          "Threads"
+        ],
+        "generation_method": "Gemini API / gemini-3.8-flash",
+        "production_effort": "10–15 min",
+        "urgency": "Today · under 24h"
+      },
+      {
+        "id": "fd8b91b5324be963",
+        "score": 73,
+        "score_breakdown": {
+          "audience_relevance": {
+            "points": 23,
+            "possible": 25
+          },
+          "entertainment_potential": {
+            "points": 11,
+            "possible": 25
+          },
+          "timeliness": {
+            "points": 20,
+            "possible": 20
+          },
+          "shareability_debate": {
+            "points": 9,
+            "possible": 15
+          },
+          "historical_performance": {
+            "points": null,
+            "possible": 10,
+            "evidence": 0
+          },
+          "ease_of_production": {
+            "points": 3,
+            "possible": 5
+          }
+        },
+        "team": "Vikings",
+        "title": "Minnesota Vikings' best defensive plays vs. New England Patriots | Week 14",
+        "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxNcHZQeVVxb20ybjhSVFRqVkRrcEVIS0RWaUdHS0VTWUNSaW9oaDZZUER3Z3NhSzJwdVhfUW4zVXJyWkRsc18zOC13dVhJOGc4YnpHcTFKRWhmY2dUOWNuNF9LOFpuTUwwLWNsTVRmeDUwanJNTU5mdVVuZm5falNvVA?oc=5",
+        "published_at": "2026-12-11T04:44:42+00:00",
+        "category": "Minnesota team news",
+        "description": "Minnesota Vikings' best defensive plays vs. New England Patriots | Week 14 NFL.com",
+        "article_title": null,
+        "publication_date": "2026-12-11",
+        "event_date": null,
+        "context_status": "Publisher excerpt available",
+        "public_context_source": null,
+        "source": "NFL.com",
+        "source_kind": "news",
+        "tracked_account": null,
+        "corroborating_items": 1,
+        "trend_signal": "Multiple sources",
+        "viral_cues": [],
+        "format": "Two-host debate clip",
+        "hook_draft": "Minnesota fans, are we celebrating this—or waiting for the other shoe to drop?",
+        "platform_adaptations": {
+          "Instagram": "Reel: cold open with the question; use captions and a concise 3-point breakdown.",
+          "Facebook": "Native short video: lead with the fan impact and invite a specific, respectful debate.",
+          "TikTok": "Vertical reaction: put the hook on screen immediately, then explain the source-backed context.",
+          "X": "Post a concise take with one verified stat or quote and link to the source."
+        },
+        "own_performance_note": "175 recent owned posts with view counts are available for a later format-level benchmark.",
+        "editorial_safeguard": "Verify the latest facts and use the linked source before recording. Hook is a draft, not a factual claim.",
+        "sources": [
+          {
+            "name": "NFL.com",
+            "url": "https://news.google.com/rss/articles/CBMigAFBVV95cUxNcHZQeVVxb20ybjhSVFRqVkRrcEVIS0RWaUdHS0VTWUNSaW9oaDZZUER3Z3NhSzJwdVhfUW4zVXJyWkRsc18zOC13dVhJOGc4YnpHcTFKRWhmY2dUOWNuNF9LOFpuTUwwLWNsTVRmeDUwanJNTU5mdVVuZm5falNvVA?oc=5",
+            "description": "Minnesota Vikings' best defensive plays vs. New England Patriots | Week 14 NFL.com"
+          }
+        ],
+        "priority": "Worth testing",
+        "score_evidence_coverage": 90,
+        "score_confidence": "Moderate",
+        "short_title": "Minnesota Vikings' best defensive plays vs. New England Patriots",
+        "concept": "Two-host Minnesota fan debate: each host gets one source-backed point, then the audience votes in comments.",
+        "resonance_reason": "Uses the brand's fan-first humor and opinion format without presenting the article headline as the creative idea.",
+        "recommended_platforms": [
+          "TikTok",
+          "Instagram",
+          "Facebook"
+        ],
+        "generation_method": "editorial fallback (no AI API configured)",
+        "production_effort": "15–25 min",
+        "urgency": "Immediate · under 6h"
+      }
+    ],
+    "monitor": [
+      {
+        "id": "75d31c3de5176a5b",
+        "score": 71,
+        "score_breakdown": {
+          "audience_relevance": {
+            "points": 23,
+            "possible": 25
+          },
+          "entertainment_potential": {
+            "points": 11,
+            "possible": 25
+          },
+          "timeliness": {
+            "points": 20,
+            "possible": 20
+          },
+          "shareability_debate": {
+            "points": 7,
+            "possible": 15
+          },
+          "historical_performance": {
+            "points": null,
+            "possible": 10,
+            "evidence": 0
+          },
+          "ease_of_production": {
+            "points": 3,
+            "possible": 5
+          }
+        },
+        "team": "Wild",
+        "title": "Minnesota Wild at Columbus Blue Jackets - NHL Game Summary - Dec 10, 2026",
+        "url": "https://news.google.com/rss/articles/CBMi7gFBVV95cUxPa2kweExiVlZSdUstNFJBdnFCYkNwYlNUekxmOWZPcjhWOFc3VnV4RkNKbW5QeWwzVXpXSFR6alkzWHFQQXhxUU52YXROUmRCZkRBUXp6RFZkSndhRVlEWF9NaHpCMzhqMTBBWG11VklDRVdvTzNaVDNRSm5JblNzMVFLNU40bUZQckZFaU4xOHJ1UjdsY1p3QVdVWlBlUEt6c1hzcGlMaEc5bjluMVpuMXdVTjJBcG9JQndNTk5yUmZiWHFLb0RsWHI3aGdUd1Z4WWFQTW9zRGNwWVhJYTNxNkJEalQ0X0JvZkhqUTd3?oc=5",
+        "published_at": "2026-12-11T02:39:51+00:00",
+        "category": "Minnesota team news",
+        "description": "Minnesota Wild at Columbus Blue Jackets - NHL Game Summary - Dec 10, 2026 USA Today",
+        "article_title": null,
+        "publication_date": "2026-12-11",
+        "event_date": null,
+        "context_status": "Publisher excerpt available",
+        "public_context_source": null,
+        "source": "USA Today",
+        "source_kind": "news",
+        "tracked_account": null,
+        "corroborating_items": 2,
+        "trend_signal": "Multiple sources",
+        "viral_cues": [],
+        "format": "Two-host debate clip",
+        "hook_draft": "Minnesota fans, are we celebrating this—or waiting for the other shoe to drop?",
+        "platform_adaptations": {
+          "Instagram": "Reel: cold open with the question; use captions and a concise 3-point breakdown.",
+          "Facebook": "Native short video: lead with the fan impact and invite a specific, respectful debate.",
+          "TikTok": "Vertical reaction: put the hook on screen immediately, then explain the source-backed context.",
+          "X": "Post a concise take with one verified stat or quote and link to the source."
+        },
+        "own_performance_note": "175 recent owned posts with view counts are available for a later format-level benchmark.",
+        "editorial_safeguard": "Verify the latest facts and use the linked source before recording. Hook is a draft, not a factual claim.",
+        "sources": [
+          {
+            "name": "USA Today",
+            "url": "https://news.google.com/rss/articles/CBMi7gFBVV95cUxPa2kweExiVlZSdUstNFJBdnFCYkNwYlNUekxmOWZPcjhWOFc3VnV4RkNKbW5QeWwzVXpXSFR6alkzWHFQQXhxUU52YXROUmRCZkRBUXp6RFZkSndhRVlEWF9NaHpCMzhqMTBBWG11VklDRVdvTzNaVDNRSm5JblNzMVFLNU40bUZQckZFaU4xOHJ1UjdsY1p3QVdVWlBlUEt6c1hzcGlMaEc5bjluMVpuMXdVTjJBcG9JQndNTk5yUmZiWHFLb0RsWHI3aGdUd1Z4WWFQTW9zRGNwWVhJYTNxNkJEalQ0X0JvZkhqUTd3?oc=5",
+            "description": "Minnesota Wild at Columbus Blue Jackets - NHL Game Summary - Dec 10, 2026 USA Today"
+          },
+          {
+            "name": "CBS Sports",
+            "url": "https://news.google.com/rss/articles/CBMicEFVX3lxTE5rLXhsZmZVWGY0T3FyWmJPVW9HSEp2SFJsVHRDQVZKb292Y3FvZWlQYUJEdFJOSEpNWWZGR25HMEk1aXRScDJEV0R2WXJ2MG5xd1BqN01aT1R2Y3RrcFVaQWJ4cWRzLXBPSjRwUmxsVlA?oc=5",
+            "description": "Minnesota Wild vs. Columbus Blue Jackets - NHL Game Preview - December 10, 2026 CBS Sports"
+          }
+        ],
+        "priority": "Worth testing",
+        "score_evidence_coverage": 90,
+        "score_confidence": "Moderate",
+        "short_title": "Minnesota Wild at Columbus Blue Jackets - NHL Game Summary",
+        "concept": "Two-host Minnesota fan debate: each host gets one source-backed point, then the audience votes in comments.",
+        "resonance_reason": "Uses the brand's fan-first humor and opinion format without presenting the article headline as the creative idea.",
+        "recommended_platforms": [
+          "TikTok",
+          "Instagram",
+          "Facebook"
+        ],
+        "generation_method": "editorial fallback (no AI API configured)",
+        "production_effort": "15–25 min",
+        "urgency": "Immediate · under 6h"
+      },
+      {
+        "id": "2145d0d575bd1c5a",
+        "score": 71,
+        "score_breakdown": {
+          "audience_relevance": {
+            "points": 23,
+            "possible": 25
+          },
+          "entertainment_potential": {
+            "points": 11,
+            "possible": 25
+          },
+          "timeliness": {
+            "points": 20,
+            "possible": 20
+          },
+          "shareability_debate": {
+            "points": 7,
+            "possible": 15
+          },
+          "historical_performance": {
+            "points": null,
+            "possible": 10,
+            "evidence": 0
+          },
+          "ease_of_production": {
+            "points": 3,
+            "possible": 5
+          }
+        },
+        "team": "Vikings",
+        "title": "Minnesota Vikings at New England Patriots: Week 14 NFL Discussion",
+        "url": "https://news.google.com/rss/articles/CBMi3wFBVV95cUxNN082OGpWczUyOWN6cVUtd0RSVmdhZkpoRU9rejJxV1l2LWxJOTJCS1pEcEtTbVlVeFFKQ1N3Q1BiNjJOQU4yNUNVQ3M1MWNmdWE4MG5IaVlLejFNczYxNUVPX2NxTjlTSUZoWXd2U2NHam1rYUdFNjQ1TGdYeVVPVmNKcXk2U0JQenREb2hOUjdJMURXWF9YNUNCVi1QTDFLSmk5TWJDUkVHQlc1bVhGV242OXZnTEs4S0hlaXNDeDlQRjltTzJhUmwtMDdjS1hPTE9rc3ZGclg1UVY2M3Fj?oc=5",
+        "published_at": "2026-12-11T00:45:00+00:00",
+        "category": "Minnesota team news",
+        "description": "Minnesota Vikings at New England Patriots: Week 14 NFL Discussion Daily Norseman",
+        "article_title": null,
+        "publication_date": "2026-12-11",
+        "event_date": null,
+        "context_status": "Publisher excerpt available",
+        "public_context_source": null,
+        "source": "Daily Norseman",
+        "source_kind": "news",
+        "tracked_account": null,
+        "corroborating_items": 2,
+        "trend_signal": "Multiple sources",
+        "viral_cues": [],
+        "format": "Two-host debate clip",
+        "hook_draft": "Minnesota fans, are we celebrating this—or waiting for the other shoe to drop?",
+        "platform_adaptations": {
+          "Instagram": "Reel: cold open with the question; use captions and a concise 3-point breakdown.",
+          "Facebook": "Native short video: lead with the fan impact and invite a specific, respectful debate.",
+          "TikTok": "Vertical reaction: put the hook on screen immediately, then explain the source-backed context.",
+          "X": "Post a concise take with one verified stat or quote and link to the source."
+        },
+        "own_performance_note": "175 recent owned posts with view counts are available for a later format-level benchmark.",
+        "editorial_safeguard": "Verify the latest facts and use the linked source before recording. Hook is a draft, not a factual claim.",
+        "sources": [
+          {
+            "name": "Daily Norseman",
+            "url": "https://news.google.com/rss/articles/CBMi3wFBVV95cUxNN082OGpWczUyOWN6cVUtd0RSVmdhZkpoRU9rejJxV1l2LWxJOTJCS1pEcEtTbVlVeFFKQ1N3Q1BiNjJOQU4yNUNVQ3M1MWNmdWE4MG5IaVlLejFNczYxNUVPX2NxTjlTSUZoWXd2U2NHam1rYUdFNjQ1TGdYeVVPVmNKcXk2U0JQenREb2hOUjdJMURXWF9YNUNCVi1QTDFLSmk5TWJDUkVHQlc1bVhGV242OXZnTEs4S0hlaXNDeDlQRjltTzJhUmwtMDdjS1hPTE9rc3ZGclg1UVY2M3Fj?oc=5",
+            "description": "Minnesota Vikings at New England Patriots: Week 14 NFL Discussion Daily Norseman"
+          },
+          {
+            "name": "NFL.com",
+            "url": "https://news.google.com/rss/articles/CBMiekFVX3lxTE1aeHl5bzVZWnFDZlBqRElNdWQzeHNXTnk4XzRpVlA5cU1vUUJ2ZXlXbnU4RGlUNXIxRy14Ym15dmRjNkVzN3k2NzVrZ3hvX1hkX2xMNEJTNGo2MkJqOHppNlJRRGdPQ1F1M2FCOGMtVXVuUWt6aUJncy1R?oc=5",
+            "description": "Game Highlights: Minnesota Vikings vs. New England Patriots Week 14 NFL.com"
+          }
+        ],
+        "priority": "Worth testing",
+        "score_evidence_coverage": 90,
+        "score_confidence": "Moderate",
+        "short_title": "Minnesota Vikings at New England Patriots: Week 14 NFL Discussion",
+        "concept": "Two-host Minnesota fan debate: each host gets one source-backed point, then the audience votes in comments.",
+        "resonance_reason": "Uses the brand's fan-first humor and opinion format without presenting the article headline as the creative idea.",
+        "recommended_platforms": [
+          "TikTok",
+          "Instagram",
+          "Facebook"
+        ],
+        "generation_method": "editorial fallback (no AI API configured)",
+        "production_effort": "15–25 min",
+        "urgency": "Immediate · under 6h"
+      },
+      {
+        "id": "9a7f4c0bb8bc5d95",
+        "score": 71,
+        "score_breakdown": {
+          "audience_relevance": {
+            "points": 23,
+            "possible": 25
+          },
+          "entertainment_potential": {
+            "points": 11,
+            "possible": 25
+          },
+          "timeliness": {
+            "points": 18,
+            "possible": 20
+          },
+          "shareability_debate": {
+            "points": 9,
+            "possible": 15
+          },
+          "historical_performance": {
+            "points": null,
+            "possible": 10,
+            "evidence": 0
+          },
+          "ease_of_production": {
+            "points": 3,
+            "possible": 5
+          }
+        },
+        "team": "Vikings",
+        "title": "Thursday Night Football: Minnesota Vikings Vs New England Patriots Discussion & Game Information",
+        "url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxPWVZ0S0VGMFI3c1Y4Q05CSVBjdTJsbnJyb1JSZ21ubFhXUVd0YUZTR19fbEVzVGhMeEFWeEZfajdMWm1iV2k0clpBR0lrWjVYeVo4UUZMekZHQ3pkcm8tUFJRR1BKaDQ0Ni1NZG1yNDdWVGxyZHpQVUFlQnU2UjMteVlIZW9UVjg5ZTViVExnYzliTXQ2c19JcFdB?oc=5",
+        "published_at": "2026-12-11T00:15:00+00:00",
+        "category": "Minnesota team news",
+        "description": "Thursday Night Football: Minnesota Vikings Vs New England Patriots Discussion & Game Information Yahoo Sports",
+        "article_title": null,
+        "publication_date": "2026-12-11",
+        "event_date": null,
+        "context_status": "Publisher excerpt available",
+        "public_context_source": null,
+        "source": "Yahoo Sports",
+        "source_kind": "news",
+        "tracked_account": null,
+        "corroborating_items": 1,
+        "trend_signal": "Multiple sources",
+        "viral_cues": [],
+        "format": "Two-host debate clip",
+        "hook_draft": "Minnesota fans, are we celebrating this—or waiting for the other shoe to drop?",
+        "platform_adaptations": {
+          "Instagram": "Reel: cold open with the question; use captions and a concise 3-point breakdown.",
+          "Facebook": "Native short video: lead with the fan impact and invite a specific, respectful debate.",
+          "TikTok": "Vertical reaction: put the hook on screen immediately, then explain the source-backed context.",
+          "X": "Post a concise take with one verified stat or quote and link to the source."
+        },
+        "own_performance_note": "175 recent owned posts with view counts are available for a later format-level benchmark.",
+        "editorial_safeguard": "Verify the latest facts and use the linked source before recording. Hook is a draft, not a factual claim.",
+        "sources": [
+          {
+            "name": "Yahoo Sports",
+            "url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxPWVZ0S0VGMFI3c1Y4Q05CSVBjdTJsbnJyb1JSZ21ubFhXUVd0YUZTR19fbEVzVGhMeEFWeEZfajdMWm1iV2k0clpBR0lrWjVYeVo4UUZMekZHQ3pkcm8tUFJRR1BKaDQ0Ni1NZG1yNDdWVGxyZHpQVUFlQnU2UjMteVlIZW9UVjg5ZTViVExnYzliTXQ2c19JcFdB?oc=5",
+            "description": "Thursday Night Football: Minnesota Vikings Vs New England Patriots Discussion & Game Information Yahoo Sports"
+          },
+          {
+            "name": "Yahoo Sports",
+            "url": "https://news.google.com/rss/articles/CBMimgFBVV95cUxNMlNsVU1iNFlPTlcyaXM3SmtyWFVJWlc0TW1pUVVBVUg3aGFuNkJaRGpYLW1RaVhjdmdnYnBTbjlRdkRuclo0YUFTVGFiSFNPLTVldWxIZ1N0VXk3Mk5pQjlOQXJaNGp5NUV4bXo5RWlsVkhscHYxVVQxVXJsWXNlc0ZyTjdrekNBRjg5MEFyTU9HcEpncFBhbFVB?oc=5",
+            "description": "Thursday Night Football: Minnesota Vikings @ New England Patriots Yahoo Sports"
+          }
+        ],
+        "priority": "Worth testing",
+        "score_evidence_coverage": 90,
+        "score_confidence": "Moderate",
+        "short_title": "Thursday Night Football: Minnesota Vikings Vs New England Patriot…",
+        "concept": "Two-host Minnesota fan debate: each host gets one source-backed point, then the audience votes in comments.",
+        "resonance_reason": "Uses the brand's fan-first humor and opinion format without presenting the article headline as the creative idea.",
+        "recommended_platforms": [
+          "TikTok",
+          "Instagram",
+          "Facebook"
+        ],
+        "generation_method": "editorial fallback (no AI API configured)",
+        "production_effort": "15–25 min",
+        "urgency": "Today · under 24h"
+      }
+    ],
+    "generation_method": "Gemini API / gemini-3.8-flash",
+    "ai_generation": {
+      "provider": "gemini",
+      "model": "gemini-3.8-flash",
+      "request_count": 1,
+      "request_limit": 1,
+      "input_token_limit": 20000,
+      "output_token_limit": 4000,
+      "input_tokens": 4189,
+      "output_tokens": 509,
+      "thinking_tokens": null,
+      "total_tokens": 4698,
+      "estimated_cost_usd": 0.005051,
+      "status": "ai_generated",
+      "diagnostics": {
+        "http_status": 200,
+        "request_duration_ms": 7196,
+        "candidate_count": 1,
+        "finish_reason": "STOP",
+        "model_version": "gemini-3.8-flash",
+        "response_id": "HpUba5_mFLPKxdIP8qK6gAI",
+        "blocked": false,
+        "response_text_present": true,
+        "json_parsed": true,
+        "schema_valid": true,
+        "semantic_valid": true,
+        "validation_errors": [],
+        "block_reason": null
+      },
+      "estimated_input_tokens": 2705,
+      "performance_insights": []
+    },
+    "scoring_weights": {
+      "audience_relevance": 25,
+      "entertainment_potential": 25,
+      "timeliness": 20,
+      "shareability_debate": 15,
+      "historical_performance": 10,
+      "ease_of_production": 5
+    },
+    "coverage_note": "News and RSS signals update automatically. Tracked-account coverage starts when RSS feeds are added to config/monitored_sources.json. Social-platform trends are not inferred from news volume."
+  },
+  "diagnosis": "A verified yesterday-only diagnosis is not available yet because matching post snapshots are missing. The report does not substitute lifetime counters or estimated account totals.",
+  "actions": [
+    "Before repeating yesterday's creative, open its platform insights and record the reporting-window metrics; no publication-cohort counter delta is available yet.",
+    "Collect a complete daily snapshot series for at least 7 days before ranking platform performance; keep the first comparison within each platform.",
+    "Log post type, hook, topic, length, and any paid boost for each new post today so future recommendations can separate observed patterns from missing context."
+  ],
+  "confidence": "High confidence: reporting-date boundaries and publication dates are assigned in America/Chicago. Moderate confidence: counter changes for posts present in both snapshots; platform API counters can arrive late. Historical comparisons are not available until at least 7 valid daily pairs exist. Low confidence: whole-account impressions, older posts outside the collector window, unsupported metrics, and causal explanations. 0 platform(s) had measurable tracked-post changes.",
+  "collection_status": {
+    "status": "unavailable",
+    "reason": "saved coverage record missing or invalid"
+  }
+}

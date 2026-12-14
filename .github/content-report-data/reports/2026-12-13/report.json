@@ -1,0 +1,866 @@
+{
+  "reporting_date": "2026-12-13",
+  "performance_date": "2026-12-12",
+  "generated_at": "2026-12-13T22:02:09.591182-06:00",
+  "timezone": "America/Chicago",
+  "window": {
+    "reporting_start": "2026-12-12T00:00:00-06:00",
+    "reporting_end_exclusive": "2026-12-13T00:00:00-06:00",
+    "start_capture": "2026-12-12T01:20:29.018605-06:00",
+    "end_capture": null,
+    "capture_age_hours": null,
+    "freshness": "stale",
+    "captured_platforms": [],
+    "missing_platforms": [
+      "Instagram",
+      "Facebook",
+      "TikTok",
+      "X/Twitter",
+      "YouTube",
+      "Threads"
+    ]
+  },
+  "publication_cohort_count": 0,
+  "covered_platform_count": 0,
+  "covered_platforms": [],
+  "all_account_impressions": null,
+  "score": null,
+  "platforms": [
+    {
+      "platform": "Instagram",
+      "measure": "views",
+      "observed": null,
+      "baseline": null,
+      "delta_percent": null,
+      "baseline_days": 0,
+      "posts_measured": 0,
+      "signal": "No matching post counters in both snapshots"
+    },
+    {
+      "platform": "Facebook",
+      "measure": "views",
+      "observed": null,
+      "baseline": null,
+      "delta_percent": null,
+      "baseline_days": 0,
+      "posts_measured": 0,
+      "signal": "No matching post counters in both snapshots"
+    },
+    {
+      "platform": "TikTok",
+      "measure": "views",
+      "observed": null,
+      "baseline": null,
+      "delta_percent": null,
+      "baseline_days": 0,
+      "posts_measured": 0,
+      "signal": "No matching post counters in both snapshots"
+    },
+    {
+      "platform": "X/Twitter",
+      "measure": "impressions",
+      "observed": null,
+      "baseline": null,
+      "delta_percent": null,
+      "baseline_days": 0,
+      "posts_measured": 0,
+      "signal": "No matching post counters in both snapshots"
+    },
+    {
+      "platform": "YouTube",
+      "measure": "views",
+      "observed": null,
+      "baseline": null,
+      "delta_percent": null,
+      "baseline_days": 0,
+      "posts_measured": 0,
+      "signal": "No matching post counters in both snapshots"
+    },
+    {
+      "platform": "Threads",
+      "measure": "views",
+      "observed": null,
+      "baseline": null,
+      "delta_percent": null,
+      "baseline_days": 0,
+      "posts_measured": 0,
+      "signal": "No matching post counters in both snapshots"
+    }
+  ],
+  "publication_cohort": [],
+  "publication_cohort_total": 0,
+  "measurement_notes": [
+    "One or both midnight snapshots are missing; daily activity cannot be measured yet.",
+    "Collectors sample posts shortly after midnight. Reported changes are capture-to-capture deltas; counters may include a short collection delay around midnight.",
+    "The post feed covers a limited recent-post set (up to each platform collector's API limit and roughly 30 days). It does not include older posts, so an all-post account impression total is unavailable.",
+    "Views and X impressions are different platform measures and are compared only within their platform.",
+    "Platform baselines require at least 7 valid historical daily comparisons; missing or stale days are not counted as zero."
+  ],
+  "performance": {
+    "posts_analyzed": 0,
+    "views_total": null,
+    "benchmarked": 0,
+    "above": 0,
+    "below": 0,
+    "at": 0,
+    "unbenchmarked": 0,
+    "above_pct": null,
+    "below_pct": null,
+    "platforms": [
+      {
+        "platform": "Instagram",
+        "posts": 0,
+        "relative": null
+      },
+      {
+        "platform": "Facebook",
+        "posts": 0,
+        "relative": null
+      },
+      {
+        "platform": "TikTok",
+        "posts": 0,
+        "relative": null
+      },
+      {
+        "platform": "X/Twitter",
+        "posts": 0,
+        "relative": null
+      },
+      {
+        "platform": "YouTube",
+        "posts": 0,
+        "relative": null
+      },
+      {
+        "platform": "Threads",
+        "posts": 0,
+        "relative": null
+      }
+    ],
+    "top_posts": [],
+    "top_concepts": [],
+    "below_posts": [],
+    "concept_groups": [],
+    "cross_platform_wins": [],
+    "worked": "No posts had enough comparable benchmark data to identify a reliable winner.",
+    "needs_improvement": "No posts had enough comparable benchmark data to identify a reliable underperformer.",
+    "actions": [
+      {
+        "type": "Experiment",
+        "text": "Test one fan-debate graphic against a short skit using a fresh, source-verified Minnesota story; record both at the same post age.",
+        "url": ""
+      },
+      {
+        "type": "Investigate",
+        "text": "No clear negative pattern supports an underperformance investigation; keep capturing post age, topic, and paid status for better comparisons.",
+        "url": ""
+      }
+    ],
+    "capture_at": "2026-12-13T07:00:00-06:00",
+    "all_posts": [],
+    "snapshot_policy": {
+      "age_checkpoints_hours": [
+        1,
+        3,
+        6,
+        12,
+        24,
+        48,
+        168
+      ],
+      "age_tolerances_hours": {
+        "1": 0.5,
+        "3": 1,
+        "6": 1.5,
+        "12": 2,
+        "24": 6,
+        "48": 8,
+        "168": 24
+      },
+      "minimum_age_matched_peers": 3,
+      "observation_source": "actual stored collection timestamps; no interpolated observations"
+    },
+    "method_note": "Use the nearest supported age checkpoint with its stated tolerance and at least 3 distinct prior posts. If fewer than 3 peers exist, legacy lifetime views/day is only an exploratory, not age-matched, reference. Posts younger than 24 hours are preliminary. Results do not prove causation."
+  },
+  "collection_audit": {
+    "performance_date": "2026-12-12",
+    "timezone": "America/Chicago",
+    "platforms": {
+      "Instagram": {
+        "total_api_rows_retrieved": null,
+        "unique_posts_retrieved": null,
+        "previously_stored_posts_available": 0,
+        "posts_published_yesterday": 0,
+        "posts_included_in_report": 0,
+        "posts_with_usable_performance_metrics": 0,
+        "posts_with_valid_historical_comparisons": 0,
+        "earliest_retrieved_publication_timestamp": null,
+        "latest_retrieved_publication_timestamp": null,
+        "collection_started_at": null,
+        "collection_completed_at": null,
+        "collection_age_hours_at_report": null,
+        "materially_stale": true,
+        "collector_cap_reached": null,
+        "requested_date_boundary_reached": null,
+        "coverage_status": "Unknown",
+        "coverage_reason": "No collector evidence was available for this report run"
+      },
+      "Facebook": {
+        "total_api_rows_retrieved": null,
+        "unique_posts_retrieved": null,
+        "previously_stored_posts_available": 0,
+        "posts_published_yesterday": 0,
+        "posts_included_in_report": 0,
+        "posts_with_usable_performance_metrics": 0,
+        "posts_with_valid_historical_comparisons": 0,
+        "earliest_retrieved_publication_timestamp": null,
+        "latest_retrieved_publication_timestamp": null,
+        "collection_started_at": null,
+        "collection_completed_at": null,
+        "collection_age_hours_at_report": null,
+        "materially_stale": true,
+        "collector_cap_reached": null,
+        "requested_date_boundary_reached": null,
+        "coverage_status": "Unknown",
+        "coverage_reason": "No collector evidence was available for this report run"
+      },
+      "TikTok": {
+        "total_api_rows_retrieved": null,
+        "unique_posts_retrieved": null,
+        "previously_stored_posts_available": 0,
+        "posts_published_yesterday": 0,
+        "posts_included_in_report": 0,
+        "posts_with_usable_performance_metrics": 0,
+        "posts_with_valid_historical_comparisons": 0,
+        "earliest_retrieved_publication_timestamp": null,
+        "latest_retrieved_publication_timestamp": null,
+        "collection_started_at": null,
+        "collection_completed_at": null,
+        "collection_age_hours_at_report": null,
+        "materially_stale": true,
+        "collector_cap_reached": null,
+        "requested_date_boundary_reached": null,
+        "coverage_status": "Unknown",
+        "coverage_reason": "No collector evidence was available for this report run"
+      },
+      "X/Twitter": {
+        "total_api_rows_retrieved": null,
+        "unique_posts_retrieved": null,
+        "previously_stored_posts_available": 0,
+        "posts_published_yesterday": 0,
+        "posts_included_in_report": 0,
+        "posts_with_usable_performance_metrics": 0,
+        "posts_with_valid_historical_comparisons": 0,
+        "earliest_retrieved_publication_timestamp": null,
+        "latest_retrieved_publication_timestamp": null,
+        "collection_started_at": null,
+        "collection_completed_at": null,
+        "collection_age_hours_at_report": null,
+        "materially_stale": true,
+        "collector_cap_reached": null,
+        "requested_date_boundary_reached": null,
+        "coverage_status": "Unknown",
+        "coverage_reason": "No collector evidence was available for this report run"
+      },
+      "YouTube": {
+        "total_api_rows_retrieved": null,
+        "unique_posts_retrieved": null,
+        "previously_stored_posts_available": 0,
+        "posts_published_yesterday": 0,
+        "posts_included_in_report": 0,
+        "posts_with_usable_performance_metrics": 0,
+        "posts_with_valid_historical_comparisons": 0,
+        "earliest_retrieved_publication_timestamp": null,
+        "latest_retrieved_publication_timestamp": null,
+        "collection_started_at": null,
+        "collection_completed_at": null,
+        "collection_age_hours_at_report": null,
+        "materially_stale": true,
+        "collector_cap_reached": null,
+        "requested_date_boundary_reached": null,
+        "coverage_status": "Unknown",
+        "coverage_reason": "No collector evidence was available for this report run"
+      },
+      "Threads": {
+        "total_api_rows_retrieved": null,
+        "unique_posts_retrieved": null,
+        "previously_stored_posts_available": 0,
+        "posts_published_yesterday": 0,
+        "posts_included_in_report": 0,
+        "posts_with_usable_performance_metrics": 0,
+        "posts_with_valid_historical_comparisons": 0,
+        "earliest_retrieved_publication_timestamp": null,
+        "latest_retrieved_publication_timestamp": null,
+        "collection_started_at": null,
+        "collection_completed_at": null,
+        "collection_age_hours_at_report": null,
+        "materially_stale": true,
+        "collector_cap_reached": null,
+        "requested_date_boundary_reached": null,
+        "coverage_status": "Unknown",
+        "coverage_reason": "No collector evidence was available for this report run"
+      }
+    },
+    "incomplete_platforms": [
+      "Instagram",
+      "Facebook",
+      "TikTok",
+      "X/Twitter",
+      "YouTube",
+      "Threads"
+    ],
+    "stale_platforms": [
+      "Instagram",
+      "Facebook",
+      "TikTok",
+      "X/Twitter",
+      "YouTube",
+      "Threads"
+    ],
+    "warning": "Coverage is Instagram: Unknown, Facebook: Unknown, TikTok: Unknown, X/Twitter: Unknown, YouTube: Unknown, Threads: Unknown; Collection is materially stale or missing for Instagram, Facebook, TikTok, X/Twitter, YouTube, Threads"
+  },
+  "opportunity_brief": {
+    "status": "ok",
+    "generated_at": "2026-12-13T21:55:04.199220-06:00",
+    "editorial_focus": "Editorial lead: Vikings · NFC North Chaos Watch. Use the creative route below.",
+    "opportunities": [
+      {
+        "id": "0b30eca9195c61ca",
+        "score": 79,
+        "score_breakdown": {
+          "audience_relevance": {
+            "points": 23,
+            "possible": 25
+          },
+          "entertainment_potential": {
+            "points": 15,
+            "possible": 25
+          },
+          "timeliness": {
+            "points": 20,
+            "possible": 20
+          },
+          "shareability_debate": {
+            "points": 9,
+            "possible": 15
+          },
+          "historical_performance": {
+            "points": null,
+            "possible": 10,
+            "evidence": 0
+          },
+          "ease_of_production": {
+            "points": 4,
+            "possible": 5
+          }
+        },
+        "team": "Vikings",
+        "title": "NFC North playoff odds: Bears stay ahead, but Lions, Vikings keeping pace",
+        "url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxQZkZmWWJydUtTSWMtdW5rcnh4ZE9raE90Y3pTbnJPQVBsM2g4LTltbkFNM0FTWWZBNXBNc0NTS3RfaEQtRmp4ajNJTG96OXhhN2dINWFVNDJSQ1Z5VWtNVWxEeTQ1WnBoYWpCSXZNM242RTQ4RlFLaG0yQmJZQS1NVXVpWkdJcXJh?oc=5",
+        "published_at": "2026-12-14T01:48:00+00:00",
+        "category": "Minnesota team news",
+        "description": "NFC North playoff odds: Bears stay ahead, but Lions, Vikings keeping pace Yahoo Sports",
+        "article_title": null,
+        "publication_date": "2026-12-14",
+        "event_date": null,
+        "context_status": "Publisher excerpt available",
+        "public_context_source": null,
+        "source": "Yahoo Sports",
+        "source_kind": "news",
+        "tracked_account": null,
+        "corroborating_items": 1,
+        "trend_signal": "Single-source story",
+        "viral_cues": [
+          "playoff"
+        ],
+        "format": "Short-form video skit",
+        "hook_draft": "\"Checking the NFC North playoff math feels like defusing a bomb in subzero weather.\"",
+        "platform_adaptations": {
+          "Instagram": "Reel: cold open with the question; use captions and a concise 3-point breakdown.",
+          "Facebook": "Native short video: lead with the fan impact and invite a specific, respectful debate.",
+          "TikTok": "Vertical reaction: put the hook on screen immediately, then explain the source-backed context.",
+          "X": "Post a concise take with one verified stat or quote and link to the source."
+        },
+        "own_performance_note": "175 recent owned posts with view counts are available for a later format-level benchmark.",
+        "editorial_safeguard": "Verify the latest facts and use the linked source before recording. Hook is a draft, not a factual claim.",
+        "sources": [
+          {
+            "name": "Yahoo Sports",
+            "url": "https://news.google.com/rss/articles/CBMiiAFBVV95cUxQZkZmWWJydUtTSWMtdW5rcnh4ZE9raE90Y3pTbnJPQVBsM2g4LTltbkFNM0FTWWZBNXBNc0NTS3RfaEQtRmp4ajNJTG96OXhhN2dINWFVNDJSQ1Z5VWtNVWxEeTQ1WnBoYWpCSXZNM242RTQ4RlFLaG0yQmJZQS1NVXVpWkdJcXJh?oc=5",
+            "description": "NFC North playoff odds: Bears stay ahead, but Lions, Vikings keeping pace Yahoo Sports"
+          }
+        ],
+        "priority": "Worth testing",
+        "score_evidence_coverage": 90,
+        "score_confidence": "Moderate",
+        "short_title": "NFC North Chaos Watch",
+        "concept": "A skit depicting a Minnesota fan anxiously tracking the NFC North standings on an oversized chalkboard, stressing out over the Bears staying ahead while calculating wild tiebreaker math for the Vikings.",
+        "resonance_reason": "Minnesota sports fans live in constant existential dread mixed with irrational postseason hope, making NFC North divisional scoreboard-watching an immediate unifier.",
+        "recommended_platforms": [
+          "TikTok",
+          "Instagram"
+        ],
+        "generation_method": "Gemini API / gemini-3.8-flash",
+        "production_effort": "15–25 min",
+        "urgency": "Immediate · under 6h"
+      },
+      {
+        "id": "57d47e135f167a6b",
+        "score": 79,
+        "score_breakdown": {
+          "audience_relevance": {
+            "points": 23,
+            "possible": 25
+          },
+          "entertainment_potential": {
+            "points": 15,
+            "possible": 25
+          },
+          "timeliness": {
+            "points": 20,
+            "possible": 20
+          },
+          "shareability_debate": {
+            "points": 9,
+            "possible": 15
+          },
+          "historical_performance": {
+            "points": null,
+            "possible": 10,
+            "evidence": 0
+          },
+          "ease_of_production": {
+            "points": 4,
+            "possible": 5
+          }
+        },
+        "team": "Vikings",
+        "title": "Minnesota Vikings 2026 NFL Playoff Simulator",
+        "url": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxNVjR3aTJIZHBrQXpsTFBnemc2enhzekQtSFdSOGtLWDZTTEhwUW5UNTlxTDl3a1pvQ25PQjBycDBSVUZWNWtWbXpMUlI0b19hYkkyeHNoelNuZGZacUFDaTR6STJaSnVveGhTT2Y4NEdVdEYxVGZBQkM3YU41VGowYmZjTjNtYkV2Z1BBREZ6M2FSSXpDZVpHaG4zRXJDU3FudFpZVEJFUWRFX1FPOWhGMjBfM29wMFY0?oc=5",
+        "published_at": "2026-12-14T00:31:27+00:00",
+        "category": "Minnesota team news",
+        "description": "Minnesota Vikings 2026 NFL Playoff Simulator The New York Times",
+        "article_title": null,
+        "publication_date": "2026-12-14",
+        "event_date": null,
+        "context_status": "Publisher excerpt available",
+        "public_context_source": null,
+        "source": "The New York Times",
+        "source_kind": "news",
+        "tracked_account": null,
+        "corroborating_items": 1,
+        "trend_signal": "Single-source story",
+        "viral_cues": [
+          "playoff"
+        ],
+        "format": "Fan-choice challenge",
+        "hook_draft": "Vikings fans, pick the ending you actually believe—not the one you hope for.",
+        "platform_adaptations": {
+          "Instagram": "Reel: cold open with the question; use captions and a concise 3-point breakdown.",
+          "Facebook": "Native short video: lead with the fan impact and invite a specific, respectful debate.",
+          "TikTok": "Vertical reaction: put the hook on screen immediately, then explain the source-backed context.",
+          "X": "Post a concise take with one verified stat or quote and link to the source."
+        },
+        "own_performance_note": "175 recent owned posts with view counts are available for a later format-level benchmark.",
+        "editorial_safeguard": "Verify the latest facts and use the linked source before recording. Hook is a draft, not a factual claim.",
+        "sources": [
+          {
+            "name": "The New York Times",
+            "url": "https://news.google.com/rss/articles/CBMiuAFBVV95cUxNVjR3aTJIZHBrQXpsTFBnemc2enhzekQtSFdSOGtLWDZTTEhwUW5UNTlxTDl3a1pvQ25PQjBycDBSVUZWNWtWbXpMUlI0b19hYkkyeHNoelNuZGZacUFDaTR6STJaSnVveGhTT2Y4NEdVdEYxVGZBQkM3YU41VGowYmZjTjNtYkV2Z1BBREZ6M2FSSXpDZVpHaG4zRXJDU3FudFpZVEJFUWRFX1FPOWhGMjBfM29wMFY0?oc=5",
+            "description": "Minnesota Vikings 2026 NFL Playoff Simulator The New York Times"
+          }
+        ],
+        "priority": "Worth testing",
+        "score_evidence_coverage": 90,
+        "score_confidence": "Moderate",
+        "short_title": "Vikings playoff-scenario outlook",
+        "concept": "Fan-controlled playoff scenario challenge: show one verified simulator path, then ask viewers to pick the result they believe is realistic.",
+        "resonance_reason": "Turns a complicated playoff path into a quick, opinionated participation prompt that fits the team's high-emotion fandom.",
+        "recommended_platforms": [
+          "TikTok",
+          "Instagram",
+          "X/Twitter"
+        ],
+        "generation_method": "editorial fallback (no AI API configured)",
+        "production_effort": "15–25 min",
+        "urgency": "Immediate · under 6h"
+      },
+      {
+        "id": "605e30680d79e689",
+        "score": 77,
+        "score_breakdown": {
+          "audience_relevance": {
+            "points": 23,
+            "possible": 25
+          },
+          "entertainment_potential": {
+            "points": 15,
+            "possible": 25
+          },
+          "timeliness": {
+            "points": 18,
+            "possible": 20
+          },
+          "shareability_debate": {
+            "points": 9,
+            "possible": 15
+          },
+          "historical_performance": {
+            "points": null,
+            "possible": 10,
+            "evidence": 0
+          },
+          "ease_of_production": {
+            "points": 4,
+            "possible": 5
+          }
+        },
+        "team": "Vikings",
+        "title": "Where are the Vikings in the NFC playoff picture after Sunday’s games?",
+        "url": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxOLXdtVDRRS3FsaUZsbUI4QkJGdWVHUngxX2UwR2RmREtVbmlKVjRUakdFQzFkOG94OV91d0hsVzBYNHhrTUNWQnFlT25qclhEREVmNENBNEZIeV9GVzY4NVNiaTFsUU1YYmRWY2MwNVFtN3dBUm5oclI1OF9TTGFlTzlkMnhiLUd0R083UFdpNFA1cnA4dVJxVFRLeFlnWXZkVzFPclY5YjZYSU9zaXZlUzdwQXViVDVyMmpwdW1UY0hGQjA?oc=5",
+        "published_at": "2026-12-13T21:36:43+00:00",
+        "category": "Minnesota team news",
+        "description": "Where are the Vikings in the NFC playoff picture after Sunday’s games? Daily Norseman",
+        "article_title": null,
+        "publication_date": "2026-12-13",
+        "event_date": null,
+        "context_status": "Publisher excerpt available",
+        "public_context_source": null,
+        "source": "Daily Norseman",
+        "source_kind": "news",
+        "tracked_account": null,
+        "corroborating_items": 1,
+        "trend_signal": "Single-source story",
+        "viral_cues": [
+          "playoff"
+        ],
+        "format": "Two-host debate clip",
+        "hook_draft": "Minnesota fans, are we celebrating this—or waiting for the other shoe to drop?",
+        "platform_adaptations": {
+          "Instagram": "Reel: cold open with the question; use captions and a concise 3-point breakdown.",
+          "Facebook": "Native short video: lead with the fan impact and invite a specific, respectful debate.",
+          "TikTok": "Vertical reaction: put the hook on screen immediately, then explain the source-backed context.",
+          "X": "Post a concise take with one verified stat or quote and link to the source."
+        },
+        "own_performance_note": "175 recent owned posts with view counts are available for a later format-level benchmark.",
+        "editorial_safeguard": "Verify the latest facts and use the linked source before recording. Hook is a draft, not a factual claim.",
+        "sources": [
+          {
+            "name": "Daily Norseman",
+            "url": "https://news.google.com/rss/articles/CBMiwwFBVV95cUxOLXdtVDRRS3FsaUZsbUI4QkJGdWVHUngxX2UwR2RmREtVbmlKVjRUakdFQzFkOG94OV91d0hsVzBYNHhrTUNWQnFlT25qclhEREVmNENBNEZIeV9GVzY4NVNiaTFsUU1YYmRWY2MwNVFtN3dBUm5oclI1OF9TTGFlTzlkMnhiLUd0R083UFdpNFA1cnA4dVJxVFRLeFlnWXZkVzFPclY5YjZYSU9zaXZlUzdwQXViVDVyMmpwdW1UY0hGQjA?oc=5",
+            "description": "Where are the Vikings in the NFC playoff picture after Sunday’s games? Daily Norseman"
+          }
+        ],
+        "priority": "Worth testing",
+        "score_evidence_coverage": 90,
+        "score_confidence": "Moderate",
+        "short_title": "Where are the Vikings in the NFC playoff picture after Sunday’s g…",
+        "concept": "Two-host Minnesota fan debate: each host gets one source-backed point, then the audience votes in comments.",
+        "resonance_reason": "Uses the brand's fan-first humor and opinion format without presenting the article headline as the creative idea.",
+        "recommended_platforms": [
+          "TikTok",
+          "Instagram",
+          "Facebook"
+        ],
+        "generation_method": "editorial fallback (no AI API configured)",
+        "production_effort": "15–25 min",
+        "urgency": "Today · under 24h"
+      }
+    ],
+    "monitor": [
+      {
+        "id": "7b5d99a6bc59847f",
+        "score": 77,
+        "score_breakdown": {
+          "audience_relevance": {
+            "points": 23,
+            "possible": 25
+          },
+          "entertainment_potential": {
+            "points": 15,
+            "possible": 25
+          },
+          "timeliness": {
+            "points": 18,
+            "possible": 20
+          },
+          "shareability_debate": {
+            "points": 9,
+            "possible": 15
+          },
+          "historical_performance": {
+            "points": null,
+            "possible": 10,
+            "evidence": 0
+          },
+          "ease_of_production": {
+            "points": 4,
+            "possible": 5
+          }
+        },
+        "team": "Wild",
+        "title": "Hughes' future with Wild still uncertain one year after trade",
+        "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxOWW85QWNrUVNxU2RWbmhVRmtQUWRFSG9ZUHJSLVd5cTItQl9FVnhIWGhPSHJkbXRHbHV3aGt5UUppWTRHdEdCNER5dTIxczhRMXVBX0ZaWlphYl9fOEcwUjdZR2oyd0Y1cGVISmxPMnhIZ0xoVjE0a0x6RDA0ZVVFMkFaYjhUMHg4X1ZIZFo4Nk4xYjVhWVQtdzJTaDVtUUhmWHpJ?oc=5",
+        "published_at": "2026-12-13T21:12:18+00:00",
+        "category": "Minnesota team news",
+        "description": "Hughes' future with Wild still uncertain one year after trade NHL.com",
+        "article_title": null,
+        "publication_date": "2026-12-13",
+        "event_date": null,
+        "context_status": "Publisher excerpt available",
+        "public_context_source": null,
+        "source": "NHL.com",
+        "source_kind": "news",
+        "tracked_account": null,
+        "corroborating_items": 1,
+        "trend_signal": "Single-source story",
+        "viral_cues": [
+          "trade"
+        ],
+        "format": "Text-on-screen debate graphic",
+        "hook_draft": "\"One year post-trade, what's your gut check on Hughes in Minnesota?\"",
+        "platform_adaptations": {
+          "Instagram": "Reel: cold open with the question; use captions and a concise 3-point breakdown.",
+          "Facebook": "Native short video: lead with the fan impact and invite a specific, respectful debate.",
+          "TikTok": "Vertical reaction: put the hook on screen immediately, then explain the source-backed context.",
+          "X": "Post a concise take with one verified stat or quote and link to the source."
+        },
+        "own_performance_note": "175 recent owned posts with view counts are available for a later format-level benchmark.",
+        "editorial_safeguard": "Verify the latest facts and use the linked source before recording. Hook is a draft, not a factual claim.",
+        "sources": [
+          {
+            "name": "NHL.com",
+            "url": "https://news.google.com/rss/articles/CBMiowFBVV95cUxOWW85QWNrUVNxU2RWbmhVRmtQUWRFSG9ZUHJSLVd5cTItQl9FVnhIWGhPSHJkbXRHbHV3aGt5UUppWTRHdEdCNER5dTIxczhRMXVBX0ZaWlphYl9fOEcwUjdZR2oyd0Y1cGVISmxPMnhIZ0xoVjE0a0x6RDA0ZVVFMkFaYjhUMHg4X1ZIZFo4Nk4xYjVhWVQtdzJTaDVtUUhmWHpJ?oc=5",
+            "description": "Hughes' future with Wild still uncertain one year after trade NHL.com"
+          }
+        ],
+        "priority": "Worth testing",
+        "score_evidence_coverage": 90,
+        "score_confidence": "Moderate",
+        "short_title": "The Hughes Wild Dilemma",
+        "concept": "A quick visual debate prompt examining the one-year mark since the Hughes trade, asking State of Hockey fans whether front-office patience or a shakeup is the right move.",
+        "resonance_reason": "Minnesota Wild fans love dissecting roster longevity and trade evaluations, especially when future contract decisions remain unresolved.",
+        "recommended_platforms": [
+          "Facebook",
+          "X/Twitter"
+        ],
+        "generation_method": "Gemini API / gemini-3.8-flash",
+        "production_effort": "10–15 min",
+        "urgency": "Today · under 24h"
+      },
+      {
+        "id": "2e127cec1e514ea4",
+        "score": 73,
+        "score_breakdown": {
+          "audience_relevance": {
+            "points": 23,
+            "possible": 25
+          },
+          "entertainment_potential": {
+            "points": 15,
+            "possible": 25
+          },
+          "timeliness": {
+            "points": 20,
+            "possible": 20
+          },
+          "shareability_debate": {
+            "points": 5,
+            "possible": 15
+          },
+          "historical_performance": {
+            "points": null,
+            "possible": 10,
+            "evidence": 0
+          },
+          "ease_of_production": {
+            "points": 3,
+            "possible": 5
+          }
+        },
+        "team": "Vikings",
+        "title": "NFL Analyst Turns Heads with Minnesota Vikings Rumor",
+        "url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxNdEV6WnRYNnhXYlRoN0Z4QmcwMU55NnpMdDBHYXlwRTJGSFRubEdGZzZPX0FlQnloV3RjdXV1dVVnd3pQa1FFSlZFYWg5UmdvTVZfQzRMMms0aTN5bjlQOTE1MV82OE5JVTBxeG43SlBSM0lDMC1UNjh0MHdHVW8zbkJWZXpHaU1MOGFuU3RpYw?oc=5",
+        "published_at": "2026-12-14T02:50:00+00:00",
+        "category": "Minnesota team news",
+        "description": "NFL Analyst Turns Heads with Minnesota Vikings Rumor Yahoo Sports",
+        "article_title": null,
+        "publication_date": "2026-12-14",
+        "event_date": null,
+        "context_status": "Publisher excerpt available",
+        "public_context_source": null,
+        "source": "Yahoo Sports",
+        "source_kind": "news",
+        "tracked_account": null,
+        "corroborating_items": 1,
+        "trend_signal": "Single-source story",
+        "viral_cues": [
+          "rumor"
+        ],
+        "format": "Fan group-chat skit",
+        "hook_draft": "A single Wild trade rumor and suddenly we all have a front-office plan. Who are you calling first?",
+        "platform_adaptations": {
+          "Instagram": "Reel: cold open with the question; use captions and a concise 3-point breakdown.",
+          "Facebook": "Native short video: lead with the fan impact and invite a specific, respectful debate.",
+          "TikTok": "Vertical reaction: put the hook on screen immediately, then explain the source-backed context.",
+          "X": "Post a concise take with one verified stat or quote and link to the source."
+        },
+        "own_performance_note": "175 recent owned posts with view counts are available for a later format-level benchmark.",
+        "editorial_safeguard": "Verify the latest facts and use the linked source before recording. Hook is a draft, not a factual claim.",
+        "sources": [
+          {
+            "name": "Yahoo Sports",
+            "url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxNdEV6WnRYNnhXYlRoN0Z4QmcwMU55NnpMdDBHYXlwRTJGSFRubEdGZzZPX0FlQnloV3RjdXV1dVVnd3pQa1FFSlZFYWg5UmdvTVZfQzRMMms0aTN5bjlQOTE1MV82OE5JVTBxeG43SlBSM0lDMC1UNjh0MHdHVW8zbkJWZXpHaU1MOGFuU3RpYw?oc=5",
+            "description": "NFL Analyst Turns Heads with Minnesota Vikings Rumor Yahoo Sports"
+          }
+        ],
+        "priority": "Worth testing",
+        "score_evidence_coverage": 90,
+        "score_confidence": "Moderate",
+        "short_title": "Analyst Turns Heads with Minnesota Vikings Rumor",
+        "concept": "Wild front-office group-chat skit: one rumor hits and every fan becomes a capologist; end with two source-backed options to debate.",
+        "resonance_reason": "Turns roster speculation into familiar Minnesota fan behavior and gives viewers a clear, low-friction debate prompt.",
+        "recommended_platforms": [
+          "TikTok",
+          "Instagram",
+          "Facebook"
+        ],
+        "generation_method": "editorial fallback (no AI API configured)",
+        "production_effort": "15–25 min",
+        "urgency": "Immediate · under 6h"
+      },
+      {
+        "id": "9dbd617dc4459238",
+        "score": 73,
+        "score_breakdown": {
+          "audience_relevance": {
+            "points": 23,
+            "possible": 25
+          },
+          "entertainment_potential": {
+            "points": 11,
+            "possible": 25
+          },
+          "timeliness": {
+            "points": 20,
+            "possible": 20
+          },
+          "shareability_debate": {
+            "points": 9,
+            "possible": 15
+          },
+          "historical_performance": {
+            "points": null,
+            "possible": 10,
+            "evidence": 0
+          },
+          "ease_of_production": {
+            "points": 3,
+            "possible": 5
+          }
+        },
+        "team": "Vikings",
+        "title": "“This Is The Best News”: Fans React as Brian Flores Reportedly Plans to Stay With Vikings",
+        "url": "https://news.google.com/rss/articles/CBMihgFBVV95cUxQSUtGRXFfVTgzTmRuajVFaVExX2tJby1YeEFhNEhsN0lHaVRTN2UwNmRaN3VScVY4NU9RcnFjQnJaQnNmSktucFBUdmJ2YV9JWVlHSTc2bERfQW9BM1RIUXZBN0Y2RE85djAzUmkyQ04tNENPd2g1QUp0d1BVMGFRR05KZWVXQQ?oc=5",
+        "published_at": "2026-12-13T23:56:44+00:00",
+        "category": "Minnesota team news",
+        "description": "“This Is The Best News”: Fans React as Brian Flores Reportedly Plans to Stay With Vikings Yahoo Sports",
+        "article_title": null,
+        "publication_date": "2026-12-13",
+        "event_date": null,
+        "context_status": "Publisher excerpt available",
+        "public_context_source": null,
+        "source": "Yahoo Sports",
+        "source_kind": "news",
+        "tracked_account": null,
+        "corroborating_items": 1,
+        "trend_signal": "Single-source story",
+        "viral_cues": [],
+        "format": "Reaction video / Meme",
+        "hook_draft": "\"Me after seeing the report that Brian Flores might actually stay in Minnesota:\"",
+        "platform_adaptations": {
+          "Instagram": "Reel: cold open with the question; use captions and a concise 3-point breakdown.",
+          "Facebook": "Native short video: lead with the fan impact and invite a specific, respectful debate.",
+          "TikTok": "Vertical reaction: put the hook on screen immediately, then explain the source-backed context.",
+          "X": "Post a concise take with one verified stat or quote and link to the source."
+        },
+        "own_performance_note": "175 recent owned posts with view counts are available for a later format-level benchmark.",
+        "editorial_safeguard": "Verify the latest facts and use the linked source before recording. Hook is a draft, not a factual claim.",
+        "sources": [
+          {
+            "name": "Yahoo Sports",
+            "url": "https://news.google.com/rss/articles/CBMihgFBVV95cUxQSUtGRXFfVTgzTmRuajVFaVExX2tJby1YeEFhNEhsN0lHaVRTN2UwNmRaN3VScVY4NU9RcnFjQnJaQnNmSktucFBUdmJ2YV9JWVlHSTc2bERfQW9BM1RIUXZBN0Y2RE85djAzUmkyQ04tNENPd2g1QUp0d1BVMGFRR05KZWVXQQ?oc=5",
+            "description": "“This Is The Best News”: Fans React as Brian Flores Reportedly Plans to Stay With Vikings Yahoo Sports"
+          }
+        ],
+        "priority": "Worth testing",
+        "score_evidence_coverage": 90,
+        "score_confidence": "Moderate",
+        "short_title": "Flores Staying Reaction",
+        "concept": "POV fan celebration meme: acting as a Vikings fan discovering the report that defensive coordinator Brian Flores plans to stay, celebrating like a Super Bowl parade in an icy driveway.",
+        "resonance_reason": "Coaching continuity on defense has been top-of-mind for Vikings fans, and the relief of keeping an elite coordinator sparks high-energy engagement.",
+        "recommended_platforms": [
+          "X/Twitter",
+          "Instagram",
+          "Threads"
+        ],
+        "generation_method": "Gemini API / gemini-3.8-flash",
+        "production_effort": "10–15 min",
+        "urgency": "Immediate · under 6h"
+      }
+    ],
+    "generation_method": "Gemini API / gemini-3.8-flash",
+    "ai_generation": {
+      "provider": "gemini",
+      "model": "gemini-3.8-flash",
+      "request_count": 1,
+      "request_limit": 1,
+      "input_token_limit": 20000,
+      "output_token_limit": 4000,
+      "input_tokens": 4026,
+      "output_tokens": 466,
+      "thinking_tokens": null,
+      "total_tokens": 4492,
+      "estimated_cost_usd": 0.004767,
+      "status": "ai_generated",
+      "diagnostics": {
+        "http_status": 200,
+        "request_duration_ms": 5522,
+        "candidate_count": 1,
+        "finish_reason": "STOP",
+        "model_version": "gemini-3.8-flash",
+        "response_id": "QWofa4HOLP2io_UPr5CjmAc",
+        "blocked": false,
+        "response_text_present": true,
+        "json_parsed": true,
+        "schema_valid": true,
+        "semantic_valid": true,
+        "validation_errors": [],
+        "block_reason": null
+      },
+      "estimated_input_tokens": 2640,
+      "performance_insights": []
+    },
+    "scoring_weights": {
+      "audience_relevance": 25,
+      "entertainment_potential": 25,
+      "timeliness": 20,
+      "shareability_debate": 15,
+      "historical_performance": 10,
+      "ease_of_production": 5
+    },
+    "coverage_note": "News and RSS signals update automatically. Tracked-account coverage starts when RSS feeds are added to config/monitored_sources.json. Social-platform trends are not inferred from news volume."
+  },
+  "diagnosis": "A verified yesterday-only diagnosis is not available yet because matching post snapshots are missing. The report does not substitute lifetime counters or estimated account totals.",
+  "actions": [
+    "Before repeating yesterday's creative, open its platform insights and record the reporting-window metrics; no publication-cohort counter delta is available yet.",
+    "Collect a complete daily snapshot series for at least 7 days before ranking platform performance; keep the first comparison within each platform.",
+    "Log post type, hook, topic, length, and any paid boost for each new post today so future recommendations can separate observed patterns from missing context."
+  ],
+  "confidence": "High confidence: reporting-date boundaries and publication dates are assigned in America/Chicago. Moderate confidence: counter changes for posts present in both snapshots; platform API counters can arrive late. Historical comparisons are not available until at least 7 valid daily pairs exist. Low confidence: whole-account impressions, older posts outside the collector window, unsupported metrics, and causal explanations. 0 platform(s) had measurable tracked-post changes.",
+  "collection_status": {
+    "status": "unavailable",
+    "reason": "saved coverage record missing or invalid"
+  }
+}
