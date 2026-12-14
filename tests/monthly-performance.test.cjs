@@ -1,6 +1,6 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
-const {aggregate,mom,csv,previous,monthEnd}=require('../assets/monthly-performance.js');
+const {aggregate,mom,csv,previous,monthEnd,xEstimateRows}=require('../assets/monthly-performance.js');
 const f=(d,p,v)=>({d,a:'10K Takes',p,f:v});
 const v=(d,p,m,n)=>({d,a:'10K Takes',p,m,v:n});
 test('exact follower month boundaries, negative growth, and duplicate snapshots',()=>{
@@ -18,6 +18,13 @@ test('MTD uses latest snapshot and remains partial',()=>{
  const x=aggregate([f('2026-11-30','Facebook',10),f('2026-12-02','Facebook',13)],[],[],'2026-12-09');
  assert.equal(x.cells['2026-12'].Facebook.followers.value,3);
  assert.equal(x.totals['2026-12'].followers.complete,false);
+});
+test('current month shows observed follower change when prior boundary is missing',()=>{
+ const x=aggregate([f('2026-11-29','X/Twitter',46355),f('2026-12-01','X/Twitter',46389),f('2026-12-10','X/Twitter',46506)],[],[],'2026-12-10');
+ assert.equal(x.cells['2026-12']['X/Twitter'].followers.value,117);
+ assert.equal(x.cells['2026-12']['X/Twitter'].followers.complete,false);
+ assert.match(x.cells['2026-12']['X/Twitter'].followers.note,/2026-12-01 to 2026-12-10 only/);
+ assert.match(x.cells['2026-12']['X/Twitter'].followers.note,/earlier growth is excluded/);
 });
 test('calendar month math handles leap year and year rollover',()=>{
  assert.equal(monthEnd('2024-02'),'2024-02-29');
@@ -70,4 +77,12 @@ test('Chicago calendar boundary differs from UTC around midnight',()=>{
 test('valid cumulative counter difference is used without summing rolling windows',()=>{
  const x=aggregate([], [v('2026-10-31','Facebook','impressions_total',100),v('2026-11-30','Facebook','impressions_total',140),v('2026-11-20','Facebook','views_7d',999)],[],'2026-12-09');
  assert.equal(x.cells['2026-11'].Facebook.impressions.value,40);
+});
+test('X interval estimates stay out of headline totals and follow month selection',()=>{
+ const metrics=[v('2026-12-14','X/Twitter','views_7d',9000)];
+ const x=aggregate([],metrics,[],'2026-12-14');
+ assert.equal(x.totals['2026-12'].views.value,null);
+ const estimates=[{date:'2026-12-14',impressions_estimate:'40',engagements_estimate:'3',posts_covered:'2'},
+                  {date:'2026-11-30',impressions_estimate:'10',engagements_estimate:'1',posts_covered:'1'}];
+ assert.deepEqual(xEstimateRows(estimates,['2026-12']).map(r=>r.date),['2026-12-14']);
 });
