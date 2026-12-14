@@ -658,6 +658,7 @@ $('tmpl').onclick=()=>dl('10k-takes-template.csv','date,account,platform,followe
 $('exportBtn').onclick=()=>dl('10k-takes-data.csv','date,account,platform,followers\n'+rows.map(r=>[r.d,'"'+r.a+'"',r.p,r.f].join(',')).join('\n'));
 $('clearBtn').onclick=()=>{rows=[];sample=false;save();render();window.renderMonthlyPerformance?.();$('msg').textContent='All data cleared.'};
 let MET=[];
+let XEST=[];
 let HIST=[],RANGE='all';
 const PAL=['#1d5c48','#c8553d','#2f6fb3','#b7791f','#7b4fb0','#0f8b8d'],CH={};
 const fC=n=>n>=1e6?(n/1e6).toFixed(n>=1e7?0:1)+'M':n>=1e3?(n/1e3).toFixed(n>=1e5?0:1)+'k':String(Math.round(n));
@@ -1185,6 +1186,9 @@ fetch('followers.csv?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():Pr
 fetch('metrics.csv?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():Promise.reject()).then(t=>{
  const names=new Set(AC.map(a=>a.n));
  MET=t.split(/\r?\n/).slice(1).map(l=>l.split(',')).filter(c=>c.length>=5&&names.has(c[1].trim())).map(c=>({d:c[0].trim(),a:c[1].trim(),p:c[2].trim(),m:c[3].trim(),v:Number(c[4])})).filter(r=>isFinite(r.v));render();window.renderMonthlyPerformance?.()}).catch(()=>{window.renderMonthlyPerformance?.()});
+fetch('x_daily_estimates.csv?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():Promise.reject()).then(t=>{
+ const c=parseCSV(t),h=c.shift()||[];if(h.join(',')!=='date,period_start_utc,period_end_utc,impressions_estimate,engagements_estimate,posts_covered,new_posts,posts_missing,posts_without_impressions,counter_resets')return;
+ XEST=c.filter(r=>r.length===h.length).map(r=>Object.fromEntries(h.map((key,i)=>[key,r[i]])));window.renderMonthlyPerformance?.()}).catch(()=>{});
 fetch('history.csv?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():Promise.reject()).then(t=>{
  const names=new Set(AC.map(a=>a.n));
  HIST=t.split(/\r?\n/).slice(1).map(l=>l.split(',')).filter(c=>c.length>=5&&names.has(c[1].trim())).map(c=>({d:c[0].trim(),a:c[1].trim(),p:c[2].trim(),m:c[3].trim(),v:Number(c[4])})).filter(r=>isFinite(r.v));renderGrowth();window.renderMonthlyPerformance?.()}).catch(()=>{$('histNote').textContent='history.csv has not loaded yet.';window.renderMonthlyPerformance?.()});

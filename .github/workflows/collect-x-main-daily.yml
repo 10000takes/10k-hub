@@ -29,11 +29,20 @@ jobs:
           X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}
         run: python collect_x.py --main-account-only
 
+      - name: Collect capped X post-counter estimates
+        if: vars.X_DAILY_ESTIMATES_ENABLED == 'true'
+        continue-on-error: true
+        env:
+          X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}
+        run: python collect_x_daily_estimates.py
+
       - name: Save main-account snapshot
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add followers.csv
+          if [ -f x_post_snapshots.csv ]; then git add x_post_snapshots.csv; fi
+          if [ -f x_daily_estimates.csv ]; then git add x_daily_estimates.csv; fi
           if git diff --cached --quiet; then
             echo "No follower-count change to save."
           else
