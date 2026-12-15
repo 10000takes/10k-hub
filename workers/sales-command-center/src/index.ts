@@ -35,7 +35,7 @@ interface Env {
 interface SalesActor { id: string; display_name: string; role: string; legacy: boolean }
 
 const SALES_TYPES = new Set(["client", "lead", "prospect"]);
-const SALES_STAGES = new Set(["New", "Contacted", "Proposal Sent", "Closed"]);
+const SALES_STAGES = new Set(["Contacted", "In Discussion", "Proposal Sent", "Closed"]);
 const jsonHeaders = {
   "Content-Type": "application/json; charset=utf-8",
   "Cache-Control": "no-store",
@@ -441,14 +441,14 @@ async function crmRoute(request: Request, env: Env, url: URL): Promise<Response>
         const leadData = {
           ...data,
           company_name: companyName,
-          stage: "New",
+          stage: "Contacted",
           status: "open",
           lead_source: `Brand Discovery: ${salesString(data.source_name, "manual research", 160)}`,
           fit_explanation: salesString(data.fit_reason, "", 1000),
           probability: 20,
         };
         await env.DB.prepare(`INSERT INTO sales_records (id,entity_type,name,stage,industry,status,monthly_revenue,total_value,probability,next_follow_up,contract_end,last_contact,data_json,created_at,updated_at)
-          VALUES (?,'lead',?,'New',?,'open',?,?,20,NULL,NULL,NULL,?,?,?)`)
+          VALUES (?,'lead',?,'Contacted',?,'open',?,?,20,NULL,NULL,NULL,?,?,?)`)
           .bind(leadId, companyName, String(prospect.canonical_industry || prospect.industry || ""),
             salesNumber(data.estimated_monthly_value), salesNumber(data.estimated_total_value), JSON.stringify(leadData), now, now).run();
         await env.DB.prepare("INSERT INTO sales_record_companies (record_id,company_id,created_at) VALUES (?,?,?)")
@@ -457,7 +457,7 @@ async function crmRoute(request: Request, env: Env, url: URL): Promise<Response>
           SELECT lower(hex(randomblob(16))),?,source_type,title,url,fact_summary,confidence,captured_at,added_by
           FROM sales_research_sources WHERE record_id=?`).bind(leadId, prospectPromoteMatch[1]).run();
         await auditCrm(env, actor, "crm_prospect_promoted", "lead", leadId, { prospect_id: prospectPromoteMatch[1], company_id: prospect.company_id });
-        return json({ id: leadId, prospect_id: prospectPromoteMatch[1], company_id: prospect.company_id, company_name: companyName, stage: "New", created_at: now }, 201);
+        return json({ id: leadId, prospect_id: prospectPromoteMatch[1], company_id: prospect.company_id, company_name: companyName, stage: "Contacted", created_at: now }, 201);
       });
     }
     if (path === "/v1/crm/contacts" && method === "GET") {
@@ -1170,7 +1170,7 @@ async function salesRoute(request: Request, env: Env, url: URL): Promise<Respons
       if (!name) return json({ error: "company_name is required" }, 400, salesCors(request, env));
       const duplicate = await env.DB.prepare("SELECT id FROM sales_records WHERE entity_type = ? AND lower(name) = lower(?) LIMIT 1").bind(type, name).all();
       if (duplicate.results?.length) return json({ error: "A record with that company name already exists in this category" }, 409, salesCors(request, env));
-      const stage = salesString(data.stage, type === "lead" ? "New" : "", 40);
+      const stage = salesString(data.stage, type === "lead" ? "Contacted" : "", 40);
       if (type === "lead" && !SALES_STAGES.has(stage)) return json({ error: "Unknown lead stage" }, 400, salesCors(request, env));
       const id = crypto.randomUUID(), now = new Date().toISOString();
       await env.DB.prepare(`INSERT INTO sales_records (id, entity_type, name, stage, industry, status, monthly_revenue, total_value, probability, next_follow_up, contract_end, last_contact, data_json, created_at, updated_at)

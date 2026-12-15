@@ -300,6 +300,66 @@ async function inheritThreadLink(env: GmailEnv, threadId: string): Promise<{ con
   return row ? { contactId: row.contact_id ? String(row.contact_id) : null, companyId: row.company_id ? String(row.company_id) : null, recordId: row.record_id ? String(row.record_id) : null } : { contactId: null, companyId: null, recordId: null };
 }
 
+async function matchedReplyAt(env: GmailEnv, companyId: string, threadId?: string): Promise<string | null> {
+  const replies = await env.DB.prepare(`SELECT reply.occurred_at FROM sales_communications reply
+    WHERE reply.provider='gmail' AND reply.company_id=? AND reply.direction='received' AND reply.deleted_at IS NULL
+      AND (?='' OR reply.gmail_thread_id=?)
+      AND EXISTS (SELECT 1 FROM sales_communications sent
+        WHERE sent.provider='gmail' AND sent.company_id=reply.company_id
+          AND sent.gmail_thread_id=reply.gmail_thread_id AND sent.direction='sent'
+          AND sent.deleted_at IS NULL AND sent.occurred_at<=reply.occurred_at)
+    ORDER BY reply.occurred_at DESC LIMIT 1`).bind(companyId, threadId ?? "", threadId ?? "").all<Record<string, unknown>>();
+  return replies.results?.[0]?.occurred_at ? String(replies.results[0].occurred_at) : null;
+}
+
+async function advanceLeadForReply(env: GmailEnv, companyId: string, replyAt: string): Promise<void> {
+  const now = new Date().toISOString();
+  const existing = await env.DB.prepare(`SELECT r.id,r.stage FROM sales_records r
+    JOIN sales_record_companies rc ON rc.record_id=r.id
+    WHERE rc.company_id=? AND r.entity_type='lead' ORDER BY r.created_at,r.id LIMIT 1`)
+    .bind(companyId).all<Record<string, unknown>>();
+  const lead = existing.results?.[0];
+  if (lead) {
+    if (lead.stage === "New" || lead.stage === "Contacted") {
+      await env.DB.prepare(`UPDATE sales_records SET stage='In Discussion',
+        data_json=json_set(CASE WHEN json_valid(data_json) THEN data_json ELSE '{}' END,'$.stage','In Discussion'),
+        updated_at=? WHERE id=? AND stage IN ('New','Contacted')`)
+        .bind(now, String(lead.id)).run();
+      await audit(env, "gmail_sync", "gmail_reply_advanced_lead", { company_id: companyId, lead_id: lead.id, reply_at: replyAt });
+    }
+    return;
+  }
+  const source = await env.DB.prepare(`SELECT r.*,c.name AS company_name,c.industry AS company_industry
+    FROM sales_records r JOIN sales_record_companies rc ON rc.record_id=r.id
+    JOIN sales_companies c ON c.id=rc.company_id
+    WHERE rc.company_id=? AND r.entity_type='prospect' ORDER BY r.created_at,r.id LIMIT 1`)
+    .bind(companyId).all<Record<string, unknown>>();
+  const prospect = source.results?.[0];
+  if (!prospect) return;
+  let data: Record<string, unknown> = {};
+  try { data = JSON.parse(String(prospect.data_json || "{}")); } catch { /* Keep the company link even if old research JSON is invalid. */ }
+  const leadId = `reply-lead:${String(prospect.id)}`;
+  const leadData = { ...data, company_name: String(prospect.company_name || prospect.name), stage: "In Discussion", status: "open",
+    lead_source: `Brand Discovery: ${String(data.source_name || "manual research").slice(0, 160)}`,
+    fit_explanation: String(data.fit_reason || "").slice(0, 1000), probability: 20 };
+  await env.DB.prepare(`INSERT OR IGNORE INTO sales_records
+    (id,entity_type,name,stage,industry,status,monthly_revenue,total_value,probability,next_follow_up,contract_end,last_contact,data_json,created_at,updated_at)
+    SELECT ?,'lead',?,'In Discussion',?,'open',?,?,20,NULL,NULL,?,?,?,?
+    WHERE NOT EXISTS (SELECT 1 FROM sales_records existing JOIN sales_record_companies rc ON rc.record_id=existing.id
+      WHERE rc.company_id=? AND existing.entity_type='lead')`)
+    .bind(leadId, leadData.company_name, String(prospect.company_industry || prospect.industry || ""),
+      Number(prospect.monthly_revenue || 0), Number(prospect.total_value || 0), replyAt, JSON.stringify(leadData), now, now, companyId).run();
+  await env.DB.prepare(`INSERT OR IGNORE INTO sales_record_companies (record_id,company_id,created_at)
+    SELECT ?,?,? WHERE EXISTS (SELECT 1 FROM sales_records WHERE id=?)`)
+    .bind(leadId, companyId, now, leadId).run();
+  await env.DB.prepare(`INSERT OR IGNORE INTO sales_research_sources
+    (id,record_id,source_type,title,url,fact_summary,confidence,captured_at,added_by)
+    SELECT 'reply-source:'||id,?,source_type,title,url,fact_summary,confidence,captured_at,added_by
+    FROM sales_research_sources WHERE record_id=? AND EXISTS (SELECT 1 FROM sales_records WHERE id=?)`)
+    .bind(leadId, String(prospect.id), leadId).run();
+  await audit(env, "gmail_sync", "gmail_reply_promoted_prospect", { company_id: companyId, prospect_id: prospect.id, lead_id: leadId, reply_at: replyAt });
+}
+
 async function syncOneMessage(env: GmailEnv, accessToken: string, messageId: string, fetchedMessage?: GmailMessage | null): Promise<{ matched: boolean; direction?: string; deleted?: boolean }> {
   let message: GmailMessage | null;
   if (fetchedMessage === undefined) {
@@ -336,13 +396,25 @@ async function syncOneMessage(env: GmailEnv, accessToken: string, messageId: str
     ON CONFLICT(provider,gmail_message_id) DO UPDATE SET gmail_thread_id=excluded.gmail_thread_id,company_id=COALESCE(excluded.company_id,sales_communications.company_id),record_id=COALESCE(excluded.record_id,sales_communications.record_id),contact_id=COALESCE(excluded.contact_id,sales_communications.contact_id),direction=excluded.direction,from_email=excluded.from_email,to_emails_json=excluded.to_emails_json,cc_emails_json=excluded.cc_emails_json,subject=excluded.subject,occurred_at=excluded.occurred_at,synced_at=excluded.synced_at,gmail_label_ids_json=excluded.gmail_label_ids_json,deleted_at=NULL`)
     .bind(id, message.id, threadId, link.companyId, link.recordId, link.contactId, direction, fromEmails[0] ?? "", JSON.stringify(toEmails), JSON.stringify(ccEmails), (headers.get("subject") ?? "").slice(0, 500), date, now, JSON.stringify(labels)).run();
 
-  if (direction === "received" && message.threadId && link.companyId && link.contactId) {
-    await env.DB.prepare(`UPDATE sales_follow_up_tasks SET status='cancelled',cancelled_at=?,updated_at=?
-      WHERE status='open' AND company_id=? AND (contact_id=? OR contact_id IS NULL)
-      AND source_communication_id IN (SELECT id FROM sales_communications WHERE provider='gmail' AND gmail_thread_id=?)`)
-      .bind(now, now, link.companyId, link.contactId, message.threadId).run();
+  if (direction === "received" && message.threadId && link.companyId) {
+    const replyAt = await matchedReplyAt(env, link.companyId, message.threadId);
+    if (replyAt) {
+      await env.DB.prepare(`UPDATE sales_follow_up_tasks SET status='cancelled',cancelled_at=?,updated_at=?
+        WHERE status='open' AND generated_by='gmail_sync' AND company_id=?`)
+        .bind(now, now, link.companyId).run();
+      await advanceLeadForReply(env, link.companyId, replyAt);
+    }
   }
-  if (direction === "sent" && !isDraft && link.companyId && link.contactId && message.threadId) {
+  if (direction === "sent" && !isDraft && link.companyId && message.threadId) {
+    const replyAt = await matchedReplyAt(env, link.companyId);
+    if (replyAt) {
+      await env.DB.prepare(`UPDATE sales_follow_up_tasks SET status='cancelled',cancelled_at=?,updated_at=?
+        WHERE status='open' AND generated_by='gmail_sync' AND company_id=?`)
+        .bind(now, now, link.companyId).run();
+      await advanceLeadForReply(env, link.companyId, replyAt);
+      return { matched: true, direction, deleted: false };
+    }
+    if (!link.contactId) return { matched: true, direction, deleted: false };
     const dedupeKey = `gmail-followup:${message.id}`;
     const prior = await env.DB.prepare("SELECT id FROM sales_follow_up_tasks WHERE dedupe_key=?").bind(dedupeKey).all();
     if (!prior.results?.length) {
@@ -689,6 +761,11 @@ export async function scheduledFollowUpDrafts(env: GmailEnv): Promise<void> {
       AND NOT EXISTS (SELECT 1 FROM sales_communications later WHERE later.provider='gmail'
         AND later.deleted_at IS NULL AND later.company_id=c.company_id AND later.occurred_at>c.occurred_at
         AND later.direction IN ('sent','received','draft'))
+      AND NOT EXISTS (SELECT 1 FROM sales_communications reply WHERE reply.provider='gmail'
+        AND reply.company_id=c.company_id AND reply.direction='received' AND reply.deleted_at IS NULL
+        AND EXISTS (SELECT 1 FROM sales_communications sent WHERE sent.provider='gmail'
+          AND sent.company_id=reply.company_id AND sent.gmail_thread_id=reply.gmail_thread_id
+          AND sent.direction='sent' AND sent.deleted_at IS NULL AND sent.occurred_at<=reply.occurred_at))
     ORDER BY t.due_at,t.id LIMIT 5`).bind(startAt, chicagoDay(new Date())).all<Record<string, unknown>>();
   if (!due.results?.length) return;
   const { accessToken } = await refreshAccessToken(env);

@@ -15,6 +15,7 @@ tasks per run. A draft is eligible only when:
   linked to one CRM contact whose saved email matches the single direct To
   recipient;
 - no later sent message, received reply, or draft is recorded for the company;
+- the company has never had a matched reply to a sent Gmail outreach thread;
 - no automatic follow-up draft has already been prepared in that Gmail thread;
 - initial reconciliation is complete, the sync queue is empty, the last sync
   succeeded within 30 minutes, and the connected credential includes
@@ -23,6 +24,12 @@ tasks per run. A draft is eligible only when:
 Immediately before creating a draft, the Worker also checks the live Gmail
 thread for any newer message, including replies and drafts that have not yet
 reached CRM sync.
+
+Once a reply is matched, Gmail sync cancels the company's open automatic
+prospecting tasks and moves its Contacted lead to In Discussion. It creates a
+lead from a contacted prospect when needed. Later outbound messages do not
+restart generic prospecting drafts. A manual next action can still be scheduled.
+Gmail metadata cannot determine whether the reply expresses interest or declines.
 
 The Worker sets the Gmail `threadId`, `In-Reply-To`, `References`, and original
 subject to keep the draft in the source thread. It uses a short, editable

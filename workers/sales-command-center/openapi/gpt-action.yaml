@@ -199,7 +199,7 @@ paths:
     post:
       operationId: promoteProspectToLead
       summary: Promote a researched prospect into a new lead opportunity
-      description: Creates one New-stage lead in the existing sales_records model and links it to the same canonical company. Copies prospect research provenance; canonical contacts and company-level communication history stay linked to that company. Fails if a matching lead already exists.
+      description: Creates one Contacted-stage lead in the existing sales_records model and links it to the same canonical company. Copies prospect research provenance; canonical contacts and company-level communication history stay linked to that company. Fails if a matching lead already exists.
       parameters:
         - { $ref: '#/components/parameters/Id' }
         - { $ref: '#/components/parameters/IdempotencyKey' }
@@ -298,7 +298,7 @@ paths:
     patch:
       operationId: updateOpportunity
       summary: Update an existing opportunity
-      description: Allowed stages are New, Contacted, Proposal Sent, and Closed. This does not replace the existing pipeline model.
+      description: Allowed stages are Contacted, In Discussion, Proposal Sent, and Closed. This does not replace the existing pipeline model.
       parameters:
         - { $ref: '#/components/parameters/Id' }
         - { $ref: '#/components/parameters/IdempotencyKey' }
@@ -310,7 +310,7 @@ paths:
               type: object
               minProperties: 1
               properties:
-                stage: { type: string, enum: [New, Contacted, Proposal Sent, Closed] }
+                stage: { type: string, enum: [Contacted, In Discussion, Proposal Sent, Closed] }
                 status: { type: string, maxLength: 30 }
                 monthly_revenue: { type: number, minimum: 0 }
                 total_value: { type: number, minimum: 0 }

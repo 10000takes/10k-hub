@@ -44,7 +44,7 @@ beforeEach(() => {
   db.prepare(`INSERT INTO sales_records (id,entity_type,name,stage,industry,status,monthly_revenue,total_value,probability,next_follow_up,contract_end,last_contact,data_json,created_at,updated_at)
     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run('lead', 'lead', 'Northland Ford', 'Contacted', 'Automotive', 'open', 0, 5000, 20, null, null, null,
       JSON.stringify({ primary_contact: 'Jorgen Karlsrud', contact_email: 'jorgen.karlsrud@example.com' }), now, now);
-  for (const migration of ['0005_crm_integration_foundation.sql', '0006_gmail_internal_metadata_sync.sql', '0007_monthly_deliverable_plans.sql', '0008_gmail_follow_up_drafts.sql']) {
+  for (const migration of ['0005_crm_integration_foundation.sql', '0006_gmail_internal_metadata_sync.sql', '0007_monthly_deliverable_plans.sql', '0008_gmail_follow_up_drafts.sql', '0009_in_discussion_pipeline.sql']) {
     db.exec(readFileSync(join(here, 'migrations', migration), 'utf8'));
   }
   env = {
@@ -206,6 +206,14 @@ test('sync stores header metadata only, records drafts, deduplicates messages an
       { name: 'Subject', value: 'Partnership idea' }, { name: 'Date', value: 'Thu, 19 Nov 2026 10:00:00 -0600' },
     ] },
   };
+  const laterSent = {
+    id: 'later-sent', threadId: 'thread-1', labelIds: ['SENT'], internalDate: String(Date.parse('2026-11-21T16:00:00Z')),
+    payload: { headers: [
+      { name: 'From', value: 'partnerships@10ktakesmn.com' },
+      { name: 'To', value: 'jorgen.karlsrud@example.com' },
+      { name: 'Subject', value: 'Re: Partnership idea' },
+    ] },
+  };
   const draft = {
     id: 'draft-1', threadId: 'thread-draft', labelIds: ['DRAFT'], internalDate: String(Date.parse('2026-11-19T16:10:00Z')),
     payload: { headers: [
@@ -254,9 +262,14 @@ test('sync stores header metadata only, records drafts, deduplicates messages an
       assert.equal(url.searchParams.get('format'), 'metadata');
       return Response.json(unknownContactKnownCompany);
     }
+    if (url.pathname.endsWith('/messages/later-sent')) {
+      metadataGetCount++;
+      return Response.json(laterSent);
+    }
     if (url.pathname.endsWith('/history')) {
       historyPoll++;
       if (historyPoll === 1) return Response.json({ historyId: '101', history: [{ messagesAdded: [{ message: { id: 'sent-1', threadId: 'thread-1' } }, { message: { id: 'reply-1', threadId: 'thread-1' } }] }] });
+      if (historyPoll === 2) return Response.json({ historyId: '102', history: [{ messagesAdded: [{ message: { id: 'later-sent', threadId: 'thread-1' } }] }] });
       return Response.json({ historyId: '101', history: [] });
     }
     if (url.pathname.endsWith('/messages/reply-1')) {
@@ -292,6 +305,8 @@ test('sync stores header metadata only, records drafts, deduplicates messages an
   assert.equal(db.prepare("SELECT COUNT(*) AS n FROM sales_follow_up_tasks WHERE status='open'").get().n, 0);
   assert.equal(db.prepare("SELECT COUNT(*) AS n FROM sales_follow_up_tasks WHERE status='cancelled'").get().n, 1);
   assert.equal(db.prepare("SELECT COUNT(*) AS n FROM sales_communications WHERE gmail_message_id='reply-1' AND contact_id=?").get(contactId).n, 1);
+  assert.equal(db.prepare("SELECT stage FROM sales_records WHERE id='lead'").get().stage, 'In Discussion');
+  assert.equal(JSON.parse(db.prepare("SELECT data_json FROM sales_records WHERE id='lead'").get().data_json).stage, 'In Discussion');
   assert.equal(metadataGetCount, 3);
   const timelineResponse = await request('/v1/sales/gmail/communications?record_id=lead');
   const timeline = await timelineResponse.json();
@@ -299,6 +314,58 @@ test('sync stores header metadata only, records drafts, deduplicates messages an
   assert.ok(timeline.last_contacted_at);
   assert.ok(timeline.last_reply_at);
   assert.equal(timeline.next_follow_up_at, null);
+  const third = await request('/v1/sales/gmail/sync', { method: 'POST' });
+  assert.equal(third.status, 200, await third.clone().text());
+  assert.equal(db.prepare("SELECT stage FROM sales_records WHERE id='lead'").get().stage, 'In Discussion');
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM sales_follow_up_tasks WHERE status='open'").get().n, 0,
+    'a later sent message must not restart generic prospecting follow-ups after a reply');
+  assert.equal(metadataGetCount, 4);
+});
+
+test('a reply from a new employee promotes a prospect even when the reply syncs before the sent message', async () => {
+  await connectMailbox();
+  const stamp = new Date().toISOString();
+  db.prepare(`INSERT INTO sales_companies (id,name,normalized_name,website,industry,created_at,updated_at)
+    VALUES ('new-company','New Brand','new brand','https://newbrand.example','Food',?,?)`).run(stamp, stamp);
+  db.prepare(`INSERT INTO sales_records (id,entity_type,name,stage,industry,status,data_json,created_at,updated_at)
+    VALUES ('new-prospect','prospect','New Brand','','Food','open','{"source_name":"Research"}',?,?)`).run(stamp, stamp);
+  db.prepare(`INSERT INTO sales_record_companies (record_id,company_id,created_at)
+    VALUES ('new-prospect','new-company',?)`).run(stamp);
+  db.prepare(`INSERT INTO sales_contacts (id,display_name,created_at,updated_at)
+    VALUES ('original-contact','Original Recipient',?,?)`).run(stamp, stamp);
+  db.prepare(`INSERT INTO sales_contact_emails (id,contact_id,email,normalized_email,created_at)
+    VALUES ('original-email','original-contact','original@newbrand.example','original@newbrand.example',?)`).run(stamp);
+  db.prepare(`INSERT INTO sales_company_contacts (company_id,contact_id,created_at)
+    VALUES ('new-company','original-contact',?)`).run(stamp);
+  const messages = {
+    'a-reply': { id: 'a-reply', threadId: 'new-thread', labelIds: ['INBOX'], internalDate: String(Date.parse('2026-12-08T16:00:00Z')),
+      payload: { headers: [{ name: 'From', value: 'new.person@newbrand.example' }, { name: 'To', value: 'partnerships@10ktakesmn.com' }] } },
+    'z-sent': { id: 'z-sent', threadId: 'new-thread', labelIds: ['SENT'], internalDate: String(Date.parse('2026-12-07T16:00:00Z')),
+      payload: { headers: [{ name: 'From', value: 'partnerships@10ktakesmn.com' }, { name: 'To', value: 'original@newbrand.example' }] } },
+  };
+  globalThis.fetch = async function fetchMetadata(input, init = {}) {
+    const url = new URL(String(input));
+    if (url.href === 'https://oauth2.googleapis.com/token') return Response.json({ access_token: 'temporary-access-token' });
+    if (url.href === 'https://www.googleapis.com/batch/gmail/v1') {
+      const boundary = 'reply-before-send-boundary', parts = [];
+      for (const [index, path] of [...init.body.matchAll(/^GET (\S+) HTTP\/1\.1\r$/gm)].map(match => match[1]).entries()) {
+        const response = await fetchMetadata(new URL(path, 'https://gmail.googleapis.com'));
+        parts.push(`--${boundary}\r\nContent-Type: application/http\r\nContent-ID: <response-item-${index}@10ktakesmn.com>\r\n\r\nHTTP/1.1 ${response.status} OK\r\n\r\n${await response.text()}\r\n`);
+      }
+      return new Response(parts.join('')+`--${boundary}--\r\n`, { headers: { 'Content-Type': `multipart/mixed; boundary=${boundary}` } });
+    }
+    if (url.pathname.endsWith('/messages')) return Response.json({ messages: [{ id: 'a-reply' }, { id: 'z-sent' }] });
+    const id = url.pathname.split('/').pop();
+    if (messages[id]) return Response.json(messages[id]);
+    throw new Error(`Unexpected request: ${url}`);
+  };
+  const result = await request('/v1/sales/gmail/sync', { method: 'POST' });
+  assert.equal(result.status, 200, await result.clone().text());
+  const lead = db.prepare("SELECT id,stage,data_json FROM sales_records WHERE entity_type='lead' AND name='New Brand'").get();
+  assert.equal(lead.id, 'reply-lead:new-prospect');
+  assert.equal(lead.stage, 'In Discussion');
+  assert.equal(JSON.parse(lead.data_json).source_name, 'Research');
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM sales_follow_up_tasks WHERE company_id='new-company' AND status='open'").get().n, 0);
 });
 
 test('Gmail OAuth callback refuses a different mailbox', async () => {

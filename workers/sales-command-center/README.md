@@ -37,7 +37,7 @@ npx wrangler d1 execute 10k-takes-sales-command-center --remote --file=migration
 npx wrangler d1 execute 10k-takes-sales-command-center --remote --file=migrations/0004_simplify_sales_stages.sql
 ```
 
-Migration 0002 adds monthly received-revenue entries, recurring deliverable definitions, month-by-month completion records, and an outreach log. Migration 0003 adds named users, audit history, opt-out suppression, evidence provenance, agency relationships, modular discovery source configuration, configurable weekly targets and cost ceiling, and scheduled-agent run tracking. Migration 0004 maps legacy lead stages to New, Contacted, Proposal Sent, or Closed; it maps Qualified leads to New and Proposal leads to Proposal Sent. Back up the D1 database before applying migrations.
+Migration 0002 adds monthly received-revenue entries, recurring deliverable definitions, month-by-month completion records, and an outreach log. Migration 0003 adds named users, audit history, opt-out suppression, evidence provenance, agency relationships, modular discovery source configuration, configurable weekly targets and cost ceiling, and scheduled-agent run tracking. Migration 0004 mapped legacy lead stages to the earlier four-stage pipeline. Migration 0009 makes Contacted the first stage, adds In Discussion, backfills matched replies, and cancels automatic prospecting tasks for companies that replied. Back up the D1 database before applying migrations.
 
 ## API
 
@@ -68,7 +68,7 @@ Every `/v1/sales/*` request requires `Authorization: Bearer <individual user tok
 
 `GET /v1/sales/records` adds the most recent matched Gmail reply and Resend send, linked contacts, open follow-up tasks, and the canonical website to lead and prospect rows. The site combines these with the existing Gmail send and manual follow-up fields. It sorts and filters the returned records before paginating each stage. Contacted prospect cards use the existing Gmail-sent projection, so opening the pipeline performs no promotion or CRM write.
 
-The drawer reads the existing communications endpoint when opened. A reply is flagged when the latest matched Gmail reply in an outreach thread comes after the most recent logged outreach. The CRM has no separate reply acknowledgment flag. Follow-up dates use America/Chicago. The queue shows the earliest open task or existing manual lead follow-up date.
+The drawer reads the existing communications endpoint when opened. A matched reply in an outreach thread advances a Contacted lead to In Discussion, or promotes a contacted prospect to an In Discussion lead. Proposal Sent and Closed remain unchanged. The reply is retained as a persistent pipeline stage even after another outbound message. Follow-up dates use America/Chicago. The queue shows the earliest open task or existing manual lead follow-up date.
 
 Optional automatic Gmail follow-up drafting is off by default. When enabled with a start date and a reconnected mailbox granting `gmail.compose`, the scheduled sync prepares one editable draft in the original thread for an unanswered, due, contact-linked send. It never sends the draft. Apply migration 0008 and follow [the activation and verification guide](../../docs/gmail-follow-up-drafts.md) before enabling it.
 

@@ -120,16 +120,15 @@ function createSalesPipeline({ get, stages, date, name, data, stage, money, esca
     const deal = value > 0 ? esc(money(value)) : '—';
     const contactCell = '<td>'+esc(contact || '—')+(item.outreachRecipient?'<small class="sales-note">Gmail recipient</small>':'')+'</td>';
     let middle;
-    if (label === 'New') middle = contactCell+'<td>'+esc(data.lead_source || '—')+'</td><td>'+deal+'</td>';
-    else if (label === 'Closed') middle = contactCell+'<td>'+esc(data.pipeline_outcome || '—')+'</td><td>'+deal+'</td>';
+    if (label === 'Closed') middle = contactCell+'<td>'+esc(data.pipeline_outcome || '—')+'</td><td>'+deal+'</td>';
     else if (label === 'Proposal Sent') middle = contactCell+'<td>'+deal+'</td><td>'+esc(formatDate(next))+'</td><td>'+pipelineStatus+'</td>';
     else middle = contactCell+'<td>'+esc(formatDate(last))+'</td><td>'+esc(formatDate(next))+'</td><td>'+pipelineStatus+'</td>';
     return '<tr data-pipeline-row="'+id+'">'+company+middle+'<td class="pipeline-row-actions"><button type="button" class="pipeline-more" data-pipeline-more="'+id+'" aria-haspopup="true" aria-controls="salesPipelineMenu" aria-expanded="false" aria-label="Actions for '+esc(name)+'">⋯</button></td></tr>';
   }
 
   const layouts = {
-    New: [['name','Company'],['contact','Contact'],['source','Source'],['value','Opportunity value']],
     Contacted: [['name','Company'],['contact','Contact'],['last','Last Outreach'],['next','Next Follow-Up'],['priority','Status']],
+    'In Discussion': [['name','Company'],['contact','Contact'],['last','Last Outreach'],['next','Next Follow-Up'],['priority','Status']],
     'Proposal Sent': [['name','Company'],['contact','Contact'],['value','Opportunity value'],['next','Next Follow-Up'],['priority','Status']],
     Closed: [['name','Company'],['contact','Contact'],['outcome','Outcome'],['value','Opportunity value']],
   };
@@ -148,7 +147,7 @@ function createSalesPipeline({ get, stages, date, name, data, stage, money, esca
       return '<th scope="col"'+aria+'><button type="button" data-pipeline-sort="'+field+'">'+title+(active ? (direction === 1 ? ' ↑' : ' ↓') : '')+'</button></th>';
     }).join('');
     const filters = label === 'Contacted' ? '<div class="pipeline-quick" role="group" aria-label="Contacted status filters">'
-      +[['','All'],...Object.entries(pipelineStatuses)].map(([key, text])=>'<button type="button" data-pipeline-filter="'+key+'" aria-pressed="'+(controls.status.value===key)+'">'+text+' <span>'+quickCounts[key]+'</span></button>').join('')+'</div>' : '';
+      +[['','All'],...Object.entries(pipelineStatuses).filter(([key])=>key!=='replied')].map(([key, text])=>'<button type="button" data-pipeline-filter="'+key+'" aria-pressed="'+(controls.status.value===key)+'">'+text+' <span>'+quickCounts[key]+'</span></button>').join('')+'</div>' : '';
     const table = result.items.length ? '<div class="pipeline-table-scroll" role="region" aria-label="'+label+' companies" tabindex="0"><table class="pipeline-table"><thead><tr>'+columns+'<th scope="col" class="pipeline-row-actions">Actions</th></tr></thead><tbody>'+result.items.map(item=>row(item,label)).join('')+'</tbody></table></div>' : '<p class="pipeline-empty">No companies match.</p>';
     const pager = list.length ? '<div class="pipeline-pagination"><span role="status">'+result.first+'–'+result.last+' of '+list.length+' companies</span><div><button type="button" data-pipeline-page="-1" '+(result.current===1?'disabled':'')+'>Previous</button><button type="button" data-pipeline-page="1" '+(result.current===result.pages?'disabled':'')+'>Next</button></div></div>' : '';
     const value = totalValue(list);
