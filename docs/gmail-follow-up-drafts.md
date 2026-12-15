@@ -55,6 +55,11 @@ The start date is a deliberate cutoff on the task's due date. Use today's
 Central date to avoid drafting for older, already overdue outreach. Choose an
 earlier date only after reviewing historical CRM communications and exclusions.
 
+Delivery failures are classified separately from replies after migration
+`0010_gmail_delivery_failures.sql`. A failed address creates an open task to
+verify the recipient; it never advances a lead to In Discussion or triggers a
+generic draft to that failed recipient.
+
 1. Apply migration `0008_gmail_follow_up_drafts.sql` to the intended D1
    database and deploy the Worker. Test in staging first.
 2. Review the Production Google OAuth project's audience and Data Access. If

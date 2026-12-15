@@ -23,6 +23,7 @@ test('attention order uses replies, Chicago due dates, and the existing follow-u
   assert.equal(items.sort((a,b)=>comparePipelineRows(a,b,'priority',1))[0].status, 'replied');
   assert.equal(pipelineWork({ gmail_last_sent_at: sent, gmail_last_reply_at: '2026-11-30T23:00:00Z' }, {}, today).status, 'unscheduled');
   assert.equal(pipelineWork({ gmail_last_sent_at: sent, resend_last_sent_at: '2026-12-02T15:00:00Z' }, {}, today).last, '2026-12-02T15:00:00Z');
+  assert.equal(pipelineWork({ gmail_last_sent_at: sent, manual_last_contact_at: '2026-12-03T12:00:00Z' }, {}, today).last, '2026-12-03T12:00:00Z');
 });
 
 test('filters and sorts the entire stage ahead of pagination, including missing contacts', () => {

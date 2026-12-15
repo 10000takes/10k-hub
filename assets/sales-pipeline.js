@@ -36,7 +36,7 @@ function pipelineWork(record, data, today) {
   const tasks = parsePipelineList(record.pipeline_tasks);
   const manualDate = record.next_follow_up || data.next_follow_up || '';
   const next = [manualDate, ...tasks.map(task => task.due_at)].filter(Boolean).sort()[0] || '';
-  const last = [record.last_contact || data.last_contact, record.gmail_last_sent_at, record.resend_last_sent_at]
+  const last = [record.last_contact || data.last_contact, record.gmail_last_sent_at, record.resend_last_sent_at, record.manual_last_contact_at]
     .filter(value => Number.isFinite(Date.parse(value))).sort((a,b)=>Date.parse(b)-Date.parse(a))[0] || '';
   const replied = Boolean(record.gmail_last_reply_at && (!last || Date.parse(record.gmail_last_reply_at) > Date.parse(last)));
   const work = { contacts, outreachRecipient, tasks, manualDate, next, last };
@@ -218,7 +218,7 @@ function createSalesPipeline({ get, stages, date, name, data, stage, money, esca
     if (wasOpen && sameRow) return;
     menuId = item.record.id;
     const options = [['view','View company'],['edit','Edit company'],['history','View communication history']];
-    if (item.record.entity_type==='lead' || item.tasks.length) options.push(['follow','Manage follow-up']);
+    options.push(['follow','Manage follow-up']);
     options.splice(2,0,item.record.entity_type==='lead'?['stage','Change pipeline stage']:['promote','Manage as lead']);
     menu.innerHTML = options.map(([key,label])=>'<button type="button" data-pipeline-action="'+key+'">'+label+'</button>').join('');
     menu.showPopover({source:button});
@@ -258,8 +258,9 @@ function createSalesPipeline({ get, stages, date, name, data, stage, money, esca
       +'<section><h4>Associated contacts</h4>'+contactList+'</section>'
       +'<section id="salesPipelineFollowUp" tabindex="-1"><h4>Follow-up</h4>'
       +(lead?'<form class="pipeline-task-form" id="salesPipelineManualFollow"><label><span>Lead follow-up date</span><input type="date" value="'+esc(manualDate)+'"></label><button class="alt" type="submit">Save date</button></form>':'')
-      +taskList+'</section>'
-      +'<section id="salesPipelineHistory" tabindex="-1"><h4>Communications</h4><div id="salesPipelineMessages" class="pipeline-messages"></div></section>'
+      +taskList+(record.pipeline_company_id?'<form class="pipeline-entry-form" id="salesPipelineAddTask"><strong>Add follow-up task</strong><label>What needs doing?<input name="title" required maxlength="240" placeholder="Call the new contact"></label><label>Due date<input name="due_at" type="date" required></label><label>Details<textarea name="notes" maxlength="2000" rows="2" placeholder="Optional context"></textarea></label><button class="alt" type="submit">Add task</button></form>':'<p class="sales-note">Link this record to a company before adding a task.</p>')+'</section>'
+      +'<section id="salesPipelineHistory" tabindex="-1"><h4>Communications</h4><div id="salesPipelineMessages" class="pipeline-messages"></div>'
+      +'<form class="pipeline-entry-form" id="salesPipelineManualCommunication"><strong>Log communication outside Partnerships Gmail</strong><label>Channel<select name="channel"><option value="text">Text</option><option value="email">Other email inbox</option><option value="in_person">In person</option><option value="phone">Phone</option><option value="other">Other</option></select></label><label>Direction<select name="direction"><option value="sent">We contacted them</option><option value="received">They contacted us</option></select></label><label>Date<input name="date" type="date" required value="'+esc(date())+'"></label><label>What happened?<textarea name="summary" required maxlength="1000" rows="3" placeholder="Summarize the conversation and any agreed next step"></textarea></label><button class="alt" type="submit">Save communication</button></form></section>'
       +'<section><h4>Notes</h4><p>'+esc(data.notes || '—')+'</p></section>';
     get('salesPipelineMessages').textContent = 'Loading communications…';
     loadMessages(record.id,get('salesPipelineMessages'));
@@ -267,10 +268,16 @@ function createSalesPipeline({ get, stages, date, name, data, stage, money, esca
 
   async function loadMessages(id,target) {
     try {
-      const result = await request('/v1/sales/gmail/communications?record_id='+encodeURIComponent(id));
-      target.innerHTML = result.communications?.length ? '<ul class="pipeline-detail-list">'+result.communications.map(message=>
-        '<li><strong>'+esc(message.subject||'(no subject)')+'</strong><small>'+esc((message.provider==='gmail'?'Gmail':'Resend')+' · '+message.direction+' · '+formatDate(message.occurred_at))+'</small>'
-        +'<small>'+esc([message.from_email,...parsePipelineList(message.to_emails_json)].filter(Boolean).join(' · '))+'</small></li>').join('')+'</ul>' : 'No matched communications.';
+      const [result,activities] = await Promise.all([
+        request('/v1/sales/gmail/communications?record_id='+encodeURIComponent(id)),
+        request('/v1/sales/activities?record_id='+encodeURIComponent(id)),
+      ]);
+      const manual = (activities.activities||[]).filter(activity=>String(activity.activity_type).startsWith('manual_'));
+      const entries = [
+        ...(result.communications||[]).map(message=>({ at:message.occurred_at,html:'<li><strong>'+esc(message.subject||'(no subject)')+'</strong><small>'+esc((message.provider==='gmail'?(message.message_kind==='delivery_failure'?'Gmail · delivery failed':'Gmail'):'Resend')+' · '+message.direction+' · '+formatDate(message.occurred_at))+'</small>'+'<small>'+esc([message.from_email,...parsePipelineList(message.to_emails_json)].filter(Boolean).join(' · '))+'</small></li>' })),
+        ...manual.map(activity=>({ at:activity.occurred_at,html:'<li><strong>'+esc(activity.summary)+'</strong><small>'+esc(activity.activity_type.replace(/^manual_/,'').replaceAll('_',' ')+' · '+formatDate(activity.occurred_at))+'</small></li>' })),
+      ].sort((a,b)=>String(b.at).localeCompare(String(a.at)));
+      target.innerHTML = entries.length ? '<ul class="pipeline-detail-list">'+entries.map(entry=>entry.html).join('')+'</ul>' : 'No communications logged yet.';
     } catch (error) { target.textContent = error.message; }
   }
 
@@ -418,6 +425,23 @@ function createSalesPipeline({ get, stages, date, name, data, stage, money, esca
       await reload();
     });
     if (form.dataset.pipelineTask) updateTask(form,{due_at:form.querySelector('input').value});
+    if (form.id==='salesPipelineAddTask') drawerWrite(async()=>{
+      const record=items.get(drawerId)?.record;
+      if (!record?.pipeline_company_id) throw new Error('Link this record to a company first.');
+      await request('/v1/sales/follow-up-tasks','POST',{
+        company_id:record.pipeline_company_id,record_id:record.id,
+        title:form.elements.title.value.trim(),due_at:form.elements.due_at.value,
+        notes:form.elements.notes.value.trim(),task_type:'follow_up',
+      },{'Idempotency-Key':'pipeline-manual-task-'+crypto.randomUUID()});
+      await reload();
+    });
+    if (form.id==='salesPipelineManualCommunication') drawerWrite(async()=>{
+      await request('/v1/sales/activities','POST',{
+        record_id:drawerId,activity_type:'manual_'+form.elements.channel.value+'_'+form.elements.direction.value,
+        occurred_at:form.elements.date.value,summary:form.elements.summary.value.trim(),
+      });
+      await reload();
+    });
   });
   return { render };
 }

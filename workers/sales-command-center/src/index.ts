@@ -594,9 +594,9 @@ async function crmRoute(request: Request, env: Env, url: URL): Promise<Response>
       const contactId = salesString(url.searchParams.get("contact_id"), "", 80);
       if (!companyId && !contactId) return json({ error: "company_id or contact_id is required." }, 400);
       let gmail;
-      if (companyId) gmail = await env.DB.prepare(`SELECT id,provider,gmail_message_id AS message_id,gmail_thread_id AS thread_id,gmail_draft_id AS draft_id,direction,from_email,to_emails_json,cc_emails_json,subject,snippet,occurred_at
+      if (companyId) gmail = await env.DB.prepare(`SELECT id,provider,gmail_message_id AS message_id,gmail_thread_id AS thread_id,gmail_draft_id AS draft_id,direction,message_kind,from_email,to_emails_json,cc_emails_json,subject,snippet,occurred_at
         FROM sales_communications WHERE company_id=? AND deleted_at IS NULL ORDER BY occurred_at DESC LIMIT 200`).bind(companyId).all();
-      else gmail = await env.DB.prepare(`SELECT c.id,c.provider,c.gmail_message_id AS message_id,c.gmail_thread_id AS thread_id,c.gmail_draft_id AS draft_id,c.direction,c.from_email,c.to_emails_json,c.cc_emails_json,c.subject,c.snippet,c.occurred_at
+      else gmail = await env.DB.prepare(`SELECT c.id,c.provider,c.gmail_message_id AS message_id,c.gmail_thread_id AS thread_id,c.gmail_draft_id AS draft_id,c.direction,c.message_kind,c.from_email,c.to_emails_json,c.cc_emails_json,c.subject,c.snippet,c.occurred_at
         FROM sales_communications c WHERE c.contact_id=? AND c.deleted_at IS NULL ORDER BY c.occurred_at DESC LIMIT 200`).bind(contactId).all();
       let resend: { results?: Record<string, unknown>[] } = { results: [] };
       if (companyId) resend = await env.DB.prepare(`SELECT o.id,'resend' AS provider,o.provider_id AS message_id,'' AS thread_id,'' AS draft_id,'sent' AS direction,'' AS from_email,json_array(o.recipient) AS to_emails_json,'[]' AS cc_emails_json,o.subject,o.body AS snippet,o.sent_at AS occurred_at
@@ -605,8 +605,15 @@ async function crmRoute(request: Request, env: Env, url: URL): Promise<Response>
       else resend = await env.DB.prepare(`SELECT o.id,'resend' AS provider,o.provider_id AS message_id,'' AS thread_id,'' AS draft_id,'sent' AS direction,'' AS from_email,json_array(o.recipient) AS to_emails_json,'[]' AS cc_emails_json,o.subject,o.body AS snippet,o.sent_at AS occurred_at
         FROM outreach_log o JOIN sales_contact_emails e ON lower(e.normalized_email)=lower(o.recipient)
         WHERE e.contact_id=? ORDER BY o.sent_at DESC LIMIT 200`).bind(contactId).all<Record<string, unknown>>();
-      const communications = [...(gmail.results ?? []), ...(resend.results ?? [])].sort((a, b) => String(b.occurred_at).localeCompare(String(a.occurred_at))).slice(0, 200);
-      return json({ communications, sources: ["gmail", "resend"], note: "Gmail message status is authoritative for Gmail messages; Resend entries remain separate and are not converted into Gmail send events." });
+      const manual = companyId ? await env.DB.prepare(`SELECT a.id,'manual' AS provider,'' AS message_id,'' AS thread_id,'' AS draft_id,
+        CASE WHEN a.activity_type LIKE '%_received' THEN 'received' ELSE 'sent' END AS direction,
+        a.activity_type AS channel,'' AS from_email,'[]' AS to_emails_json,'[]' AS cc_emails_json,
+        a.activity_type AS subject,a.summary AS snippet,a.occurred_at
+        FROM sales_activities a JOIN sales_record_companies rc ON rc.record_id=a.record_id
+        WHERE rc.company_id=? AND a.activity_type LIKE 'manual_%'
+        ORDER BY a.occurred_at DESC LIMIT 200`).bind(companyId).all<Record<string, unknown>>() : { results: [] };
+      const communications = [...(gmail.results ?? []), ...(resend.results ?? []), ...(manual.results ?? [])].sort((a, b) => String(b.occurred_at).localeCompare(String(a.occurred_at))).slice(0, 200);
+      return json({ communications, sources: ["gmail", "resend", "manual"], note: "Gmail delivery failures are not replies. Manual entries are user-recorded summaries; they are not independently verified email sends." });
     }
     if (path === "/v1/crm/communications/drafts" && method === "POST") {
       const denied = requireScope("communications:write"); if (denied) return denied;
@@ -808,6 +815,7 @@ async function salesRoute(request: Request, env: Env, url: URL): Promise<Respons
     }
     // The dashboard uses the same scoped, audited CRM writes as the connector.
     if ((request.method === "POST" && /^\/v1\/sales\/prospects\/[\w-]+\/promote$/.test(path))
+      || (request.method === "POST" && path === "/v1/sales/follow-up-tasks")
       || (request.method === "PATCH" && /^\/v1\/sales\/follow-up-tasks\/[\w-]+$/.test(path))) {
       if (actor.legacy) return json({ error: "Use your individual Partnerships access token." }, 403, salesCors(request, env));
       const crmUrl = new URL(url);
@@ -1109,7 +1117,7 @@ async function salesRoute(request: Request, env: Env, url: URL): Promise<Respons
           ORDER BY c.occurred_at DESC,c.id DESC LIMIT 1
         ) END AS gmail_last_sent_recipients,
         CASE WHEN r.entity_type IN ('lead','prospect') THEN (
-          SELECT MAX(c.occurred_at) FROM sales_communications c WHERE ${associatedGmail} AND c.direction='received'
+          SELECT MAX(c.occurred_at) FROM sales_communications c WHERE ${associatedGmail} AND c.direction='received' AND c.message_kind='message'
           AND EXISTS (
             SELECT 1 FROM sales_communications sent
             WHERE sent.gmail_thread_id=c.gmail_thread_id AND sent.provider='gmail' AND sent.direction='sent'
@@ -1117,6 +1125,11 @@ async function salesRoute(request: Request, env: Env, url: URL): Promise<Respons
               AND (sent.record_id=r.id OR sent.company_id=${companyId})
           )
         ) END AS gmail_last_reply_at,
+        CASE WHEN r.entity_type IN ('lead','prospect') THEN (
+          SELECT MAX(a.occurred_at) FROM sales_activities a
+          WHERE a.activity_type LIKE 'manual_%' AND a.record_id IN
+            (SELECT linked.record_id FROM sales_record_companies linked WHERE linked.company_id=${companyId})
+        ) END AS manual_last_contact_at,
         recent_outreach.last_sent_at AS resend_last_sent_at,
         CASE WHEN r.entity_type IN ('lead','prospect') THEN (
           SELECT json_group_array(json_object('name',name,'email',email,'title',title,'role',role))
@@ -1136,6 +1149,7 @@ async function salesRoute(request: Request, env: Env, url: URL): Promise<Respons
             ORDER BY t.due_at,t.id
           )
         ) END AS pipeline_tasks,
+        ${companyId} AS pipeline_company_id,
         company.website AS pipeline_website,
         CASE WHEN r.entity_type='prospect' THEN EXISTS (
           SELECT 1 FROM sales_records placed
@@ -1221,7 +1235,11 @@ async function salesRoute(request: Request, env: Env, url: URL): Promise<Respons
     if (path === "/v1/sales/activities" && request.method === "GET") {
       const id = url.searchParams.get("record_id");
       if (!id) return json({ error: "record_id is required" }, 400, salesCors(request, env));
-      const rows = await env.DB.prepare("SELECT * FROM sales_activities WHERE record_id = ? ORDER BY occurred_at DESC LIMIT 100").bind(id).all();
+      const rows = await env.DB.prepare(`SELECT a.* FROM sales_activities a WHERE a.record_id=?
+        OR (a.activity_type LIKE 'manual_%' AND a.record_id IN (
+          SELECT linked.record_id FROM sales_record_companies linked
+          WHERE linked.company_id IN (SELECT company_id FROM sales_record_companies WHERE record_id=?)))
+        ORDER BY a.occurred_at DESC LIMIT 100`).bind(id,id).all();
       return json({ activities: rows.results ?? [] }, 200, salesCors(request, env));
     }
     if (path === "/v1/sales/activities" && request.method === "POST") {
