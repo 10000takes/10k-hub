@@ -1,0 +1,867 @@
+{
+  "reporting_date": "2026-12-15",
+  "performance_date": "2026-12-14",
+  "generated_at": "2026-12-15T04:24:00.105735-06:00",
+  "timezone": "America/Chicago",
+  "window": {
+    "reporting_start": "2026-12-14T00:00:00-06:00",
+    "reporting_end_exclusive": "2026-12-15T00:00:00-06:00",
+    "start_capture": null,
+    "end_capture": null,
+    "capture_age_hours": null,
+    "freshness": "stale",
+    "captured_platforms": [],
+    "missing_platforms": [
+      "Instagram",
+      "Facebook",
+      "TikTok",
+      "X/Twitter",
+      "YouTube",
+      "Threads"
+    ]
+  },
+  "publication_cohort_count": 0,
+  "covered_platform_count": 0,
+  "covered_platforms": [],
+  "all_account_impressions": null,
+  "score": null,
+  "platforms": [
+    {
+      "platform": "Instagram",
+      "measure": "views",
+      "observed": null,
+      "baseline": null,
+      "delta_percent": null,
+      "baseline_days": 0,
+      "posts_measured": 0,
+      "signal": "No matching post counters in both snapshots"
+    },
+    {
+      "platform": "Facebook",
+      "measure": "views",
+      "observed": null,
+      "baseline": null,
+      "delta_percent": null,
+      "baseline_days": 0,
+      "posts_measured": 0,
+      "signal": "No matching post counters in both snapshots"
+    },
+    {
+      "platform": "TikTok",
+      "measure": "views",
+      "observed": null,
+      "baseline": null,
+      "delta_percent": null,
+      "baseline_days": 0,
+      "posts_measured": 0,
+      "signal": "No matching post counters in both snapshots"
+    },
+    {
+      "platform": "X/Twitter",
+      "measure": "impressions",
+      "observed": null,
+      "baseline": null,
+      "delta_percent": null,
+      "baseline_days": 0,
+      "posts_measured": 0,
+      "signal": "No matching post counters in both snapshots"
+    },
+    {
+      "platform": "YouTube",
+      "measure": "views",
+      "observed": null,
+      "baseline": null,
+      "delta_percent": null,
+      "baseline_days": 0,
+      "posts_measured": 0,
+      "signal": "No matching post counters in both snapshots"
+    },
+    {
+      "platform": "Threads",
+      "measure": "views",
+      "observed": null,
+      "baseline": null,
+      "delta_percent": null,
+      "baseline_days": 0,
+      "posts_measured": 0,
+      "signal": "No matching post counters in both snapshots"
+    }
+  ],
+  "publication_cohort": [],
+  "publication_cohort_total": 0,
+  "measurement_notes": [
+    "One or both midnight snapshots are missing; daily activity cannot be measured yet.",
+    "Collectors sample posts shortly after midnight. Reported changes are capture-to-capture deltas; counters may include a short collection delay around midnight.",
+    "The post feed covers a limited recent-post set (up to each platform collector's API limit and roughly 30 days). It does not include older posts, so an all-post account impression total is unavailable.",
+    "Views and X impressions are different platform measures and are compared only within their platform.",
+    "Platform baselines require at least 7 valid historical daily comparisons; missing or stale days are not counted as zero."
+  ],
+  "performance": {
+    "posts_analyzed": 0,
+    "views_total": null,
+    "benchmarked": 0,
+    "above": 0,
+    "below": 0,
+    "at": 0,
+    "unbenchmarked": 0,
+    "above_pct": null,
+    "below_pct": null,
+    "platforms": [
+      {
+        "platform": "Instagram",
+        "posts": 0,
+        "relative": null
+      },
+      {
+        "platform": "Facebook",
+        "posts": 0,
+        "relative": null
+      },
+      {
+        "platform": "TikTok",
+        "posts": 0,
+        "relative": null
+      },
+      {
+        "platform": "X/Twitter",
+        "posts": 0,
+        "relative": null
+      },
+      {
+        "platform": "YouTube",
+        "posts": 0,
+        "relative": null
+      },
+      {
+        "platform": "Threads",
+        "posts": 0,
+        "relative": null
+      }
+    ],
+    "top_posts": [],
+    "top_concepts": [],
+    "below_posts": [],
+    "concept_groups": [],
+    "cross_platform_wins": [],
+    "worked": "No posts had enough comparable benchmark data to identify a reliable winner.",
+    "needs_improvement": "No posts had enough comparable benchmark data to identify a reliable underperformer.",
+    "actions": [
+      {
+        "type": "Experiment",
+        "text": "Test one fan-debate graphic against a short skit using a fresh, source-verified Minnesota story; record both at the same post age.",
+        "url": ""
+      },
+      {
+        "type": "Investigate",
+        "text": "No clear negative pattern supports an underperformance investigation; keep capturing post age, topic, and paid status for better comparisons.",
+        "url": ""
+      }
+    ],
+    "capture_at": "2026-12-15T07:00:00-06:00",
+    "all_posts": [],
+    "snapshot_policy": {
+      "age_checkpoints_hours": [
+        1,
+        3,
+        6,
+        12,
+        24,
+        48,
+        168
+      ],
+      "age_tolerances_hours": {
+        "1": 0.5,
+        "3": 1,
+        "6": 1.5,
+        "12": 2,
+        "24": 6,
+        "48": 8,
+        "168": 24
+      },
+      "minimum_age_matched_peers": 3,
+      "observation_source": "actual stored collection timestamps; no interpolated observations"
+    },
+    "method_note": "Use the nearest supported age checkpoint with its stated tolerance and at least 3 distinct prior posts. If fewer than 3 peers exist, legacy lifetime views/day is only an exploratory, not age-matched, reference. Posts younger than 24 hours are preliminary. Results do not prove causation."
+  },
+  "collection_audit": {
+    "performance_date": "2026-12-14",
+    "timezone": "America/Chicago",
+    "platforms": {
+      "Instagram": {
+        "total_api_rows_retrieved": null,
+        "unique_posts_retrieved": null,
+        "previously_stored_posts_available": 0,
+        "posts_published_yesterday": 0,
+        "posts_included_in_report": 0,
+        "posts_with_usable_performance_metrics": 0,
+        "posts_with_valid_historical_comparisons": 0,
+        "earliest_retrieved_publication_timestamp": null,
+        "latest_retrieved_publication_timestamp": null,
+        "collection_started_at": null,
+        "collection_completed_at": null,
+        "collection_age_hours_at_report": null,
+        "materially_stale": true,
+        "collector_cap_reached": null,
+        "requested_date_boundary_reached": null,
+        "coverage_status": "Unknown",
+        "coverage_reason": "No collector evidence was available for this report run"
+      },
+      "Facebook": {
+        "total_api_rows_retrieved": null,
+        "unique_posts_retrieved": null,
+        "previously_stored_posts_available": 0,
+        "posts_published_yesterday": 0,
+        "posts_included_in_report": 0,
+        "posts_with_usable_performance_metrics": 0,
+        "posts_with_valid_historical_comparisons": 0,
+        "earliest_retrieved_publication_timestamp": null,
+        "latest_retrieved_publication_timestamp": null,
+        "collection_started_at": null,
+        "collection_completed_at": null,
+        "collection_age_hours_at_report": null,
+        "materially_stale": true,
+        "collector_cap_reached": null,
+        "requested_date_boundary_reached": null,
+        "coverage_status": "Unknown",
+        "coverage_reason": "No collector evidence was available for this report run"
+      },
+      "TikTok": {
+        "total_api_rows_retrieved": null,
+        "unique_posts_retrieved": null,
+        "previously_stored_posts_available": 0,
+        "posts_published_yesterday": 0,
+        "posts_included_in_report": 0,
+        "posts_with_usable_performance_metrics": 0,
+        "posts_with_valid_historical_comparisons": 0,
+        "earliest_retrieved_publication_timestamp": null,
+        "latest_retrieved_publication_timestamp": null,
+        "collection_started_at": null,
+        "collection_completed_at": null,
+        "collection_age_hours_at_report": null,
+        "materially_stale": true,
+        "collector_cap_reached": null,
+        "requested_date_boundary_reached": null,
+        "coverage_status": "Unknown",
+        "coverage_reason": "No collector evidence was available for this report run"
+      },
+      "X/Twitter": {
+        "total_api_rows_retrieved": null,
+        "unique_posts_retrieved": null,
+        "previously_stored_posts_available": 0,
+        "posts_published_yesterday": 0,
+        "posts_included_in_report": 0,
+        "posts_with_usable_performance_metrics": 0,
+        "posts_with_valid_historical_comparisons": 0,
+        "earliest_retrieved_publication_timestamp": null,
+        "latest_retrieved_publication_timestamp": null,
+        "collection_started_at": null,
+        "collection_completed_at": null,
+        "collection_age_hours_at_report": null,
+        "materially_stale": true,
+        "collector_cap_reached": null,
+        "requested_date_boundary_reached": null,
+        "coverage_status": "Unknown",
+        "coverage_reason": "No collector evidence was available for this report run"
+      },
+      "YouTube": {
+        "total_api_rows_retrieved": null,
+        "unique_posts_retrieved": null,
+        "previously_stored_posts_available": 0,
+        "posts_published_yesterday": 0,
+        "posts_included_in_report": 0,
+        "posts_with_usable_performance_metrics": 0,
+        "posts_with_valid_historical_comparisons": 0,
+        "earliest_retrieved_publication_timestamp": null,
+        "latest_retrieved_publication_timestamp": null,
+        "collection_started_at": null,
+        "collection_completed_at": null,
+        "collection_age_hours_at_report": null,
+        "materially_stale": true,
+        "collector_cap_reached": null,
+        "requested_date_boundary_reached": null,
+        "coverage_status": "Unknown",
+        "coverage_reason": "No collector evidence was available for this report run"
+      },
+      "Threads": {
+        "total_api_rows_retrieved": null,
+        "unique_posts_retrieved": null,
+        "previously_stored_posts_available": 0,
+        "posts_published_yesterday": 0,
+        "posts_included_in_report": 0,
+        "posts_with_usable_performance_metrics": 0,
+        "posts_with_valid_historical_comparisons": 0,
+        "earliest_retrieved_publication_timestamp": null,
+        "latest_retrieved_publication_timestamp": null,
+        "collection_started_at": null,
+        "collection_completed_at": null,
+        "collection_age_hours_at_report": null,
+        "materially_stale": true,
+        "collector_cap_reached": null,
+        "requested_date_boundary_reached": null,
+        "coverage_status": "Unknown",
+        "coverage_reason": "No collector evidence was available for this report run"
+      }
+    },
+    "incomplete_platforms": [
+      "Instagram",
+      "Facebook",
+      "TikTok",
+      "X/Twitter",
+      "YouTube",
+      "Threads"
+    ],
+    "stale_platforms": [
+      "Instagram",
+      "Facebook",
+      "TikTok",
+      "X/Twitter",
+      "YouTube",
+      "Threads"
+    ],
+    "warning": "Coverage is Instagram: Unknown, Facebook: Unknown, TikTok: Unknown, X/Twitter: Unknown, YouTube: Unknown, Threads: Unknown; Collection is materially stale or missing for Instagram, Facebook, TikTok, X/Twitter, YouTube, Threads"
+  },
+  "opportunity_brief": {
+    "status": "ok",
+    "generated_at": "2026-12-15T04:14:01.272076-06:00",
+    "editorial_focus": "Editorial lead: Vikings · Vikings Playoff Hopeful Support Group. Use the creative route below. Keep the Twins story as a distinct alternate.",
+    "opportunities": [
+      {
+        "id": "810b481a50eab23e",
+        "score": 73,
+        "score_breakdown": {
+          "audience_relevance": {
+            "points": 23,
+            "possible": 25
+          },
+          "entertainment_potential": {
+            "points": 15,
+            "possible": 25
+          },
+          "timeliness": {
+            "points": 15,
+            "possible": 20
+          },
+          "shareability_debate": {
+            "points": 9,
+            "possible": 15
+          },
+          "historical_performance": {
+            "points": null,
+            "possible": 10,
+            "evidence": 0
+          },
+          "ease_of_production": {
+            "points": 4,
+            "possible": 5
+          }
+        },
+        "team": "Vikings",
+        "title": "NFL Analyst Drops Bold Take on Minnesota Vikings' Playoff Plans",
+        "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxNamFGUWVQeDhiQ2RjR0FlNjNCNXVBUWJZa2tVNTN2SkF0ai1QRHROSE56bWtlS25OOVpxMzhyTkNuWWtZQmpBbS0wU1BZU0R0eW5ZNmNJMUNRWXpfQTJISnpyaE05V3pzREwwQmh0dnZLSUhzUXY2aG53U25BZ0pKak1kSU52dl9hRENjOGJpR1BKNFJTUHZ6aUV4b3FTS0tFTm85ZUNtekFwN2h2?oc=5",
+        "published_at": "2026-12-14T21:12:26+00:00",
+        "category": "Minnesota team news",
+        "description": "NFL Analyst Drops Bold Take on Minnesota Vikings' Playoff Plans roundtable.io",
+        "article_title": null,
+        "publication_date": "2026-12-14",
+        "event_date": null,
+        "context_status": "Publisher excerpt available",
+        "public_context_source": null,
+        "source": "roundtable.io",
+        "source_kind": "news",
+        "tracked_account": null,
+        "corroborating_items": 1,
+        "trend_signal": "Single-source story",
+        "viral_cues": [
+          "playoff"
+        ],
+        "format": "Short-form video skit",
+        "hook_draft": "POV: A national pundit just gave the Vikings playoff hope and you don't trust it for a second",
+        "platform_adaptations": {
+          "Instagram": "Reel: cold open with the question; use captions and a concise 3-point breakdown.",
+          "Facebook": "Native short video: lead with the fan impact and invite a specific, respectful debate.",
+          "TikTok": "Vertical reaction: put the hook on screen immediately, then explain the source-backed context.",
+          "X": "Post a concise take with one verified stat or quote and link to the source."
+        },
+        "own_performance_note": "175 recent owned posts with view counts are available for a later format-level benchmark.",
+        "editorial_safeguard": "Verify the latest facts and use the linked source before recording. Hook is a draft, not a factual claim.",
+        "sources": [
+          {
+            "name": "roundtable.io",
+            "url": "https://news.google.com/rss/articles/CBMirAFBVV95cUxNamFGUWVQeDhiQ2RjR0FlNjNCNXVBUWJZa2tVNTN2SkF0ai1QRHROSE56bWtlS25OOVpxMzhyTkNuWWtZQmpBbS0wU1BZU0R0eW5ZNmNJMUNRWXpfQTJISnpyaE05V3pzREwwQmh0dnZLSUhzUXY2aG53U25BZ0pKak1kSU52dl9hRENjOGJpR1BKNFJTUHZ6aUV4b3FTS0tFTm85ZUNtekFwN2h2?oc=5",
+            "description": "NFL Analyst Drops Bold Take on Minnesota Vikings' Playoff Plans roundtable.io"
+          }
+        ],
+        "priority": "Worth testing",
+        "score_evidence_coverage": 90,
+        "score_confidence": "Moderate",
+        "short_title": "Vikings Playoff Hopeful Support Group",
+        "concept": "Satirical skit depicting a Minnesota sports fan bracing for national media playoff takes, demanding to verify the actual analyst quote before daring to feel any postseason optimism.",
+        "resonance_reason": "Minnesota fans have generational trauma regarding December playoff hype and instantly relate to hyper-skeptical coping mechanisms.",
+        "recommended_platforms": [
+          "TikTok",
+          "Instagram",
+          "YouTube"
+        ],
+        "generation_method": "Gemini API / gemini-3.8-flash",
+        "production_effort": "15–25 min",
+        "urgency": "Today · under 24h"
+      },
+      {
+        "id": "9cc02acfbd15b174",
+        "score": 71,
+        "score_breakdown": {
+          "audience_relevance": {
+            "points": 23,
+            "possible": 25
+          },
+          "entertainment_potential": {
+            "points": 11,
+            "possible": 25
+          },
+          "timeliness": {
+            "points": 18,
+            "possible": 20
+          },
+          "shareability_debate": {
+            "points": 9,
+            "possible": 15
+          },
+          "historical_performance": {
+            "points": null,
+            "possible": 10,
+            "evidence": 0
+          },
+          "ease_of_production": {
+            "points": 3,
+            "possible": 5
+          }
+        },
+        "team": "Twins",
+        "title": "Twins Shouldn't Let A.J. Minter Walk Once MLB Lockout Ends",
+        "url": "https://news.google.com/rss/articles/CBMihwFBVV95cUxNTEpJNVNSMzFrNjJfV0c3ZzJHbC1DNHdqcmtmUDRPOTNZbW16Y0dZMzlxRkN4RGpoTmxYVHA5SXl0UHNsMmNkdWFSc1VGQWR1LW9MbmdDOU1XRGR1bk1LZVVUaVQ5NmpvaHc2SEtjZ1M2LWVYZnZ0d2c1eVM2LWlfRkFNTDhIdlU?oc=5",
+        "published_at": "2026-12-15T01:00:00+00:00",
+        "category": "Minnesota team news",
+        "description": "Twins Shouldn't Let A.J. Minter Walk Once MLB Lockout Ends Yahoo Sports",
+        "article_title": null,
+        "publication_date": "2026-12-15",
+        "event_date": null,
+        "context_status": "Publisher excerpt available",
+        "public_context_source": null,
+        "source": "Yahoo Sports",
+        "source_kind": "news",
+        "tracked_account": null,
+        "corroborating_items": 1,
+        "trend_signal": "Single-source story",
+        "viral_cues": [],
+        "format": "Image meme / carousel",
+        "hook_draft": "Checking baseball rumors during a lockout like...",
+        "platform_adaptations": {
+          "Instagram": "Reel: cold open with the question; use captions and a concise 3-point breakdown.",
+          "Facebook": "Native short video: lead with the fan impact and invite a specific, respectful debate.",
+          "TikTok": "Vertical reaction: put the hook on screen immediately, then explain the source-backed context.",
+          "X": "Post a concise take with one verified stat or quote and link to the source."
+        },
+        "own_performance_note": "175 recent owned posts with view counts are available for a later format-level benchmark.",
+        "editorial_safeguard": "Verify the latest facts and use the linked source before recording. Hook is a draft, not a factual claim.",
+        "sources": [
+          {
+            "name": "Yahoo Sports",
+            "url": "https://news.google.com/rss/articles/CBMihwFBVV95cUxNTEpJNVNSMzFrNjJfV0c3ZzJHbC1DNHdqcmtmUDRPOTNZbW16Y0dZMzlxRkN4RGpoTmxYVHA5SXl0UHNsMmNkdWFSc1VGQWR1LW9MbmdDOU1XRGR1bk1LZVVUaVQ5NmpvaHc2SEtjZ1M2LWVYZnZ0d2c1eVM2LWlfRkFNTDhIdlU?oc=5",
+            "description": "Twins Shouldn't Let A.J. Minter Walk Once MLB Lockout Ends Yahoo Sports"
+          }
+        ],
+        "priority": "Worth testing",
+        "score_evidence_coverage": 90,
+        "score_confidence": "Moderate",
+        "short_title": "Lockout Hot Stove Speculation",
+        "concept": "Side-by-side meme contrasting winter MLB labor stoppage silence with an anxious Twins fan obsessively drafting hypothetical A.J. Minter bullpen contracts in a snowstorm.",
+        "resonance_reason": "Twins fans love stressing over bullpen management, and the absurdity of off-season transactions during labor halts is fertile ground for self-deprecating humor.",
+        "recommended_platforms": [
+          "X/Twitter",
+          "Instagram",
+          "Threads"
+        ],
+        "generation_method": "Gemini API / gemini-3.8-flash",
+        "production_effort": "10–15 min",
+        "urgency": "Today · under 24h"
+      },
+      {
+        "id": "0aad5927b9f51586",
+        "score": 69,
+        "score_breakdown": {
+          "audience_relevance": {
+            "points": 23,
+            "possible": 25
+          },
+          "entertainment_potential": {
+            "points": 11,
+            "possible": 25
+          },
+          "timeliness": {
+            "points": 20,
+            "possible": 20
+          },
+          "shareability_debate": {
+            "points": 5,
+            "possible": 15
+          },
+          "historical_performance": {
+            "points": null,
+            "possible": 10,
+            "evidence": 0
+          },
+          "ease_of_production": {
+            "points": 3,
+            "possible": 5
+          }
+        },
+        "team": "Timberwolves",
+        "title": "NBA roundup: LaMelo Ball scores 29 as Wolves edge Jazz; Reaves steps up in Doncic absence as Lakers win",
+        "url": "https://news.google.com/rss/articles/CBMi7gFBVV95cUxNVGgySVhaM2FKbV9aWTJ4cTNHaVg5SjZhcG1UQS00Y2NUZzd1OTdTQ1h4UXo4OUJacUpvd1luY3B1S2pEY19jWmowcTBwcV81VXZrVEM1bEktamxSRTQwbHlCQ2xteFBoN01HOU9kNUZ3YTNCbHFSV05YQXlSUkN6M0FXeW9lZ0E3YWY3cE43U2ZWOGdoSXBpa05OSGJYUU5VQl9jMzRxcGJUd2dWNTJKNkdhNEZLWjlFRGpWZ0QxbE5ObmxyQlJ6LUFVS09GYzNUNmlBdWVUSkhwTzZwZ3pfc3BUcFNPYmxpeE80TG130gH0AUFVX3lxTE4zVUdQUFgxdGM0RUtpcE1LaDJVZ3BqQ21ESzFGYmJ6cjF4UE9PRGlQTzR0N1kzYTdCbEY1blVGSHpYcGJ4N3FoQnhQN3Vqclh4NlhwQk8yNlpJRFl3QTloajF6dWRxY0sxRllrUWtxQUhYSkxXU2tWdjhfTENJektFa0kxMXFUcUVmcXpXZEwwQjZUZTFJZ3kwaUVPcVJuRjBRd3ItWktETVpuNGlsaXRHVFhaRlhaSnJ4bHh4cG5wY3IzUGx6TDNJR1h0VzdsNGdadjZMWVI3R3hKTG9TNkZHRVFSR3F1SUl5SjlEUkt6WFdwclE?oc=5",
+        "published_at": "2026-12-15T09:18:02+00:00",
+        "category": "Minnesota team news",
+        "description": "NBA roundup: LaMelo Ball scores 29 as Wolves edge Jazz; Reaves steps up in Doncic absence as Lakers win Sportstar",
+        "article_title": null,
+        "publication_date": "2026-12-15",
+        "event_date": null,
+        "context_status": "Publisher excerpt available",
+        "public_context_source": null,
+        "source": "Sportstar",
+        "source_kind": "news",
+        "tracked_account": null,
+        "corroborating_items": 1,
+        "trend_signal": "Single-source story",
+        "viral_cues": [],
+        "format": "Two-host debate clip",
+        "hook_draft": "Minnesota fans, are we celebrating this—or waiting for the other shoe to drop?",
+        "platform_adaptations": {
+          "Instagram": "Reel: cold open with the question; use captions and a concise 3-point breakdown.",
+          "Facebook": "Native short video: lead with the fan impact and invite a specific, respectful debate.",
+          "TikTok": "Vertical reaction: put the hook on screen immediately, then explain the source-backed context.",
+          "X": "Post a concise take with one verified stat or quote and link to the source."
+        },
+        "own_performance_note": "175 recent owned posts with view counts are available for a later format-level benchmark.",
+        "editorial_safeguard": "Verify the latest facts and use the linked source before recording. Hook is a draft, not a factual claim.",
+        "sources": [
+          {
+            "name": "Sportstar",
+            "url": "https://news.google.com/rss/articles/CBMi7gFBVV95cUxNVGgySVhaM2FKbV9aWTJ4cTNHaVg5SjZhcG1UQS00Y2NUZzd1OTdTQ1h4UXo4OUJacUpvd1luY3B1S2pEY19jWmowcTBwcV81VXZrVEM1bEktamxSRTQwbHlCQ2xteFBoN01HOU9kNUZ3YTNCbHFSV05YQXlSUkN6M0FXeW9lZ0E3YWY3cE43U2ZWOGdoSXBpa05OSGJYUU5VQl9jMzRxcGJUd2dWNTJKNkdhNEZLWjlFRGpWZ0QxbE5ObmxyQlJ6LUFVS09GYzNUNmlBdWVUSkhwTzZwZ3pfc3BUcFNPYmxpeE80TG130gH0AUFVX3lxTE4zVUdQUFgxdGM0RUtpcE1LaDJVZ3BqQ21ESzFGYmJ6cjF4UE9PRGlQTzR0N1kzYTdCbEY1blVGSHpYcGJ4N3FoQnhQN3Vqclh4NlhwQk8yNlpJRFl3QTloajF6dWRxY0sxRllrUWtxQUhYSkxXU2tWdjhfTENJektFa0kxMXFUcUVmcXpXZEwwQjZUZTFJZ3kwaUVPcVJuRjBRd3ItWktETVpuNGlsaXRHVFhaRlhaSnJ4bHh4cG5wY3IzUGx6TDNJR1h0VzdsNGdadjZMWVI3R3hKTG9TNkZHRVFSR3F1SUl5SjlEUkt6WFdwclE?oc=5",
+            "description": "NBA roundup: LaMelo Ball scores 29 as Wolves edge Jazz; Reaves steps up in Doncic absence as Lakers win Sportstar"
+          }
+        ],
+        "priority": "If time allows",
+        "score_evidence_coverage": 90,
+        "score_confidence": "Moderate",
+        "short_title": "roundup: LaMelo Ball scores 29 as Wolves edge Jazz; Reaves steps…",
+        "concept": "Two-host Minnesota fan debate: each host gets one source-backed point, then the audience votes in comments.",
+        "resonance_reason": "Uses the brand's fan-first humor and opinion format without presenting the article headline as the creative idea.",
+        "recommended_platforms": [
+          "TikTok",
+          "Instagram",
+          "Facebook"
+        ],
+        "generation_method": "editorial fallback (no AI API configured)",
+        "production_effort": "15–25 min",
+        "urgency": "Immediate · under 6h"
+      }
+    ],
+    "monitor": [
+      {
+        "id": "18fa447142ebeeb0",
+        "score": 69,
+        "score_breakdown": {
+          "audience_relevance": {
+            "points": 23,
+            "possible": 25
+          },
+          "entertainment_potential": {
+            "points": 11,
+            "possible": 25
+          },
+          "timeliness": {
+            "points": 20,
+            "possible": 20
+          },
+          "shareability_debate": {
+            "points": 5,
+            "possible": 15
+          },
+          "historical_performance": {
+            "points": null,
+            "possible": 10,
+            "evidence": 0
+          },
+          "ease_of_production": {
+            "points": 3,
+            "possible": 5
+          }
+        },
+        "team": "Timberwolves",
+        "title": "LaMelo Ball shines in return from injury, sparks Wolves past Jazz",
+        "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE5HYzlJaEpOVnJjWXRqb0ZmT1pBMTVXbWROX0dJam5oVGR3d3BzSHZRQXg3ZXJPXzdLMXFMa3lZWExLMTY0LU1naXo0QldVUkNKVkI1SE12eHlRamR1MUg2TQ?oc=5",
+        "published_at": "2026-12-15T05:00:29+00:00",
+        "category": "Minnesota team news",
+        "description": "LaMelo Ball shines in return from injury, sparks Wolves past Jazz InForum",
+        "article_title": null,
+        "publication_date": "2026-12-15",
+        "event_date": null,
+        "context_status": "Publisher excerpt available",
+        "public_context_source": null,
+        "source": "InForum",
+        "source_kind": "news",
+        "tracked_account": null,
+        "corroborating_items": 1,
+        "trend_signal": "Early signal",
+        "viral_cues": [
+          "injury"
+        ],
+        "format": "Two-host debate clip",
+        "hook_draft": "Minnesota fans, are we celebrating this—or waiting for the other shoe to drop?",
+        "platform_adaptations": {
+          "Instagram": "Reel: cold open with the question; use captions and a concise 3-point breakdown.",
+          "Facebook": "Native short video: lead with the fan impact and invite a specific, respectful debate.",
+          "TikTok": "Vertical reaction: put the hook on screen immediately, then explain the source-backed context.",
+          "X": "Post a concise take with one verified stat or quote and link to the source."
+        },
+        "own_performance_note": "175 recent owned posts with view counts are available for a later format-level benchmark.",
+        "editorial_safeguard": "Verify the latest facts and use the linked source before recording. Hook is a draft, not a factual claim.",
+        "sources": [
+          {
+            "name": "InForum",
+            "url": "https://news.google.com/rss/articles/CBMiYEFVX3lxTE5HYzlJaEpOVnJjWXRqb0ZmT1pBMTVXbWROX0dJam5oVGR3d3BzSHZRQXg3ZXJPXzdLMXFMa3lZWExLMTY0LU1naXo0QldVUkNKVkI1SE12eHlRamR1MUg2TQ?oc=5",
+            "description": "LaMelo Ball shines in return from injury, sparks Wolves past Jazz InForum"
+          }
+        ],
+        "priority": "If time allows",
+        "score_evidence_coverage": 90,
+        "score_confidence": "Moderate",
+        "short_title": "LaMelo Ball shines in return from injury, sparks Wolves past Jazz",
+        "concept": "Two-host Minnesota fan debate: each host gets one source-backed point, then the audience votes in comments.",
+        "resonance_reason": "Uses the brand's fan-first humor and opinion format without presenting the article headline as the creative idea.",
+        "recommended_platforms": [
+          "TikTok",
+          "Instagram",
+          "Facebook"
+        ],
+        "generation_method": "editorial fallback (no AI API configured)",
+        "production_effort": "15–25 min",
+        "urgency": "Immediate · under 6h"
+      },
+      {
+        "id": "965b0250673bac10",
+        "score": 69,
+        "score_breakdown": {
+          "audience_relevance": {
+            "points": 23,
+            "possible": 25
+          },
+          "entertainment_potential": {
+            "points": 11,
+            "possible": 25
+          },
+          "timeliness": {
+            "points": 20,
+            "possible": 20
+          },
+          "shareability_debate": {
+            "points": 5,
+            "possible": 15
+          },
+          "historical_performance": {
+            "points": null,
+            "possible": 10,
+            "evidence": 0
+          },
+          "ease_of_production": {
+            "points": 3,
+            "possible": 5
+          }
+        },
+        "team": "Lynx",
+        "title": "Lynx announce 50-game 2027 schedule, home opener May 13 vs. Seattle",
+        "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxNTDFHSU11SWZublhGWlBPVDVjejctWEQyaVhXdXlxOVFBUVFQTF9WaC1Xdi1Rd1Boell4WkNWc1MyMk03NFhzVXd1d2lCdVRsZUIxanlZOFBQdnllMnlJczhUODFndkpnNkdvdzhmdWIxclFXQ3NOcF9FMEtDUlNpVW5QZ3Z6YXIzUnpTMnZaemMwbXBZSmRQSnZYU2ZpZlYybFE?oc=5",
+        "published_at": "2026-12-15T04:36:38+00:00",
+        "category": "Minnesota team news",
+        "description": "Lynx announce 50-game 2027 schedule, home opener May 13 vs. Seattle 5 EYEWITNESS NEWS",
+        "article_title": null,
+        "publication_date": "2026-12-15",
+        "event_date": null,
+        "context_status": "Publisher excerpt available",
+        "public_context_source": null,
+        "source": "5 EYEWITNESS NEWS",
+        "source_kind": "news",
+        "tracked_account": null,
+        "corroborating_items": 1,
+        "trend_signal": "Early signal",
+        "viral_cues": [],
+        "format": "Text/graphic checklist meme",
+        "hook_draft": "50 games on the 2027 Lynx schedule means 50 opportunities to lose my voice at Target Center",
+        "platform_adaptations": {
+          "Instagram": "Reel: cold open with the question; use captions and a concise 3-point breakdown.",
+          "Facebook": "Native short video: lead with the fan impact and invite a specific, respectful debate.",
+          "TikTok": "Vertical reaction: put the hook on screen immediately, then explain the source-backed context.",
+          "X": "Post a concise take with one verified stat or quote and link to the source."
+        },
+        "own_performance_note": "175 recent owned posts with view counts are available for a later format-level benchmark.",
+        "editorial_safeguard": "Verify the latest facts and use the linked source before recording. Hook is a draft, not a factual claim.",
+        "sources": [
+          {
+            "name": "5 EYEWITNESS NEWS",
+            "url": "https://news.google.com/rss/articles/CBMiogFBVV95cUxNTDFHSU11SWZublhGWlBPVDVjejctWEQyaVhXdXlxOVFBUVFQTF9WaC1Xdi1Rd1Boell4WkNWc1MyMk03NFhzVXd1d2lCdVRsZUIxanlZOFBQdnllMnlJczhUODFndkpnNkdvdzhmdWIxclFXQ3NOcF9FMEtDUlNpVW5QZ3Z6YXIzUnpTMnZaemMwbXBZSmRQSnZYU2ZpZlYybFE?oc=5",
+            "description": "Lynx announce 50-game 2027 schedule, home opener May 13 vs. Seattle 5 EYEWITNESS NEWS"
+          }
+        ],
+        "priority": "If time allows",
+        "score_evidence_coverage": 90,
+        "score_confidence": "Moderate",
+        "short_title": "Lynx 50-Game Marathon Reaction",
+        "concept": "Fan checklist graphic reacting to the expanded 50-game 2027 slate, circling the May 13 home opener against Seattle and calculating how many Target Center hot dogs that requires.",
+        "resonance_reason": "Lynx supporters are intensely loyal and celebrate expanding regular season visibility, making schedule drops prime for community calendar hype.",
+        "recommended_platforms": [
+          "Instagram",
+          "Facebook",
+          "X/Twitter"
+        ],
+        "generation_method": "Gemini API / gemini-3.8-flash",
+        "production_effort": "10–15 min",
+        "urgency": "Immediate · under 6h"
+      },
+      {
+        "id": "eb0ae351770d6a87",
+        "score": 69,
+        "score_breakdown": {
+          "audience_relevance": {
+            "points": 23,
+            "possible": 25
+          },
+          "entertainment_potential": {
+            "points": 11,
+            "possible": 25
+          },
+          "timeliness": {
+            "points": 18,
+            "possible": 20
+          },
+          "shareability_debate": {
+            "points": 7,
+            "possible": 15
+          },
+          "historical_performance": {
+            "points": null,
+            "possible": 10,
+            "evidence": 0
+          },
+          "ease_of_production": {
+            "points": 3,
+            "possible": 5
+          }
+        },
+        "team": "Lynx",
+        "title": "Minnesota Lynx 2027 schedule: Opener at Las Vegas, home opener May 13",
+        "url": "https://news.google.com/rss/articles/CBMikwFBVV95cUxQYmtRY3dWNEJaT1JiN21hUWh5ZVNVREFZQUNydkxBbE1XaXgyUGlOcFNKVTItMHpBQjZoN0ZwQjFmNzgtQ3FuUzM1OFJzNHJ4OHdGeXJhR1RoaVhDSEhKYnN4V2FKVGJxM2dsRGZpSzVzT1d1ZHNKaTdkM2pDUVExdHJmeTEySTV6dTdVakxnZ2FWUms?oc=5",
+        "published_at": "2026-12-15T02:00:00+00:00",
+        "category": "Minnesota team news",
+        "description": "Minnesota Lynx 2027 schedule: Opener at Las Vegas, home opener May 13 Yahoo Sports",
+        "article_title": null,
+        "publication_date": "2026-12-15",
+        "event_date": null,
+        "context_status": "Publisher excerpt available",
+        "public_context_source": null,
+        "source": "Yahoo Sports",
+        "source_kind": "news",
+        "tracked_account": null,
+        "corroborating_items": 2,
+        "trend_signal": "Multiple sources",
+        "viral_cues": [],
+        "format": "Two-host debate clip",
+        "hook_draft": "Minnesota fans, are we celebrating this—or waiting for the other shoe to drop?",
+        "platform_adaptations": {
+          "Instagram": "Reel: cold open with the question; use captions and a concise 3-point breakdown.",
+          "Facebook": "Native short video: lead with the fan impact and invite a specific, respectful debate.",
+          "TikTok": "Vertical reaction: put the hook on screen immediately, then explain the source-backed context.",
+          "X": "Post a concise take with one verified stat or quote and link to the source."
+        },
+        "own_performance_note": "175 recent owned posts with view counts are available for a later format-level benchmark.",
+        "editorial_safeguard": "Verify the latest facts and use the linked source before recording. Hook is a draft, not a factual claim.",
+        "sources": [
+          {
+            "name": "Yahoo Sports",
+            "url": "https://news.google.com/rss/articles/CBMikwFBVV95cUxQYmtRY3dWNEJaT1JiN21hUWh5ZVNVREFZQUNydkxBbE1XaXgyUGlOcFNKVTItMHpBQjZoN0ZwQjFmNzgtQ3FuUzM1OFJzNHJ4OHdGeXJhR1RoaVhDSEhKYnN4V2FKVGJxM2dsRGZpSzVzT1d1ZHNKaTdkM2pDUVExdHJmeTEySTV6dTdVakxnZ2FWUms?oc=5",
+            "description": "Minnesota Lynx 2027 schedule: Opener at Las Vegas, home opener May 13 Yahoo Sports"
+          },
+          {
+            "name": "FOX 9 Minneapolis-St. Paul",
+            "url": "https://news.google.com/rss/articles/CBMilwFBVV95cUxOdTNsR3M2cE5wZ1g5RVZxemNUMVlsRVo2LTd1a3J0RzA1cTRXZWlsOHhKUE5CSXRGR3k3N0ZHeGphQS1fQUFyRFA2R1BXSjhEYWxTSmw3OGdXQVJxSnZNYUZ3aWpPWWFOYnVka3JCYndkbHhmaGhkYzVWT2JOR0FGUDg3SjJkZUI2RGtkRWpGRG52eXdocXlr0gGcAUFVX3lxTFB2aHBaWkkxSnBQUkFPamRpdVFpdE81a21XcGdyNjQ2MnUwV2IteHlObTB6U0FWVzltdzBiRlVsM0R6TVBpRGkzOEx1dzVKVGFuRmZ0M0sxOUdzQ25BRHJkbHNpT3AxRzZqU25ueWNKYlB4RWNvcE5RSWYwUnFxb2RpLV9QNW9OV28tZmVrU3FidjhJVmVXMVNKLTZCbA?oc=5",
+            "description": "Minnesota Lynx 2027 schedule: Opener at Las Vegas, home opener May 13 FOX 9 Minneapolis-St. Paul"
+          }
+        ],
+        "priority": "If time allows",
+        "score_evidence_coverage": 90,
+        "score_confidence": "Moderate",
+        "short_title": "Minnesota Lynx 2027 schedule: Opener at Las Vegas, home opener Ma…",
+        "concept": "Two-host Minnesota fan debate: each host gets one source-backed point, then the audience votes in comments.",
+        "resonance_reason": "Uses the brand's fan-first humor and opinion format without presenting the article headline as the creative idea.",
+        "recommended_platforms": [
+          "TikTok",
+          "Instagram",
+          "Facebook"
+        ],
+        "generation_method": "editorial fallback (no AI API configured)",
+        "production_effort": "15–25 min",
+        "urgency": "Today · under 24h"
+      }
+    ],
+    "generation_method": "Gemini API / gemini-3.8-flash",
+    "ai_generation": {
+      "provider": "gemini",
+      "model": "gemini-3.8-flash",
+      "request_count": 1,
+      "request_limit": 1,
+      "input_token_limit": 20000,
+      "output_token_limit": 4000,
+      "input_tokens": 4314,
+      "output_tokens": 482,
+      "thinking_tokens": null,
+      "total_tokens": 4796,
+      "estimated_cost_usd": 0.005043,
+      "status": "ai_generated",
+      "diagnostics": {
+        "http_status": 200,
+        "request_duration_ms": 5549,
+        "candidate_count": 1,
+        "finish_reason": "STOP",
+        "model_version": "gemini-3.8-flash",
+        "response_id": "QBUha5yGD5-vjdoPpsDoIA",
+        "blocked": false,
+        "response_text_present": true,
+        "json_parsed": true,
+        "schema_valid": true,
+        "semantic_valid": true,
+        "validation_errors": [],
+        "block_reason": null
+      },
+      "estimated_input_tokens": 2718,
+      "performance_insights": []
+    },
+    "scoring_weights": {
+      "audience_relevance": 25,
+      "entertainment_potential": 25,
+      "timeliness": 20,
+      "shareability_debate": 15,
+      "historical_performance": 10,
+      "ease_of_production": 5
+    },
+    "coverage_note": "News and RSS signals update automatically. Tracked-account coverage starts when RSS feeds are added to config/monitored_sources.json. Social-platform trends are not inferred from news volume."
+  },
+  "diagnosis": "A verified yesterday-only diagnosis is not available yet because matching post snapshots are missing. The report does not substitute lifetime counters or estimated account totals.",
+  "actions": [
+    "Before repeating yesterday's creative, open its platform insights and record the reporting-window metrics; no publication-cohort counter delta is available yet.",
+    "Collect a complete daily snapshot series for at least 7 days before ranking platform performance; keep the first comparison within each platform.",
+    "Log post type, hook, topic, length, and any paid boost for each new post today so future recommendations can separate observed patterns from missing context."
+  ],
+  "confidence": "High confidence: reporting-date boundaries and publication dates are assigned in America/Chicago. Moderate confidence: counter changes for posts present in both snapshots; platform API counters can arrive late. Historical comparisons are not available until at least 7 valid daily pairs exist. Low confidence: whole-account impressions, older posts outside the collector window, unsupported metrics, and causal explanations. 0 platform(s) had measurable tracked-post changes.",
+  "collection_status": {
+    "status": "unavailable",
+    "reason": "saved coverage record missing or invalid"
+  }
+}
