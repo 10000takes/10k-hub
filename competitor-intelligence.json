@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-14T03:55:12.715112+00:00",
+  "generated_at": "2026-12-15T10:14:06.414095+00:00",
   "status": "partial",
   "source": "Meta Instagram Business Discovery API",
   "coverage_note": "0 of 41 listed Instagram accounts returned data; 0 public posts captured. Rankings compare interaction-per-follower proxies within each account and do not reveal reach or prove causation.",
@@ -24,7 +24,7 @@
       "category": "General Minnesota Sports",
       "profile_url": "https://www.instagram.com/kfan1003/",
       "status": "unavailable",
-      "error": "Meta API 401 for @kfan1003: {\"error\":{\"message\":\"Error validating access token: The session is invalid because the user logged out.\",\"code\":190,\"type\":\"OAuthException\",\"error_subcode\":467,\"fbtrace_id\":\"ANPZ3KZmWRBjsjIPg-godh6\"}}"
+      "error": "Meta API 401 for @kfan1003: {\"error\":{\"message\":\"Error validating access token: The session is invalid because the user logged out.\",\"code\":190,\"type\":\"OAuthException\",\"error_subcode\":467,\"fbtrace_id\":\"A0FM7tBIgHYK_E8hcyzhQb1\"}}"
     },
     {
       "handle": "@skornorthmn",
@@ -32,7 +32,7 @@
       "category": "General Minnesota Sports",
       "profile_url": "https://www.instagram.com/skornorthmn/",
       "status": "unavailable",
-      "error": "Meta API 401 for @skornorthmn: {\"error\":{\"message\":\"Error validating access token: The session is invalid because the user logged out.\",\"code\":190,\"type\":\"OAuthException\",\"error_subcode\":467,\"fbtrace_id\":\"AeMLgokv6ZmO0Bjg1qyJiFt\"}}"
+      "error": "Meta API 401 for @skornorthmn: {\"error\":{\"message\":\"Error validating access token: The session is invalid because the user logged out.\",\"code\":190,\"type\":\"OAuthException\",\"error_subcode\":467,\"fbtrace_id\":\"AbEM_5hDmXEnS3SdXm5vtMq\"}}"
     },
     {
       "handle": "@bringmn",
@@ -40,7 +40,7 @@
       "category": "General Minnesota Sports & News",
       "profile_url": "https://www.instagram.com/bringmn/",
       "status": "unavailable",
-      "error": "Meta API 401 for @bringmn: {\"error\":{\"message\":\"Error validating access token: The session is invalid because the user logged out.\",\"code\":190,\"type\":\"OAuthException\",\"error_subcode\":467,\"fbtrace_id\":\"ARvkwVncQAjE5Cb7c3_tqIP\"}}"
+      "error": "Meta API 401 for @bringmn: {\"error\":{\"message\":\"Error validating access token: The session is invalid because the user logged out.\",\"code\":190,\"type\":\"OAuthException\",\"error_subcode\":467,\"fbtrace_id\":\"ARBRUyWLVguZQozF-0fdqIe\"}}"
     },
     {
       "handle": "@mnsportsnews",
@@ -48,7 +48,7 @@
       "category": "General Minnesota Sports",
       "profile_url": "https://www.instagram.com/mnsportsnews/",
       "status": "unavailable",
-      "error": "Meta API 401 for @mnsportsnews: {\"error\":{\"message\":\"Error validating access token: The session is invalid because the user logged out.\",\"code\":190,\"type\":\"OAuthException\",\"error_subcode\":467,\"fbtrace_id\":\"AOOwxSW2daJjglQAoe2Sp1m\"}}"
+      "error": "Meta API 401 for @mnsportsnews: {\"error\":{\"message\":\"Error validating access token: The session is invalid because the user logged out.\",\"code\":190,\"type\":\"OAuthException\",\"error_subcode\":467,\"fbtrace_id\":\"Af7VRSpL0i2cPm4wasK64dm\"}}"
     },
     {
       "handle": "@realmnsportsfan",
@@ -56,7 +56,7 @@
       "category": "General Minnesota Sports",
       "profile_url": "https://www.instagram.com/realmnsportsfan/",
       "status": "unavailable",
-      "error": "Meta API 401 for @realmnsportsfan: {\"error\":{\"message\":\"Error validating access token: The session is invalid because the user logged out.\",\"code\":190,\"type\":\"OAuthException\",\"error_subcode\":467,\"fbtrace_id\":\"A94ht13ox3kQy3UjeiniAW1\"}}"
+      "error": "Meta API 401 for @realmnsportsfan: {\"error\":{\"message\":\"Error validating access token: The session is invalid because the user logged out.\",\"code\":190,\"type\":\"OAuthException\",\"error_subcode\":467,\"fbtrace_id\":\"AhfqQDxZ_6fq3pboB0nKztN\"}}"
     },
     {
       "handle": "@mnsportsandevents",
@@ -64,7 +64,7 @@
       "category": "General Minnesota Sports",
       "profile_url": "https://www.instagram.com/mnsportsandevents/",
       "status": "unavailable",
-      "error": "Meta API 401 for @mnsportsandevents: {\"error\":{\"message\":\"Error validating access token: The session is invalid because the user logged out.\",\"code\":190,\"type\":\"OAuthException\",\"error_subcode\":467,\"fbtrace_id\":\"Aki_gGHPcnePiI8t29JkO-d\"}}"
+      "error": "Meta API 401 for @mnsportsandevents: {\"error\":{\"message\":\"Error validating access token: The session is invalid because the user logged out.\",\"code\":190,\"type\":\"OAuthException\",\"error_subcode\":467,\"fbtrace_id\":\"AgAi6Q6BHiCRzzCSHT37lTK\"}}"
     },
     {
       "handle": "@mnsportscollective",
@@ -72,7 +72,7 @@
       "category": "General Minnesota Sports",
       "profile_url": "https://www.instagram.com/mnsportscollective/",
       "status": "unavailable",
-      "error": "Meta API 401 for @mnsportscollective: {\"error\":{\"message\":\"Error validating access token: The session is invalid because the user logged out.\",\"code\":190,\"type\":\"OAuthException\",\"error_subcode\":467,\"fbtrace_id\":\"AWNaFP_zJp-nzxnib2jqwuS\"}}"
+      "error": "Meta API 401 for @mnsportscollective: {\"error\":{\"message\":\"Error validating access token: The session is invalid because the user logged out.\",\"code\":190,\"type\":\"OAuthException\",\"error_subcode\":467,\"fbtrace_id\":\"AQZc0AukJeTAbBDEGkRdNP9\"}}"
     },
     {
       "handle": "@skolbros2",
@@ -80,7 +80,7 @@
       "category": "General Minnesota Sports",
       "profile_url": "https://www.instagram.com/skolbros2/",
       "status": "unavailable",
-      "error": "Meta API 401 for @skolbros2: {\"error\":{\"message\":\"Error validating access token: The session is invalid because the user logged out.\",\"code\":190,\"type\":\"OAuthException\",\"error_subcode\":467,\"fbtrace_id\":\"AdOswMSjoSu-T_sxURM603J\"}}"
+      "error": "Meta API 401 for @skolbros2: {\"error\":{\"message\":\"Error validating access token: The session is invalid because the user logged out.\",\"code\":190,\"type\":\"OAuthException\",\"error_subcode\":467,\"fbtrace_id\":\"AURjeKE4149-aILdBdX29hC\"}}"
     },
     {
       "handle": "@vikingnations",
@@ -88,7 +88,7 @@
       "category": "Vikings",
       "profile_url": "https://www.instagram.com/vikingnations/",
       "status": "unavailable",
-      "error": "Meta API 401 for @vikingnations: {\"error\":{\"message\":\"Error validating access token: The session is invalid because the user logged out.\",\"code\":190,\"type\":\"OAuthException\",\"error_subcode\":467,\"fbtrace_id\":\"Az5BdabSFoJ6XjQs-hr_9hJ\"}}"
+      "error": "Meta API 401 for @vikingnations: {\"error\":{\"message\":\"Error validating access token: The session is invalid because the user logged out.\",\"code\":190,\"type\":\"OAuthException\",\"error_subcode\":467,\"fbtrace_id\":\"AVDN6_K9IZlf32IkggrIiAK\"}}"
     },
     {
       "handle": "@skolsundays",
@@ -96,7 +96,7 @@
       "category": "Vikings",
       "profile_url": "https://www.instagram.com/skolsundays/",
       "status": "unavailable",
-      "error": "Meta API 401 for @skolsundays: {\"error\":{\"message\":\"Error validating access token: The session is invalid because the user logged out.\",\"code\":190,\"type\":\"OAuthException\",\"error_subcode\":467,\"fbtrace_id\":\"AFz1SJrisObsWwcfVM3_3OS\"}}"
+      "error": "Meta API 401 for @skolsundays: {\"error\":{\"message\":\"Error validating access token: The session is invalid because the user logged out.\",\"code\":190,\"type\":\"OAuthException\",\"error_subcode\":467,\"fbtrace_id\":\"ABCWF0ZR3UtoORNHWwylWUM\"}}"
     },
     {
       "handle": "@vikesinsider",
@@ -104,7 +104,7 @@
       "category": "Vikings",
       "profile_url": "https://www.instagram.com/vikesinsider/",
       "status": "unavailable",
-      "error": "Meta API 401 for @vikesinsider: {\"error\":{\"message\":\"Error validating access token: The session is invalid because the user logged out.\",\"code\":190,\"type\":\"OAuthException\",\"error_subcode\":467,\"fbtrace_id\":\"AlIJ8ku_p9mytarTuRPwHuX\"}}"
+      "error": "Meta API 401 for @vikesinsider: {\"error\":{\"message\":\"Error validating access token: The session is invalid because the user logged out.\",\"code\":190,\"type\":\"OAuthException\",\"error_subcode\":467,\"fbtrace_id\":\"A4uDxSuWMe5ffP1_4yOQlIP\"}}"
     },
     {
       "handle": "@vikeslatest",
@@ -112,7 +112,7 @@
       "category": "Vikings",
       "profile_url": "https://www.instagram.com/vikeslatest/",
       "status": "unavailable",
-      "error": "Meta API 401 for @vikeslatest: {\"error\":{\"message\":\"Error validating access token: The session is invalid because the user logged out.\",\"code\":190,\"type\":\"OAuthException\",\"error_subcode\":467,\"fbtrace_id\":\"A9Gx4m3DxvuhVFkTNDpoLy2\"}}"
+      "error": "Meta API 401 for @vikeslatest: {\"error\":{\"message\":\"Error validating access token: The session is invalid because the user logged out.\",\"code\":190,\"type\":\"OAuthException\",\"error_subcode\":467,\"fbtrace_id\":\"AjW55udw-iCNBFX4VtlBgLD\"}}"
     },
     {
       "handle": "@vikingzfanpage",
@@ -120,7 +120,7 @@
       "category": "Vikings",
       "profile_url": "https://www.instagram.com/vikingzfanpage/",
       "status": "unavailable",
-      "error": "Meta API 401 for @vikingzfanpage: {\"error\":{\"message\":\"Error validating access token: The session is invalid because the user logged out.\",\"code\":190,\"type\":\"OAuthException\",\"error_subcode\":467,\"fbtrace_id\":\"ATHynewSie4FGaDyWm-XVNf\"}}"
+      "error": "Meta API 401 for @vikingzfanpage: {\"error\":{\"message\":\"Error validating access token: The session is invalid because the user logged out.\",\"code\":190,\"type\":\"OAuthException\",\"error_subcode\":467,\"fbtrace_id\":\"AbGrgeHYX2Pxm7fdwAwMxgu\"}}"
     },
     {
       "handle": "@everything.wild",
@@ -128,7 +128,7 @@
       "category": "Wild",
       "profile_url": "https://www.instagram.com/everything.wild/",
       "status": "unavailable",
-      "error": "Meta API 401 for @everything.wild: {\"error\":{\"message\":\"Error validating access token: The session is invalid because the user logged out.\",\"code\":190,\"type\":\"OAuthException\",\"error_subcode\":467,\"fbtrace_id\":\"AuRH5pHPee7z5qPl1LUXegO\"}}"
+      "error": "Meta API 401 for @everything.wild: {\"error\":{\"message\":\"Error validating access token: The session is invalid because the user logged out.\",\"code\":190,\"type\":\"OAuthException\",\"error_subcode\":467,\"fbtrace_id\":\"ASB1ZuUmtEPmk1Ar9mLh6rU\"}}"
     },
     {
       "handle": "@mnwildplayers",
@@ -136,7 +136,7 @@
       "category": "Wild",
       "profile_url": "https://www.instagram.com/mnwildplayers/",
       "status": "unavailable",
-      "error": "Meta API 401 for @mnwildplayers: {\"error\":{\"message\":\"Error validating access token: The session is invalid because the user logged out.\",\"code\":190,\"type\":\"OAuthException\",\"error_subcode\":467,\"fbtrace_id\":\"A7-CeH1Z7iK4KYD2O2T0NIm\"}}"
+      "error": "Meta API 401 for @mnwildplayers: {\"error\":{\"message\":\"Error validating access token: The session is invalid because the user logged out.\",\"code\":190,\"type\":\"OAuthException\",\"error_subcode\":467,\"fbtrace_id\":\"AFGRLvvYtBMnZ2QgSYdQsN4\"}}"
     },
     {
       "handle": "@twolvesinsider",
@@ -144,7 +144,7 @@
       "category": "Wolves",
       "profile_url": "https://www.instagram.com/twolvesinsider/",
       "status": "unavailable",
-      "error": "Meta API 401 for @twolvesinsider: {\"error\":{\"message\":\"Error validating access token: The session is invalid because the user logged out.\",\"code\":190,\"type\":\"OAuthException\",\"error_subcode\":467,\"fbtrace_id\":\"AzgKOb2FGUv0EaFirjnd96v\"}}"
+      "error": "Meta API 401 for @twolvesinsider: {\"error\":{\"message\":\"Error validating access token: The session is invalid because the user logged out.\",\"code\":190,\"type\":\"OAuthException\",\"error_subcode\":467,\"fbtrace_id\":\"AqyWEDqswZPPXD6Ft_6-psW\"}}"
     },
     {
       "handle": "@the_daily_wolves",
@@ -152,7 +152,7 @@
       "category": "Wolves",
       "profile_url": "https://www.instagram.com/the_daily_wolves/",
       "status": "unavailable",
-      "error": "Meta API 401 for @the_daily_wolves: {\"error\":{\"message\":\"Error validating access token: The session is invalid because the user logged out.\",\"code\":190,\"type\":\"OAuthException\",\"error_subcode\":467,\"fbtrace_id\":\"A3skF3zcTXLarOs5oc1etJ-\"}}"
+      "error": "Meta API 401 for @the_daily_wolves: {\"error\":{\"message\":\"Error validating access token: The session is invalid because the user logged out.\",\"code\":190,\"type\":\"OAuthException\",\"error_subcode\":467,\"fbtrace_id\":\"AJ_s0jtXDF3TPAf_vp3p3cE\"}}"
     },
     {
       "handle": "@trackthepack",
@@ -160,7 +160,7 @@
       "category": "Wolves",
       "profile_url": "https://www.instagram.com/trackthepack/",
       "status": "unavailable",
-      "error": "Meta API 401 for @trackthepack: {\"error\":{\"message\":\"Error validating access token: The session is invalid because the user logged out.\",\"code\":190,\"type\":\"OAuthException\",\"error_subcode\":467,\"fbtrace_id\":\"AitVEmQakO_3oPU0JFpdaYA\"}}"
+      "error": "Meta API 401 for @trackthepack: {\"error\":{\"message\":\"Error validating access token: The session is invalid because the user logged out.\",\"code\":190,\"type\":\"OAuthException\",\"error_subcode\":467,\"fbtrace_id\":\"A_rAovpi77-8dMTOJcTfAEO\"}}"
     },
     {
       "handle": "@thetwinsdaily",
@@ -168,7 +168,7 @@
       "category": "Twins",
       "profile_url": "https://www.instagram.com/thetwinsdaily/",
       "status": "unavailable",
-      "error": "Meta API 401 for @thetwinsdaily: {\"error\":{\"message\":\"Error validating access token: The session is invalid because the user logged out.\",\"code\":190,\"type\":\"OAuthException\",\"error_subcode\":467,\"fbtrace_id\":\"Au-SkFkYzbtWfcsTEVhNfI-\"}}"
+      "error": "Meta API 401 for @thetwinsdaily: {\"error\":{\"message\":\"Error validating access token: The session is invalid because the user logged out.\",\"code\":190,\"type\":\"OAuthException\",\"error_subcode\":467,\"fbtrace_id\":\"AMvtdcJoBVnH2-Oe4_CLzOK\"}}"
     },
     {
       "handle": "@twinscenter",
@@ -176,7 +176,7 @@
       "category": "Twins",
       "profile_url": "https://www.instagram.com/twinscenter/",
       "status": "unavailable",
-      "error": "Meta API 401 for @twinscenter: {\"error\":{\"message\":\"Error validating access token: The session is invalid because the user logged out.\",\"code\":190,\"type\":\"OAuthException\",\"error_subcode\":467,\"fbtrace_id\":\"ATFsaBMGtwPgjbcC6Q0AfC-\"}}"
+      "error": "Meta API 401 for @twinscenter: {\"error\":{\"message\":\"Error validating access token: The session is invalid because the user logged out.\",\"code\":190,\"type\":\"OAuthException\",\"error_subcode\":467,\"fbtrace_id\":\"A4lzJsElsjA3CxPRddlSkGL\"}}"
     },
     {
       "handle": "@barstoolgophers",
@@ -184,7 +184,7 @@
       "category": "Gophers",
       "profile_url": "https://www.instagram.com/barstoolgophers/",
       "status": "unavailable",
-      "error": "Meta API 401 for @barstoolgophers: {\"error\":{\"message\":\"Error validating access token: The session is invalid because the user logged out.\",\"code\":190,\"type\":\"OAuthException\",\"error_subcode\":467,\"fbtrace_id\":\"AOO_kNUGDva23ZXWZnL_UWu\"}}"
+      "error": "Meta API 401 for @barstoolgophers: {\"error\":{\"message\":\"Error validating access token: The session is invalid because the user logged out.\",\"code\":190,\"type\":\"OAuthException\",\"error_subcode\":467,\"fbtrace_id\":\"AABLN2oKZneRAUUNXL9dFal\"}}"
     },
     {
       "handle": "@barstoolsports",
@@ -192,7 +192,7 @@
       "category": "General Sports",
       "profile_url": "https://www.instagram.com/barstoolsports/",
       "status": "unavailable",
-      "error": "Meta API 401 for @barstoolsports: {\"error\":{\"message\":\"Error validating access token: The session is invalid because the user logged out.\",\"code\":190,\"type\":\"OAuthException\",\"error_subcode\":467,\"fbtrace_id\":\"AZjdZ98VbwtzV33WlMSuVqg\"}}"
+      "error": "Meta API 401 for @barstoolsports: {\"error\":{\"message\":\"Error validating access token: The session is invalid because the user logged out.\",\"code\":190,\"type\":\"OAuthException\",\"error_subcode\":467,\"fbtrace_id\":\"AYGY0jtcz5f9XHw-ylszNSr\"}}"
     },
     {
       "handle": "@snapbacksports_",
@@ -200,7 +200,7 @@
       "category": "General Sports",
       "profile_url": "https://www.instagram.com/snapbacksports_/",
       "status": "unavailable",
-      "error": "Meta API 401 for @snapbacksports_: {\"error\":{\"message\":\"Error validating access token: The session is invalid because the user logged out.\",\"code\":190,\"type\":\"OAuthException\",\"error_subcode\":467,\"fbtrace_id\":\"A_Icrm-LQ5h0B4czfzBEf3H\"}}"
+      "error": "Meta API 401 for @snapbacksports_: {\"error\":{\"message\":\"Error validating access token: The session is invalid because the user logged out.\",\"code\":190,\"type\":\"OAuthException\",\"error_subcode\":467,\"fbtrace_id\":\"A9N1sMp8xTZCqgvQszKEdxt\"}}"
     },
     {
       "handle": "@theathletic",
@@ -208,7 +208,7 @@
       "category": "General Sports",
       "profile_url": "https://www.instagram.com/theathletic/",
       "status": "unavailable",
-      "error": "Meta API 401 for @theathletic: {\"error\":{\"message\":\"Error validating access token: The session is invalid because the user logged out.\",\"code\":190,\"type\":\"OAuthException\",\"error_subcode\":467,\"fbtrace_id\":\"Aua-Aofw-R9AK82AGsgODEh\"}}"
+      "error": "Meta API 401 for @theathletic: {\"error\":{\"message\":\"Error validating access token: The session is invalid because the user logged out.\",\"code\":190,\"type\":\"OAuthException\",\"error_subcode\":467,\"fbtrace_id\":\"AozY0tfD5Vy0lNQG_MgT8cO\"}}"
     },
     {
       "handle": "@bringmethenews",
@@ -216,7 +216,7 @@
       "category": "General Minnesota News",
       "profile_url": "https://www.instagram.com/bringmethenews/",
       "status": "unavailable",
-      "error": "Meta API 401 for @bringmethenews: {\"error\":{\"message\":\"Error validating access token: The session is invalid because the user logged out.\",\"code\":190,\"type\":\"OAuthException\",\"error_subcode\":467,\"fbtrace_id\":\"A7Impmx3LCiZJRmd3o6zHNl\"}}"
+      "error": "Meta API 401 for @bringmethenews: {\"error\":{\"message\":\"Error validating access token: The session is invalid because the user logged out.\",\"code\":190,\"type\":\"OAuthException\",\"error_subcode\":467,\"fbtrace_id\":\"AdA5VuU0WOIH07sh-suDaI-\"}}"
     },
     {
       "handle": "@racketmn",
@@ -224,7 +224,7 @@
       "category": "General Minnesota News",
       "profile_url": "https://www.instagram.com/racketmn/",
       "status": "unavailable",
-      "error": "Meta API 401 for @racketmn: {\"error\":{\"message\":\"Error validating access token: The session is invalid because the user logged out.\",\"code\":190,\"type\":\"OAuthException\",\"error_subcode\":467,\"fbtrace_id\":\"An3tpsPeZmWnobr4SmresWI\"}}"
+      "error": "Meta API 401 for @racketmn: {\"error\":{\"message\":\"Error validating access token: The session is invalid because the user logged out.\",\"code\":190,\"type\":\"OAuthException\",\"error_subcode\":467,\"fbtrace_id\":\"A3OuTJzxByY87YYr-tbHdl0\"}}"
     },
     {
       "handle": "@mnmo_mag",
@@ -232,7 +232,7 @@
       "category": "General Minnesota Sports & News",
       "profile_url": "https://www.instagram.com/mnmo_mag/",
       "status": "unavailable",
-      "error": "Meta API 401 for @mnmo_mag: {\"error\":{\"message\":\"Error validating access token: The session is invalid because the user logged out.\",\"code\":190,\"type\":\"OAuthException\",\"error_subcode\":467,\"fbtrace_id\":\"AxWDGlFcOK2VOQiq-A0Uj65\"}}"
+      "error": "Meta API 401 for @mnmo_mag: {\"error\":{\"message\":\"Error validating access token: The session is invalid because the user logged out.\",\"code\":190,\"type\":\"OAuthException\",\"error_subcode\":467,\"fbtrace_id\":\"AYBntzfanL-9FPGy_JUymIJ\"}}"
     },
     {
       "handle": "@vikings",
@@ -240,7 +240,7 @@
       "category": "Vikings",
       "profile_url": "https://www.instagram.com/vikings/",
       "status": "unavailable",
-      "error": "Meta API 401 for @vikings: {\"error\":{\"message\":\"Error validating access token: The session is invalid because the user logged out.\",\"code\":190,\"type\":\"OAuthException\",\"error_subcode\":467,\"fbtrace_id\":\"AiQVCIojBi_efGeSYhWiECK\"}}"
+      "error": "Meta API 401 for @vikings: {\"error\":{\"message\":\"Error validating access token: The session is invalid because the user logged out.\",\"code\":190,\"type\":\"OAuthException\",\"error_subcode\":467,\"fbtrace_id\":\"AWvCAa-UpGaxbg68OsNU_RS\"}}"
     },
     {
       "handle": "@purpleinsider",
@@ -248,7 +248,7 @@
       "category": "Vikings",
       "profile_url": "https://www.instagram.com/purpleinsider/",
       "status": "unavailable",
-      "error": "Meta API 401 for @purpleinsider: {\"error\":{\"message\":\"Error validating access token: The session is invalid because the user logged out.\",\"code\":190,\"type\":\"OAuthException\",\"error_subcode\":467,\"fbtrace_id\":\"Az5rDKrsx7AbST7DsbFiG2q\"}}"
+      "error": "Meta API 401 for @purpleinsider: {\"error\":{\"message\":\"Error validating access token: The session is invalid because the user logged out.\",\"code\":190,\"type\":\"OAuthException\",\"error_subcode\":467,\"fbtrace_id\":\"AjZXycUqwOF9s5kMzXMd7rV\"}}"
     },
     {
       "handle": "@dailynorseman",
@@ -256,7 +256,7 @@
       "category": "Vikings",
       "profile_url": "https://www.instagram.com/dailynorseman/",
       "status": "unavailable",
-      "error": "Meta API 401 for @dailynorseman: {\"error\":{\"message\":\"Error validating access token: The session is invalid because the user logged out.\",\"code\":190,\"type\":\"OAuthException\",\"error_subcode\":467,\"fbtrace_id\":\"Aa6EyVDExrinRNg2_NGtXty\"}}"
+      "error": "Meta API 401 for @dailynorseman: {\"error\":{\"message\":\"Error validating access token: The session is invalid because the user logged out.\",\"code\":190,\"type\":\"OAuthException\",\"error_subcode\":467,\"fbtrace_id\":\"ANHbWpQlu1Qbye3ajGVU9bT\"}}"
     },
     {
       "handle": "@vikescentral",
@@ -264,7 +264,7 @@
       "category": "Vikings",
       "profile_url": "https://www.instagram.com/vikescentral/",
       "status": "unavailable",
-      "error": "Meta API 401 for @vikescentral: {\"error\":{\"message\":\"Error validating access token: The session is invalid because the user logged out.\",\"code\":190,\"type\":\"OAuthException\",\"error_subcode\":467,\"fbtrace_id\":\"AhFu1BLCPcmn51t3HdqB6IH\"}}"
+      "error": "Meta API 401 for @vikescentral: {\"error\":{\"message\":\"Error validating access token: The session is invalid because the user logged out.\",\"code\":190,\"type\":\"OAuthException\",\"error_subcode\":467,\"fbtrace_id\":\"APIqADIlkPDj2J5av9XQFj7\"}}"
     },
     {
       "handle": "@vikings_territory",
@@ -272,7 +272,7 @@
       "category": "Vikings",
       "profile_url": "https://www.instagram.com/vikings_territory/",
       "status": "unavailable",
-      "error": "Meta API 401 for @vikings_territory: {\"error\":{\"message\":\"Error validating access token: The session is invalid because the user logged out.\",\"code\":190,\"type\":\"OAuthException\",\"error_subcode\":467,\"fbtrace_id\":\"ASo-Bren3N5kSaHtq97Qw4d\"}}"
+      "error": "Meta API 401 for @vikings_territory: {\"error\":{\"message\":\"Error validating access token: The session is invalid because the user logged out.\",\"code\":190,\"type\":\"OAuthException\",\"error_subcode\":467,\"fbtrace_id\":\"Awpau8aniPHGC8NoLzYPxkz\"}}"
     },
     {
       "handle": "@vikesverified",
@@ -280,7 +280,7 @@
       "category": "Vikings",
       "profile_url": "https://www.instagram.com/vikesverified/",
       "status": "unavailable",
-      "error": "Meta API 401 for @vikesverified: {\"error\":{\"message\":\"Error validating access token: The session is invalid because the user logged out.\",\"code\":190,\"type\":\"OAuthException\",\"error_subcode\":467,\"fbtrace_id\":\"AqvFAOfLGLKfmpKhDdn-Evw\"}}"
+      "error": "Meta API 401 for @vikesverified: {\"error\":{\"message\":\"Error validating access token: The session is invalid because the user logged out.\",\"code\":190,\"type\":\"OAuthException\",\"error_subcode\":467,\"fbtrace_id\":\"ATHQQqaaG7Nfd4EnM5L9RSi\"}}"
     },
     {
       "handle": "@mnwild",
@@ -288,7 +288,7 @@
       "category": "Wild",
       "profile_url": "https://www.instagram.com/mnwild/",
       "status": "unavailable",
-      "error": "Meta API 401 for @mnwild: {\"error\":{\"message\":\"Error validating access token: The session is invalid because the user logged out.\",\"code\":190,\"type\":\"OAuthException\",\"error_subcode\":467,\"fbtrace_id\":\"A-12JT8quA0wCQjZpd_ZLxg\"}}"
+      "error": "Meta API 401 for @mnwild: {\"error\":{\"message\":\"Error validating access token: The session is invalid because the user logged out.\",\"code\":190,\"type\":\"OAuthException\",\"error_subcode\":467,\"fbtrace_id\":\"AJL32L8WPnyzmDyIz_6RqtV\"}}"
     },
     {
       "handle": "@hockeywilderness",
@@ -296,7 +296,7 @@
       "category": "Wild",
       "profile_url": "https://www.instagram.com/hockeywilderness/",
       "status": "unavailable",
-      "error": "Meta API 401 for @hockeywilderness: {\"error\":{\"message\":\"Error validating access token: The session is invalid because the user logged out.\",\"code\":190,\"type\":\"OAuthException\",\"error_subcode\":467,\"fbtrace_id\":\"AQQoxLGHQVBnLSbiFfKCjV7\"}}"
+      "error": "Meta API 401 for @hockeywilderness: {\"error\":{\"message\":\"Error validating access token: The session is invalid because the user logged out.\",\"code\":190,\"type\":\"OAuthException\",\"error_subcode\":467,\"fbtrace_id\":\"AEZdAmxt1h3Csc1KEZeDly4\"}}"
     },
     {
       "handle": "@wildon7th",
@@ -304,7 +304,7 @@
       "category": "Wild",
       "profile_url": "https://www.instagram.com/wildon7th/",
       "status": "unavailable",
-      "error": "Meta API 401 for @wildon7th: {\"error\":{\"message\":\"Error validating access token: The session is invalid because the user logged out.\",\"code\":190,\"type\":\"OAuthException\",\"error_subcode\":467,\"fbtrace_id\":\"A9o43AKT5a9oDLP7jrD0pCS\"}}"
+      "error": "Meta API 401 for @wildon7th: {\"error\":{\"message\":\"Error validating access token: The session is invalid because the user logged out.\",\"code\":190,\"type\":\"OAuthException\",\"error_subcode\":467,\"fbtrace_id\":\"AFjrWCwzb2wVavcOz76FGoq\"}}"
     },
     {
       "handle": "@bleacherreport",
@@ -312,7 +312,7 @@
       "category": "General Sports",
       "profile_url": "https://www.instagram.com/bleacherreport/",
       "status": "unavailable",
-      "error": "Meta API 401 for @bleacherreport: {\"error\":{\"message\":\"Error validating access token: The session is invalid because the user logged out.\",\"code\":190,\"type\":\"OAuthException\",\"error_subcode\":467,\"fbtrace_id\":\"AblfSF_PieSdnVoPAHanF5A\"}}"
+      "error": "Meta API 401 for @bleacherreport: {\"error\":{\"message\":\"Error validating access token: The session is invalid because the user logged out.\",\"code\":190,\"type\":\"OAuthException\",\"error_subcode\":467,\"fbtrace_id\":\"A9ktBPzOIgtc4DwCqnSe_Y4\"}}"
     },
     {
       "handle": "@houseofhighlights",
@@ -320,7 +320,7 @@
       "category": "General Sports",
       "profile_url": "https://www.instagram.com/houseofhighlights/",
       "status": "unavailable",
-      "error": "Meta API 401 for @houseofhighlights: {\"error\":{\"message\":\"Error validating access token: The session is invalid because the user logged out.\",\"code\":190,\"type\":\"OAuthException\",\"error_subcode\":467,\"fbtrace_id\":\"Aw7oJYcydMGwfnEcGDKxpDC\"}}"
+      "error": "Meta API 401 for @houseofhighlights: {\"error\":{\"message\":\"Error validating access token: The session is invalid because the user logged out.\",\"code\":190,\"type\":\"OAuthException\",\"error_subcode\":467,\"fbtrace_id\":\"AEE18gzMmyR3Bxc-RMmfHWL\"}}"
     },
     {
       "handle": "@espn",
@@ -328,7 +328,7 @@
       "category": "General Sports",
       "profile_url": "https://www.instagram.com/espn/",
       "status": "unavailable",
-      "error": "Meta API 401 for @espn: {\"error\":{\"message\":\"Error validating access token: The session is invalid because the user logged out.\",\"code\":190,\"type\":\"OAuthException\",\"error_subcode\":467,\"fbtrace_id\":\"AYFMA-srAPif5xIBKr_IsGW\"}}"
+      "error": "Meta API 401 for @espn: {\"error\":{\"message\":\"Error validating access token: The session is invalid because the user logged out.\",\"code\":190,\"type\":\"OAuthException\",\"error_subcode\":467,\"fbtrace_id\":\"A75hxAchi_yqM9ZTlqqYnhM\"}}"
     },
     {
       "handle": "@overtime",
@@ -336,7 +336,7 @@
       "category": "General Sports",
       "profile_url": "https://www.instagram.com/overtime/",
       "status": "unavailable",
-      "error": "Meta API 401 for @overtime: {\"error\":{\"message\":\"Error validating access token: The session is invalid because the user logged out.\",\"code\":190,\"type\":\"OAuthException\",\"error_subcode\":467,\"fbtrace_id\":\"AYxe5cPyqsWDXaR_K63wl1w\"}}"
+      "error": "Meta API 401 for @overtime: {\"error\":{\"message\":\"Error validating access token: The session is invalid because the user logged out.\",\"code\":190,\"type\":\"OAuthException\",\"error_subcode\":467,\"fbtrace_id\":\"A6nk_9T0GkuRCHKKrgX_D-z\"}}"
     },
     {
       "handle": "@jomboymedia",
@@ -344,7 +344,7 @@
       "category": "General Sports",
       "profile_url": "https://www.instagram.com/jomboymedia/",
       "status": "unavailable",
-      "error": "Meta API 401 for @jomboymedia: {\"error\":{\"message\":\"Error validating access token: The session is invalid because the user logged out.\",\"code\":190,\"type\":\"OAuthException\",\"error_subcode\":467,\"fbtrace_id\":\"Ah97rhENj8bOZmGsLC5_zIf\"}}"
+      "error": "Meta API 401 for @jomboymedia: {\"error\":{\"message\":\"Error validating access token: The session is invalid because the user logged out.\",\"code\":190,\"type\":\"OAuthException\",\"error_subcode\":467,\"fbtrace_id\":\"A1IehFyvFTvqMHraczsZ_Qy\"}}"
     }
   ],
   "posts": [],
