@@ -28,13 +28,13 @@ This contract is implemented under `/v1/crm/*` in the Sales Command Center Worke
 | `GET /v1/crm/prospects?q=&limit=` | `prospects:read` | Search existing prospect research records, including company, fit, and campaign-opportunity text. |
 | `POST /v1/crm/prospects` | `prospects:write` | Create one prospect research record linked to an existing canonical company. A record for that company must not already exist. |
 | `PATCH /v1/crm/prospects/{id}` | `prospects:write` | Update prospect research fields; source URLs must use HTTPS. |
-| `POST /v1/crm/prospects/{id}/promote` | `prospects:write` + `opportunities:write` | Create a New-stage lead in the existing `sales_records` model, preserve the canonical company/contact/history link, and copy research provenance. Duplicate leads are rejected. |
+| `POST /v1/crm/prospects/{id}/promote` | `prospects:write` + `opportunities:write` | Create a Contacted-stage lead in the existing `sales_records` model, preserve the canonical company/contact/history link, and copy research provenance. Duplicate leads are rejected. |
 | `POST /v1/crm/research-notes` | `research:write` | Save a CRM activity note and optional HTTPS source with confidence. |
 | `GET /v1/crm/communications?company_id={id}` | `communications:read` | Read Gmail communication metadata/snippets and existing Resend outreach records for a company. |
 | `GET /v1/crm/communications?contact_id={id}` | `communications:read` | Read history for an individual contact. |
 | `GET /v1/crm/opportunities` | `opportunities:read` | List lead records as opportunities. |
 | `GET /v1/crm/opportunities/{id}` | `opportunities:read` | Read one existing lead/opportunity. |
-| `PATCH /v1/crm/opportunities/{id}` | `opportunities:write` | Update stage, value, probability, follow-up date, status, or notes. Allowed stages remain the existing `New`, `Contacted`, `Proposal Sent`, and `Closed`. |
+| `PATCH /v1/crm/opportunities/{id}` | `opportunities:write` | Update stage, value, probability, follow-up date, status, or notes. Allowed stages remain the existing `Contacted`, `In Discussion`, `Proposal Sent`, and `Closed`. |
 | `GET /v1/crm/follow-up-tasks?status=` | `tasks:read` | List open, completed, or canceled tasks. |
 | `POST /v1/crm/follow-up-tasks` | `tasks:write` | Create a manual task, optionally linked to a contact. |
 | `PATCH /v1/crm/follow-up-tasks/{id}` | `tasks:write` | Reschedule, assign, complete, reopen, or cancel a task. |

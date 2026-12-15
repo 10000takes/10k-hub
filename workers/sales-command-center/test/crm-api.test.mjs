@@ -55,6 +55,7 @@ beforeEach(() => {
     JSON.stringify({ company_name: 'Northland Ford', stage: 'Contacted', estimated_total_value: 5000 }), now, now);
   db.exec(readFileSync(join(here, 'migrations', '0005_crm_integration_foundation.sql'), 'utf8'));
   db.exec(readFileSync(join(here, 'migrations', '0006_gmail_internal_metadata_sync.sql'), 'utf8'));
+  db.exec(readFileSync(join(here, 'migrations', '0009_in_discussion_pipeline.sql'), 'utf8'));
   env = { DB: new LocalD1(db), SALES_JACK_TOKEN: 'jack-test-token-with-at-least-thirty-two-characters', SALES_CODY_TOKEN: 'cody-test-token-with-at-least-thirty-two-characters', PUBLIC_READ_ORIGIN: 'https://10000takes.github.io' };
   companyOne = db.prepare("SELECT company_id FROM sales_record_companies WHERE record_id='company-one'").get().company_id;
   companyTwo = db.prepare("SELECT company_id FROM sales_record_companies WHERE record_id='company-two'").get().company_id;
@@ -89,6 +90,31 @@ test('migration backfills existing contacts, aliases and company links without c
   db.exec(readFileSync(join(here, 'migrations', '0005_crm_integration_foundation.sql'), 'utf8'));
   assert.equal(db.prepare('SELECT COUNT(*) AS n FROM sales_contacts').get().n, 2);
   assert.equal(db.prepare('SELECT COUNT(*) AS n FROM sales_contact_emails').get().n, 2);
+});
+
+test('discussion migration moves replied leads and promotes replied prospects once', () => {
+  const now = '2026-12-15T16:00:00Z';
+  db.prepare(`INSERT INTO sales_companies (id,name,normalized_name,website,industry,created_at,updated_at)
+    VALUES ('replied-company','Replied Brand','replied brand','https://replied.example','Food',?,?)`).run(now,now);
+  db.prepare(`INSERT INTO sales_records (id,entity_type,name,stage,industry,status,data_json,created_at,updated_at)
+    VALUES ('replied-prospect','prospect','Replied Brand','','Food','open','{"source_name":"Original research"}',?,?)`).run(now,now);
+  db.prepare(`INSERT INTO sales_record_companies (record_id,company_id,created_at)
+    VALUES ('replied-prospect','replied-company',?)`).run(now);
+  db.prepare(`INSERT INTO sales_communications
+    (id,provider,gmail_message_id,gmail_thread_id,company_id,direction,occurred_at,synced_at)
+    VALUES ('replied-send','gmail','replied-send','replied-thread','replied-company','sent','2026-12-07T16:00:00Z',?)`).run(now);
+  db.prepare(`INSERT INTO sales_communications
+    (id,provider,gmail_message_id,gmail_thread_id,company_id,direction,occurred_at,synced_at)
+    VALUES ('replied-receive','gmail','replied-receive','replied-thread','replied-company','received','2026-12-08T16:00:00Z',?)`).run(now);
+  db.prepare(`INSERT INTO sales_communications
+    (id,provider,gmail_message_id,gmail_thread_id,company_id,direction,occurred_at,synced_at)
+    VALUES ('replied-later-send','gmail','replied-later-send','replied-thread','replied-company','sent','2026-12-14T16:00:00Z',?)`).run(now);
+  db.exec(readFileSync(join(here, 'migrations', '0009_in_discussion_pipeline.sql'), 'utf8'));
+  db.exec(readFileSync(join(here, 'migrations', '0009_in_discussion_pipeline.sql'), 'utf8'));
+  const lead = db.prepare("SELECT stage,data_json FROM sales_records WHERE id='reply-lead:replied-prospect'").get();
+  assert.equal(lead.stage,'In Discussion');
+  assert.equal(JSON.parse(lead.data_json).source_name,'Original research');
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM sales_records WHERE entity_type='lead' AND name='Replied Brand'").get().n,1);
 });
 
 test('CRM API rejects missing auth and enforces per-key scopes', async () => {
@@ -193,7 +219,7 @@ test('prospect promotion preserves canonical contacts, research provenance, and 
     .run(company.data.id, contact1.data.id);
   const promoted = await call(`/v1/crm/prospects/${prospect.data.id}/promote`, { method: 'POST', key: 'promote-lead-001', body: {} });
   assert.equal(promoted.response.status, 201);
-  assert.equal(promoted.data.stage, 'New');
+  assert.equal(promoted.data.stage, 'Contacted');
   const lead = db.prepare("SELECT * FROM sales_records WHERE id=? AND entity_type='lead'").get(promoted.data.id);
   const leadData = JSON.parse(lead.data_json);
   assert.equal(leadData.fit_reason, 'Synthetic fit evidence');
@@ -267,7 +293,7 @@ test('synthetic partnership lifecycle covers writes, deduplication, notes, and l
   assert.equal(noteList.data.notes.some((item) => item.id === standaloneNote.data.id), true);
   const promoted = await call(`/v1/crm/prospects/${prospect.data.id}/promote`, { method: 'POST', key: 'synthetic-lifecycle-promote', body: {} });
   assert.equal(promoted.response.status, 201);
-  assert.equal(promoted.data.stage, 'New');
+  assert.equal(promoted.data.stage, 'Contacted');
   const promotionDuplicate = await call(`/v1/crm/prospects/${prospect.data.id}/promote`, { method: 'POST', key: 'synthetic-lifecycle-promote-again', body: {} });
   assert.equal(promotionDuplicate.response.status, 409);
   assert.equal(promotionDuplicate.data.id, promoted.data.id);
@@ -357,7 +383,7 @@ test('pipeline records expose confirmed Gmail sends for saved prospects and thei
   const lead = await findRecord(promoted.data.id);
   assert.equal(lead.gmail_last_sent_at, sendDate);
   assert.equal(lead.gmail_last_sent_recipients, saved.gmail_last_sent_recipients);
-  assert.equal(lead.stage, 'New');
+  assert.equal(lead.stage, 'Contacted');
 });
 
 test('dashboard pipeline returns thread replies, primary contacts and open due dates, and reuses audited writes', async () => {
