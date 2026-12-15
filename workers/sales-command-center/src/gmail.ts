@@ -36,6 +36,7 @@ const followUpDraftsEnabled = (env: GmailEnv): boolean => env.GMAIL_FOLLOWUP_DRA
 const requestedGmailScopes = (env: GmailEnv): string[] => followUpDraftsEnabled(env) ? [GMAIL_SCOPE, GMAIL_DRAFT_SCOPE] : [GMAIL_SCOPE];
 interface GmailActor { id: string; display_name: string; role: string; legacy: boolean }
 interface GmailMessage { id: string; threadId?: string; labelIds?: string[]; internalDate?: string; payload?: { headers?: Array<{ name: string; value: string }> } }
+const METADATA_HEADERS = ["From", "To", "Cc", "Subject", "Date", "Message-ID", "In-Reply-To", "References", "Auto-Submitted", "X-Failed-Recipients", "Content-Type"];
 
 const json = (data: unknown, status = 200, headers: HeadersInit = {}): Response => {
   const merged = new Headers({ "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" });
@@ -161,7 +162,7 @@ async function googleMessageBatch(accessToken: string, messageIds: string[]): Pr
   const body = messageIds.map((messageId, index) => {
     const url = new URL(`${GMAIL_API}/messages/${encodeURIComponent(messageId)}`);
     url.searchParams.set("format", "metadata");
-    for (const name of ["From", "To", "Cc", "Subject", "Date", "Message-ID", "In-Reply-To", "References"]) url.searchParams.append("metadataHeaders", name);
+    for (const name of METADATA_HEADERS) url.searchParams.append("metadataHeaders", name);
     return `--${boundary}\r\nContent-Type: application/http\r\nContent-ID: <item-${index}@10ktakesmn.com>\r\n\r\nGET ${url.pathname}${url.search} HTTP/1.1\r\n\r\n`;
   }).join("") + `--${boundary}--\r\n`;
   const response = await fetch(GMAIL_BATCH_API, {
@@ -230,6 +231,17 @@ function getHeaders(message: GmailMessage): Map<string, string> {
   const headers = new Map<string, string>();
   for (const header of message.payload?.headers ?? []) headers.set(header.name.toLowerCase(), header.value);
   return headers;
+}
+
+function isDeliveryFailure(headers: Map<string, string>): boolean {
+  const from = headers.get("from")?.toLowerCase() ?? "";
+  const subject = headers.get("subject")?.toLowerCase().trim() ?? "";
+  const contentType = headers.get("content-type")?.toLowerCase() ?? "";
+  if (headers.has("x-failed-recipients") || /report-type\s*=\s*"?delivery-status/.test(contentType)) return true;
+  const failureSubject = /^(undeliverable:|delivery status notification.*failure|delivery has failed|mail delivery failed|returned mail:|failure notice:)/.test(subject);
+  const automated = /(?:postmaster|mailer-daemon|mail-daemon)@/.test(from)
+    || (headers.has("auto-submitted") && headers.get("auto-submitted")?.toLowerCase() !== "no");
+  return failureSubject && automated;
 }
 
 function addressEmails(value: string): string[] {
@@ -302,7 +314,7 @@ async function inheritThreadLink(env: GmailEnv, threadId: string): Promise<{ con
 
 async function matchedReplyAt(env: GmailEnv, companyId: string, threadId?: string): Promise<string | null> {
   const replies = await env.DB.prepare(`SELECT reply.occurred_at FROM sales_communications reply
-    WHERE reply.provider='gmail' AND reply.company_id=? AND reply.direction='received' AND reply.deleted_at IS NULL
+    WHERE reply.provider='gmail' AND reply.company_id=? AND reply.direction='received' AND reply.message_kind='message' AND reply.deleted_at IS NULL
       AND (?='' OR reply.gmail_thread_id=?)
       AND EXISTS (SELECT 1 FROM sales_communications sent
         WHERE sent.provider='gmail' AND sent.company_id=reply.company_id
@@ -360,12 +372,23 @@ async function advanceLeadForReply(env: GmailEnv, companyId: string, replyAt: st
   await audit(env, "gmail_sync", "gmail_reply_promoted_prospect", { company_id: companyId, prospect_id: prospect.id, lead_id: leadId, reply_at: replyAt });
 }
 
+async function createDeliveryFailureTask(env: GmailEnv, companyId: string, recordId: string | null, communicationId: string, messageId: string): Promise<void> {
+  const now = new Date().toISOString();
+  const key = `gmail-delivery-failure:${messageId}`;
+  await env.DB.prepare(`INSERT OR IGNORE INTO sales_follow_up_tasks
+    (id,company_id,record_id,contact_id,source_communication_id,task_type,title,notes,assigned_to,due_at,status,generated_by,dedupe_key,created_by,created_at,updated_at)
+    VALUES (?,?,?,NULL,?,'delivery_failure','Correct failed email address',
+      'Delivery failed. Verify the recipient address and find a valid contact before retrying. Review the notice in Gmail; do not resend to the failed address.',
+      '',?,'open','gmail_sync',?,'gmail_sync',?,?)`)
+    .bind(key, companyId, recordId, communicationId, chicagoDay(new Date()), key, now, now).run();
+}
+
 async function syncOneMessage(env: GmailEnv, accessToken: string, messageId: string, fetchedMessage?: GmailMessage | null): Promise<{ matched: boolean; direction?: string; deleted?: boolean }> {
   let message: GmailMessage | null;
   if (fetchedMessage === undefined) {
     const url = new URL(`${GMAIL_API}/messages/${encodeURIComponent(messageId)}`);
     url.searchParams.set("format", "metadata");
-    for (const name of ["From", "To", "Cc", "Subject", "Date", "Message-ID", "In-Reply-To", "References"]) url.searchParams.append("metadataHeaders", name);
+    for (const name of METADATA_HEADERS) url.searchParams.append("metadataHeaders", name);
     try { message = await googleRequest<GmailMessage>(accessToken, url); }
     catch (error) {
       if ((error as Error & { status?: number }).status !== 404) throw error;
@@ -381,6 +404,7 @@ async function syncOneMessage(env: GmailEnv, accessToken: string, messageId: str
   const labels = [...new Set(message.labelIds ?? [])];
   const isDraft = labels.includes("DRAFT");
   const direction = isDraft ? "draft" : labels.includes("SENT") || fromEmails.includes(mailbox) ? "sent" : "received";
+  const messageKind = direction === "received" && isDeliveryFailure(headers) ? "delivery_failure" : "message";
   const externalEmails = direction === "received" ? fromEmails.filter((email) => email !== mailbox) : [...toEmails, ...ccEmails].filter((email) => email !== mailbox);
   let link = await findLink(env, externalEmails);
   if (!link.contactId && !link.companyId && message.threadId) link = await inheritThreadLink(env, message.threadId);
@@ -391,16 +415,21 @@ async function syncOneMessage(env: GmailEnv, accessToken: string, messageId: str
   const date = isoDate(message, headers.get("date") ?? "");
   const id = `gmail:${message.id}`;
   const now = new Date().toISOString();
-  await env.DB.prepare(`INSERT INTO sales_communications (id,provider,gmail_message_id,gmail_thread_id,company_id,record_id,contact_id,direction,from_email,to_emails_json,cc_emails_json,subject,snippet,body_ciphertext,body_nonce,occurred_at,synced_at,gmail_label_ids_json,deleted_at)
-    VALUES (?,'gmail',?,?,?,?,?,?,?,?,?,?, '', '', '', ?,?,?,NULL)
-    ON CONFLICT(provider,gmail_message_id) DO UPDATE SET gmail_thread_id=excluded.gmail_thread_id,company_id=COALESCE(excluded.company_id,sales_communications.company_id),record_id=COALESCE(excluded.record_id,sales_communications.record_id),contact_id=COALESCE(excluded.contact_id,sales_communications.contact_id),direction=excluded.direction,from_email=excluded.from_email,to_emails_json=excluded.to_emails_json,cc_emails_json=excluded.cc_emails_json,subject=excluded.subject,occurred_at=excluded.occurred_at,synced_at=excluded.synced_at,gmail_label_ids_json=excluded.gmail_label_ids_json,deleted_at=NULL`)
-    .bind(id, message.id, threadId, link.companyId, link.recordId, link.contactId, direction, fromEmails[0] ?? "", JSON.stringify(toEmails), JSON.stringify(ccEmails), (headers.get("subject") ?? "").slice(0, 500), date, now, JSON.stringify(labels)).run();
+  await env.DB.prepare(`INSERT INTO sales_communications (id,provider,gmail_message_id,gmail_thread_id,company_id,record_id,contact_id,direction,message_kind,from_email,to_emails_json,cc_emails_json,subject,snippet,body_ciphertext,body_nonce,occurred_at,synced_at,gmail_label_ids_json,deleted_at)
+    VALUES (?,'gmail',?,?,?,?,?,?,?,?,?,?,?, '', '', '', ?,?,?,NULL)
+    ON CONFLICT(provider,gmail_message_id) DO UPDATE SET gmail_thread_id=excluded.gmail_thread_id,company_id=COALESCE(excluded.company_id,sales_communications.company_id),record_id=COALESCE(excluded.record_id,sales_communications.record_id),contact_id=COALESCE(excluded.contact_id,sales_communications.contact_id),direction=excluded.direction,message_kind=excluded.message_kind,from_email=excluded.from_email,to_emails_json=excluded.to_emails_json,cc_emails_json=excluded.cc_emails_json,subject=excluded.subject,occurred_at=excluded.occurred_at,synced_at=excluded.synced_at,gmail_label_ids_json=excluded.gmail_label_ids_json,deleted_at=NULL`)
+    .bind(id, message.id, threadId, link.companyId, link.recordId, link.contactId, direction, messageKind, fromEmails[0] ?? "", JSON.stringify(toEmails), JSON.stringify(ccEmails), (headers.get("subject") ?? "").slice(0, 500), date, now, JSON.stringify(labels)).run();
+
+  if (messageKind === "delivery_failure" && link.companyId) {
+    await createDeliveryFailureTask(env, link.companyId, link.recordId, id, message.id);
+    return { matched: true, direction, deleted: false };
+  }
 
   if (direction === "received" && message.threadId && link.companyId) {
     const replyAt = await matchedReplyAt(env, link.companyId, message.threadId);
     if (replyAt) {
       await env.DB.prepare(`UPDATE sales_follow_up_tasks SET status='cancelled',cancelled_at=?,updated_at=?
-        WHERE status='open' AND generated_by='gmail_sync' AND company_id=?`)
+        WHERE status='open' AND generated_by='gmail_sync' AND task_type='follow_up' AND company_id=?`)
         .bind(now, now, link.companyId).run();
       await advanceLeadForReply(env, link.companyId, replyAt);
     }
@@ -409,7 +438,7 @@ async function syncOneMessage(env: GmailEnv, accessToken: string, messageId: str
     const replyAt = await matchedReplyAt(env, link.companyId);
     if (replyAt) {
       await env.DB.prepare(`UPDATE sales_follow_up_tasks SET status='cancelled',cancelled_at=?,updated_at=?
-        WHERE status='open' AND generated_by='gmail_sync' AND company_id=?`)
+        WHERE status='open' AND generated_by='gmail_sync' AND task_type='follow_up' AND company_id=?`)
         .bind(now, now, link.companyId).run();
       await advanceLeadForReply(env, link.companyId, replyAt);
       return { matched: true, direction, deleted: false };
@@ -592,7 +621,7 @@ export async function handleGmailRoute(request: Request, env: GmailEnv, url: URL
       if (!recordId) return fail("record_id is required.");
       const record = await env.DB.prepare("SELECT id FROM sales_records WHERE id=? AND entity_type IN ('lead','prospect','client')").bind(recordId).all<Record<string, unknown>>();
       if (!record.results?.length) return fail("CRM record not found.", 404);
-      const rows = await env.DB.prepare(`SELECT c.id,c.provider,c.gmail_message_id AS message_id,c.gmail_thread_id AS thread_id,c.gmail_draft_id AS draft_id,c.direction,c.from_email,c.to_emails_json,c.cc_emails_json,c.subject,c.snippet,c.occurred_at
+      const rows = await env.DB.prepare(`SELECT c.id,c.provider,c.gmail_message_id AS message_id,c.gmail_thread_id AS thread_id,c.gmail_draft_id AS draft_id,c.direction,c.message_kind,c.from_email,c.to_emails_json,c.cc_emails_json,c.subject,c.snippet,c.occurred_at
         FROM sales_communications c JOIN sales_records r ON r.id=?
         LEFT JOIN sales_record_companies rc ON rc.record_id=r.id
         LEFT JOIN sales_companies legacy_company
@@ -608,7 +637,7 @@ export async function handleGmailRoute(request: Request, env: GmailEnv, url: URL
       const communications = [...(rows.results ?? []), ...(resend.results ?? [])].sort((a, b) => String(b.occurred_at).localeCompare(String(a.occurred_at))).slice(0, 100);
       const next = await env.DB.prepare("SELECT MIN(due_at) AS due_at FROM sales_follow_up_tasks WHERE record_id=? AND status='open'").bind(recordId).all<Record<string, unknown>>();
       const lastContacted = communications.find((item) => item.direction === "sent")?.occurred_at ?? null;
-      const lastReply = communications.find((item) => item.provider === "gmail" && item.direction === "received")?.occurred_at ?? null;
+      const lastReply = communications.find((item) => item.provider === "gmail" && item.direction === "received" && item.message_kind !== "delivery_failure")?.occurred_at ?? null;
       return json({ communications, last_contacted_at: lastContacted, last_reply_at: lastReply, next_follow_up_at: next.results?.[0]?.due_at ?? null, note: "Gmail sent, replies, and draft labels come from Gmail metadata. Resend history remains separate." }, 200, headers);
     }
     if (request.method === "POST" && path === "/v1/sales/gmail/connect") {
@@ -762,7 +791,7 @@ export async function scheduledFollowUpDrafts(env: GmailEnv): Promise<void> {
         AND later.deleted_at IS NULL AND later.company_id=c.company_id AND later.occurred_at>c.occurred_at
         AND later.direction IN ('sent','received','draft'))
       AND NOT EXISTS (SELECT 1 FROM sales_communications reply WHERE reply.provider='gmail'
-        AND reply.company_id=c.company_id AND reply.direction='received' AND reply.deleted_at IS NULL
+        AND reply.company_id=c.company_id AND reply.direction='received' AND reply.message_kind='message' AND reply.deleted_at IS NULL
         AND EXISTS (SELECT 1 FROM sales_communications sent WHERE sent.provider='gmail'
           AND sent.company_id=reply.company_id AND sent.gmail_thread_id=reply.gmail_thread_id
           AND sent.direction='sent' AND sent.deleted_at IS NULL AND sent.occurred_at<=reply.occurred_at))

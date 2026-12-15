@@ -56,6 +56,7 @@ beforeEach(() => {
   db.exec(readFileSync(join(here, 'migrations', '0005_crm_integration_foundation.sql'), 'utf8'));
   db.exec(readFileSync(join(here, 'migrations', '0006_gmail_internal_metadata_sync.sql'), 'utf8'));
   db.exec(readFileSync(join(here, 'migrations', '0009_in_discussion_pipeline.sql'), 'utf8'));
+  db.exec(readFileSync(join(here, 'migrations', '0010_gmail_delivery_failures.sql'), 'utf8'));
   env = { DB: new LocalD1(db), SALES_JACK_TOKEN: 'jack-test-token-with-at-least-thirty-two-characters', SALES_CODY_TOKEN: 'cody-test-token-with-at-least-thirty-two-characters', PUBLIC_READ_ORIGIN: 'https://10000takes.github.io' };
   companyOne = db.prepare("SELECT company_id FROM sales_record_companies WHERE record_id='company-one'").get().company_id;
   companyTwo = db.prepare("SELECT company_id FROM sales_record_companies WHERE record_id='company-two'").get().company_id;
@@ -126,6 +127,31 @@ test('CRM API rejects missing auth and enforces per-key scopes', async () => {
   assert.ok(allowed.data.contacts.length >= 1);
   const denied = await call('/v1/crm/companies', { token: contactsOnly });
   assert.equal(denied.response.status, 403);
+});
+
+test('dashboard can log an outside-inbox conversation and create a manual follow-up task', async () => {
+  const communication = await call('/v1/sales/activities', { method:'POST', origin:'https://10000takes.github.io', body:{
+    record_id:'company-one',activity_type:'manual_text_received',
+    occurred_at:'2026-12-15',summary:'They texted with a revised contact.',
+  }});
+  assert.equal(communication.response.status,201);
+  const history = await call('/v1/sales/activities?record_id=lead-one', {origin:'https://10000takes.github.io'});
+  assert.equal(history.response.status,200);
+  assert.ok(history.data.activities.some(item=>item.activity_type==='manual_text_received'));
+  const companyHistory = await call('/v1/crm/communications?company_id='+encodeURIComponent(companyOne));
+  assert.equal(companyHistory.response.status,200);
+  assert.ok(companyHistory.data.communications.some(item=>item.provider==='manual' && item.channel==='manual_text_received'));
+  const task = await call('/v1/sales/follow-up-tasks', { method:'POST', origin:'https://10000takes.github.io', key:'manual-task-001',body:{
+    company_id:companyOne,record_id:'lead-one',title:'Text the new contact',
+    notes:'Confirm the best email address.',due_at:'2026-12-17',
+  }});
+  assert.equal(task.response.status,201,JSON.stringify(task.data));
+  assert.equal(db.prepare("SELECT generated_by FROM sales_follow_up_tasks WHERE id=?").get(task.data.id).generated_by,'manual');
+  const records = await call('/v1/sales/records?type=lead', {origin:'https://10000takes.github.io'});
+  assert.equal(records.response.status,200);
+  const lead = records.data.records.find(record=>record.id==='lead-one');
+  assert.equal(lead.manual_last_contact_at,'2026-12-15T12:00:00Z');
+  assert.ok(JSON.parse(lead.pipeline_tasks).some(item=>item.title==='Text the new contact'));
 });
 
 test('contact writes are idempotent and allow separate people at one company', async () => {

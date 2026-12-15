@@ -44,7 +44,7 @@ beforeEach(() => {
   db.prepare(`INSERT INTO sales_records (id,entity_type,name,stage,industry,status,monthly_revenue,total_value,probability,next_follow_up,contract_end,last_contact,data_json,created_at,updated_at)
     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run('lead', 'lead', 'Northland Ford', 'Contacted', 'Automotive', 'open', 0, 5000, 20, null, null, null,
       JSON.stringify({ primary_contact: 'Jorgen Karlsrud', contact_email: 'jorgen.karlsrud@example.com' }), now, now);
-  for (const migration of ['0005_crm_integration_foundation.sql', '0006_gmail_internal_metadata_sync.sql', '0007_monthly_deliverable_plans.sql', '0008_gmail_follow_up_drafts.sql', '0009_in_discussion_pipeline.sql']) {
+  for (const migration of ['0005_crm_integration_foundation.sql', '0006_gmail_internal_metadata_sync.sql', '0007_monthly_deliverable_plans.sql', '0008_gmail_follow_up_drafts.sql', '0009_in_discussion_pipeline.sql', '0010_gmail_delivery_failures.sql']) {
     db.exec(readFileSync(join(here, 'migrations', migration), 'utf8'));
   }
   env = {
@@ -250,7 +250,7 @@ test('sync stores header metadata only, records drafts, deduplicates messages an
     }
     if (url.pathname.endsWith('/messages/sent-1') || url.pathname.endsWith('/messages/draft-1')) {
       assert.equal(url.searchParams.get('format'), 'metadata');
-      assert.deepEqual(url.searchParams.getAll('metadataHeaders'), ['From', 'To', 'Cc', 'Subject', 'Date', 'Message-ID', 'In-Reply-To', 'References']);
+      assert.deepEqual(url.searchParams.getAll('metadataHeaders'), ['From', 'To', 'Cc', 'Subject', 'Date', 'Message-ID', 'In-Reply-To', 'References', 'Auto-Submitted', 'X-Failed-Recipients', 'Content-Type']);
       metadataGetCount++;
       return Response.json(url.pathname.endsWith('/sent-1') ? outgoing : draft);
     }
@@ -366,6 +366,55 @@ test('a reply from a new employee promotes a prospect even when the reply syncs 
   assert.equal(lead.stage, 'In Discussion');
   assert.equal(JSON.parse(lead.data_json).source_name, 'Research');
   assert.equal(db.prepare("SELECT COUNT(*) AS n FROM sales_follow_up_tasks WHERE company_id='new-company' AND status='open'").get().n, 0);
+});
+
+test('delivery failure stays a notice, creates one address-correction task, and does not promote the prospect', async () => {
+  await connectMailbox();
+  const now = new Date().toISOString();
+  db.prepare(`INSERT INTO sales_companies (id,name,normalized_name,website,industry,created_at,updated_at)
+    VALUES ('bounce-company','Jostens','jostens','https://jostens.example','Retail',?,?)`).run(now,now);
+  db.prepare(`INSERT INTO sales_records (id,entity_type,name,stage,industry,status,data_json,created_at,updated_at)
+    VALUES ('bounce-prospect','prospect','Jostens','','Retail','open','{}',?,?)`).run(now,now);
+  db.prepare(`INSERT INTO sales_record_companies (record_id,company_id,created_at)
+    VALUES ('bounce-prospect','bounce-company',?)`).run(now);
+  const messages = {
+    'a-sent': { id:'a-sent',threadId:'bounce-thread',labelIds:['SENT'],internalDate:String(Date.parse('2026-12-03T21:17:00Z')),
+      payload:{headers:[{name:'From',value:'partnerships@10ktakesmn.com'},{name:'To',value:'amanda@jostens.example'},{name:'Subject',value:'Partnership opportunities'}]} },
+    'b-bounce': { id:'b-bounce',threadId:'bounce-thread',labelIds:['INBOX'],internalDate:String(Date.parse('2026-12-03T21:18:00Z')),
+      payload:{headers:[{name:'From',value:'postmaster@jostens.example'},{name:'To',value:'partnerships@10ktakesmn.com'},{name:'Subject',value:'Undeliverable: Partnership opportunities'},{name:'Auto-Submitted',value:'auto-generated'}]} },
+  };
+  globalThis.fetch = async function fetchMetadata(input, init={}) {
+    const url=new URL(String(input));
+    if (url.href==='https://oauth2.googleapis.com/token') return Response.json({access_token:'temporary-access-token'});
+    if (url.href==='https://www.googleapis.com/batch/gmail/v1') {
+      const boundary='bounce-test-boundary',parts=[];
+      for (const [index,path] of [...init.body.matchAll(/^GET (\S+) HTTP\/1\.1\r$/gm)].map(match=>match[1]).entries()) {
+        const response=await fetchMetadata(new URL(path,'https://gmail.googleapis.com'));
+        parts.push(`--${boundary}\r\nContent-Type: application/http\r\nContent-ID: <response-item-${index}@10ktakesmn.com>\r\n\r\nHTTP/1.1 ${response.status} OK\r\n\r\n${await response.text()}\r\n`);
+      }
+      return new Response(parts.join('')+`--${boundary}--\r\n`,{headers:{'Content-Type':`multipart/mixed; boundary=${boundary}`}});
+    }
+    if (url.pathname.endsWith('/messages')) return Response.json({messages:[{id:'a-sent'},{id:'b-bounce'}]});
+    if (url.pathname.endsWith('/history')) return Response.json({historyId:'101',history:[]});
+    const id=url.pathname.split('/').pop();
+    if (messages[id]) return Response.json(messages[id]);
+    throw new Error(`Unexpected request: ${url}`);
+  };
+  const response=await request('/v1/sales/gmail/sync',{method:'POST'});
+  assert.equal(response.status,200,await response.clone().text());
+  assert.equal(db.prepare("SELECT message_kind FROM sales_communications WHERE gmail_message_id='b-bounce'").get().message_kind,'delivery_failure');
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM sales_records WHERE entity_type='lead' AND name='Jostens'").get().n,0);
+  const task=db.prepare("SELECT task_type,title,status,source_communication_id FROM sales_follow_up_tasks WHERE company_id='bounce-company'").get();
+  assert.equal(task.task_type,'delivery_failure');
+  assert.equal(task.status,'open');
+  assert.equal(task.source_communication_id,'gmail:b-bounce');
+  const timeline=await request('/v1/sales/gmail/communications?record_id=bounce-prospect');
+  const data=await timeline.json();
+  assert.equal(data.last_reply_at,null);
+  assert.ok(data.communications.some(item=>item.message_kind==='delivery_failure'));
+  const second=await request('/v1/sales/gmail/sync',{method:'POST'});
+  assert.equal(second.status,200);
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM sales_follow_up_tasks WHERE company_id='bounce-company'").get().n,1);
 });
 
 test('Gmail OAuth callback refuses a different mailbox', async () => {

@@ -2,6 +2,8 @@
 
 Standalone Cloudflare Worker and D1 database for the Sales Command Center. It is separate from the Content Intelligence Worker, token, and database. Private sales records must never be added to GitHub Pages JSON, CSV, or other public files.
 
+For the delivery-failure update, apply `migrations/0010_gmail_delivery_failures.sql` to the intended D1 database before deploying the updated Worker. It classifies existing delivery notices, returns bounce-only automatically promoted leads such as Jostens to Contacted, and creates an address-correction task for each linked failure. The Worker applies the same classification to new Gmail metadata. The Partnerships drawer also allows manual communication logs and follow-up tasks for conversations outside the shared Gmail inbox.
+
 ## Initial setup
 
 From this directory:
