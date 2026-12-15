@@ -104,25 +104,6 @@ def post_wording_keys(caption):
     return keys
 
 
-def latest_follower_date(report_day):
-    path = ROOT / "followers.csv"
-    if not path.exists():
-        return None
-    dates = []
-    with path.open(newline="", encoding="utf-8-sig") as stream:
-        for row in csv.DictReader(stream):
-            try:
-                captured = date.fromisoformat(row.get("date", ""))
-            except ValueError:
-                continue
-            if captured <= report_day:
-                dates.append(captured)
-    if not dates:
-        return None
-    latest = max(dates)
-    return latest if (report_day - latest).days <= 1 else None
-
-
 def latest_x_follower_snapshots(report_day):
     """Return each account's latest saved X count, with its capture date.
 
@@ -319,9 +300,11 @@ def save_current_posts_snapshot(day):
 def build_report(end_day):
     start = end_day - timedelta(days=7)
     prior_start = end_day - timedelta(days=14)
-    follower_end = latest_follower_date(end_day)
-    follower_start = follower_end - timedelta(days=7) if follower_end else None
-    current_followers = follower_deltas(follower_start, follower_end) if follower_start else {}
+    # The reporting week ends before end_day. A partial capture on end_day
+    # must not shift follower deltas into the following reporting week.
+    follower_end = end_day - timedelta(days=1)
+    follower_start = follower_end - timedelta(days=7)
+    current_followers = follower_deltas(follower_start, follower_end)
     latest_x_followers = latest_x_follower_snapshots(end_day)
 
     def audience_section(accounts, platforms):
@@ -502,9 +485,9 @@ def render_pdf(report, path):
         rows.append([Paragraph("Total · " + coverage, s["cellbold"]), Paragraph(summary, s["cellrightbold"])])
         return make_table(rows, [doc.width*.68, doc.width*.32])
 
-    follower_range = "Follower count comparison: {} to {} (latest saved readings).".format(
+    follower_range = "Follower count comparison: {} to {} (reporting-week boundaries; missing readings are unavailable).".format(
         date.fromisoformat(report["follower_window"]["start"]).strftime("%b %-d"),
-        date.fromisoformat(report["follower_window"]["end"]).strftime("%b %-d, %Y")) if report["follower_window"]["start"] else "Follower count readings for a 7-day comparison are unavailable."
+        date.fromisoformat(report["follower_window"]["end"]).strftime("%b %-d, %Y"))
     story += [Paragraph(follower_range, s["small"]), follower_table("main", MAIN_PLATFORMS, follower_main)]
     story.extend(section_rule())
     story.append(Paragraph("Subsidiary Followers Gained By Account", s["section"]))
@@ -530,7 +513,7 @@ def render_pdf(report, path):
     story += [make_table(account_rows, account_widths)]
     story.extend(section_rule())
     story += [CondPageBreak(1.65*inch), Paragraph("Main Account Views And Impressions", s["section"]),
-              Paragraph("Each value is the platform's saved rolling 7-day views metric (impressions for X), compared with that platform's reading from seven days earlier. All Available totals sum readings present for each period; the comparable row and change use only platforms with both readings. These are mixed native measures, not standardized cross-platform metrics.", s["small"]), Spacer(1, 5)]
+              Paragraph("Each value is the platform's saved 7-day metric (impressions for X), compared with its reading from seven days earlier. TikTok counts lifetime views on videos published in the recent 7 days, not all views received during the week. All Available totals sum readings present for each period; the comparable row and change use only platforms with both readings. These are mixed native measures, not standardized cross-platform metrics.", s["small"]), Spacer(1, 5)]
     imp_rows = [[Paragraph(x, s["tablehead"]) for x in ("Platform", "Measure", "Last 7 Days", "Prior 7 Days", "Change", "% Change")]]
     for row in imp["platforms"]:
         imp_rows.append([Paragraph(row["platform"], s["cell"]), Paragraph(row["measure"], s["cell"]),
@@ -558,7 +541,7 @@ def render_pdf(report, path):
     story += [make_table(top_rows, [doc.width*.06, doc.width*.56, doc.width*.17, doc.width*.21])]
     story.extend(section_rule())
     top_capture = report["top_posts"][0].get("captured") if report["top_posts"] else None
-    notes = ["Follower changes compare saved counts 7 days apart. The capture dates are shown above; stale or missing account-platform pairs are unavailable, not zero.",
+    notes = ["Follower changes compare saved counts at the reporting week's two boundaries. The capture dates are shown above; missing account-platform pairs are unavailable, not zero.",
              "Top posts are five distinct post captions published during the reporting week, ranked by their cumulative view or impression counters at the latest saved capture{}. Cross-platform copies with the same wording count once. The posts have different ages, so these are not equal-age comparisons.".format(" on " + top_capture if top_capture else ""),
              "Views and X impressions are different native measures. All Available totals sum readings present for each period; the change uses only platforms with both readings. Combined totals are a convenience sum, not a standardized cross-platform metric."]
     if imp["current_dates"]:

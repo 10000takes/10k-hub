@@ -1,8 +1,8 @@
-name: Collect X data (weekly, Fridays 6 AM Central)
+name: Collect X data (weekly, Thursdays 6 AM Central)
  
 on:
   schedule:
-    - cron: "7 6 * * 5"
+    - cron: "7 6 * * 4"
       timezone: "America/Chicago"
   workflow_dispatch:        # lets you run it by hand from the Actions tab
  
@@ -21,7 +21,7 @@ jobs:
       - name: Accept scheduled or manual collection
         id: gate
         run: |
-          # The schedule selects Friday at 6:07 AM Central. GitHub can start it
+          # The schedule selects Thursday at 6:07 AM Central. GitHub can start it
           # later than requested, so accept the scheduled event regardless of delay.
           echo "run=true" >> "$GITHUB_OUTPUT"
           echo "Proceeding with ${{ github.event_name }} at $(TZ=America/Chicago date '+%Y-%m-%d %H:%M %Z')."

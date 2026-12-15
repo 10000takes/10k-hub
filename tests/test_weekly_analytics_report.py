@@ -57,6 +57,27 @@ SPEC.loader.exec_module(report)
 
 
 class WeeklyReportXCoverageTests(unittest.TestCase):
+    def test_follower_window_uses_completed_reporting_week_not_partial_report_day(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            data_root = Path(tmp)
+            (data_root / "followers.csv").write_text(
+                "date,account,platform,followers\n"
+                "2026-12-04,10K Takes,TikTok,93000\n"
+                "2026-12-04,10K Takes,X/Twitter,46000\n"
+                "2026-12-11,10K Takes,TikTok,93500\n"
+                "2026-12-11,10K Takes,X/Twitter,46100\n"
+                "2026-12-12,10K Takes,X/Twitter,46200\n",
+                encoding="utf-8",
+            )
+            with mock.patch.object(report, "ROOT", data_root), \
+                 mock.patch.object(report, "top_posts_for_week", return_value=[]), \
+                 mock.patch.object(report, "weekly_rolling_metrics", return_value={"platforms": []}):
+                result = report.build_report(date(2026, 12, 12))
+
+        self.assertEqual(result["follower_window"], {"start": "2026-12-04", "end": "2026-12-11"})
+        self.assertEqual(result["main_followers"]["platforms"]["TikTok"]["gained"], 500)
+        self.assertEqual(result["main_followers"]["platforms"]["X/Twitter"]["gained"], 100)
+
     def test_top_posts_use_five_distinct_captions_across_platforms(self):
         with tempfile.TemporaryDirectory() as tmp:
             snapshot_dir = Path(tmp)
