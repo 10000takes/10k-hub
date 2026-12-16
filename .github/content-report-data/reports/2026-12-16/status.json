@@ -1,5 +1,8 @@
 {
   "reporting_date": "2026-12-16",
-  "state": "ready",
-  "updated_at": "2026-12-16T06:11:24.085862+00:00"
+  "state": "sent",
+  "updated_at": "2026-12-16T06:11:28.903293+00:00",
+  "attempt": 1,
+  "idempotency_key": "10k-daily-content-report-2026-12-16-1",
+  "provider_id": "01a27d7a-2d7a-72a6-a8be-1b94803ff5d7"
 }
