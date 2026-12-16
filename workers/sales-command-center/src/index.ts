@@ -670,7 +670,12 @@ async function crmRoute(request: Request, env: Env, url: URL): Promise<Response>
         FROM sales_records r LEFT JOIN sales_record_companies rc ON rc.record_id=r.id WHERE r.entity_type='lead' ORDER BY r.updated_at DESC LIMIT 1000`).all();
       return json({ opportunities: rows.results ?? [], model: "sales_records" });
     }
-    const opportunityMatch = path.match(/^\/v1\/crm\/opportunities\/([\w-]+)$/);
+    const opportunityMatch = path.match(/^\/v1\/crm\/opportunities\/([^/]+)$/);
+    if (opportunityMatch) {
+      try { opportunityMatch[1] = decodeURIComponent(opportunityMatch[1]); }
+      catch { return json({ error: "Invalid opportunity ID" }, 400); }
+      if (!/^[\w:-]{1,160}$/.test(opportunityMatch[1])) return json({ error: "Invalid opportunity ID" }, 400);
+    }
     if (opportunityMatch && (method === "GET" || method === "PATCH")) {
       const denied = requireScope(method === "GET" ? "opportunities:read" : "opportunities:write"); if (denied) return denied;
       if (method === "GET") {
@@ -1207,7 +1212,12 @@ async function salesRoute(request: Request, env: Env, url: URL): Promise<Respons
         .bind(crypto.randomUUID(), id, data.contact_source_url.slice(0, 1000), now, actor.id).run();
       return json({ id, created_at: now }, 201, salesCors(request, env));
     }
-    const match = path.match(/^\/v1\/sales\/records\/([\w-]+)$/);
+    const match = path.match(/^\/v1\/sales\/records\/([^/]+)$/);
+    if (match) {
+      try { match[1] = decodeURIComponent(match[1]); }
+      catch { return json({ error: "Invalid record ID" }, 400, salesCors(request, env)); }
+      if (!/^[\w:-]{1,160}$/.test(match[1])) return json({ error: "Invalid record ID" }, 400, salesCors(request, env));
+    }
     if (match && request.method === "PATCH") {
       const old = await env.DB.prepare("SELECT * FROM sales_records WHERE id = ?").bind(match[1]).all<Record<string, unknown>>();
       const row = old.results?.[0];

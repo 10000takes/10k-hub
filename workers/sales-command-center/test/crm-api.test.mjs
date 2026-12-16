@@ -288,6 +288,24 @@ test('Not Now cancels automatic follow-ups while preserving manual revisit tasks
   assert.equal(db.prepare("SELECT status FROM sales_follow_up_tasks WHERE id='manual'").get().status, 'open');
 });
 
+test('dashboard can update a reply-promoted lead whose ID contains a colon', async () => {
+  const id = 'reply-lead:scheels-test';
+  db.prepare(`INSERT INTO sales_records
+    (id,entity_type,name,stage,industry,status,monthly_revenue,total_value,probability,next_follow_up,contract_end,last_contact,data_json,created_at,updated_at)
+    SELECT ?,entity_type,name,'In Discussion',industry,status,monthly_revenue,total_value,probability,next_follow_up,contract_end,last_contact,data_json,created_at,updated_at
+    FROM sales_records WHERE id=?`).run(id, leadId);
+  db.prepare(`INSERT INTO sales_record_companies (record_id,company_id,created_at) VALUES (?,?,?)`)
+    .run(id, companyOne, new Date().toISOString());
+  const moved = await call(`/v1/sales/records/${encodeURIComponent(id)}`, {
+    method: 'PATCH', origin: 'https://10000takes.github.io', body: { stage: 'Not Now' },
+  });
+  assert.equal(moved.response.status, 200);
+  assert.equal(db.prepare('SELECT stage FROM sales_records WHERE id=?').get(id).stage, 'Not Now');
+  const read = await call(`/v1/crm/opportunities/${encodeURIComponent(id)}`);
+  assert.equal(read.response.status, 200);
+  assert.equal(read.data.opportunity.stage, 'Not Now');
+});
+
 test('standalone research notes can be read only with research:read scope', async () => {
   const note = await call('/v1/crm/research-notes', { method: 'POST', key: 'research-note-read-0001', body: { company_id: companyOne, note: 'Synthetic note for a read test.', source_url: 'https://example.com/research', title: 'Synthetic source', confidence: 'medium' } });
   assert.equal(note.response.status, 201);
