@@ -26,6 +26,12 @@ test('attention order uses replies, Chicago due dates, and the existing follow-u
   assert.equal(pipelineWork({ gmail_last_sent_at: sent, manual_last_contact_at: '2026-12-03T12:00:00Z' }, {}, today).last, '2026-12-03T12:00:00Z');
 });
 
+test('Not Now stays out of reply and overdue attention statuses', () => {
+  const work = pipelineWork({ stage: 'Not Now', next_follow_up: '2026-12-01', gmail_last_reply_at: '2026-12-02T18:00:00Z' }, {}, today);
+  assert.equal(work.status, '');
+  assert.equal(work.priority, 5);
+});
+
 test('filters and sorts the entire stage ahead of pagination, including missing contacts', () => {
   const rows = Array.from({ length: 301 }, (_, index) => ({
     name: 'Company '+String(index).padStart(3,'0'), stage: 'Contacted',

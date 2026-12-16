@@ -35,7 +35,13 @@ interface Env {
 interface SalesActor { id: string; display_name: string; role: string; legacy: boolean }
 
 const SALES_TYPES = new Set(["client", "lead", "prospect"]);
-const SALES_STAGES = new Set(["Contacted", "In Discussion", "Proposal Sent", "Closed"]);
+const SALES_STAGES = new Set(["Contacted", "In Discussion", "Proposal Sent", "Not Now", "Closed"]);
+async function cancelPausedLeadFollowUps(env: Env, recordId: string, now: string): Promise<void> {
+  await env.DB.prepare(`UPDATE sales_follow_up_tasks SET status='cancelled',cancelled_at=?,updated_at=?
+    WHERE status='open' AND generated_by='gmail_sync' AND task_type='follow_up'
+    AND company_id IN (SELECT company_id FROM sales_record_companies WHERE record_id=?)`)
+    .bind(now, now, recordId).run();
+}
 const jsonHeaders = {
   "Content-Type": "application/json; charset=utf-8",
   "Cache-Control": "no-store",
@@ -684,6 +690,7 @@ async function crmRoute(request: Request, env: Env, url: URL): Promise<Response>
         const now = new Date().toISOString();
         await env.DB.prepare(`UPDATE sales_records SET stage=?,status=?,monthly_revenue=?,total_value=?,probability=?,next_follow_up=?,data_json=?,updated_at=? WHERE id=?`)
           .bind(stage, salesString(next.status, String(row.status), 30), salesNumber(next.monthly_revenue, Number(row.monthly_revenue)), salesNumber(next.total_value, Number(row.total_value)), Math.min(100, Math.round(salesNumber(next.probability, Number(row.probability)))), salesDate(next.next_follow_up), JSON.stringify(next), now, opportunityMatch[1]).run();
+        if (stage === "Not Now") await cancelPausedLeadFollowUps(env, opportunityMatch[1], now);
         await auditCrm(env, actor, "crm_opportunity_updated", "lead", opportunityMatch[1], { changed_fields: Object.keys(patch) });
         return json({ id: opportunityMatch[1], stage, updated_at: now });
       });
@@ -1218,6 +1225,7 @@ async function salesRoute(request: Request, env: Env, url: URL): Promise<Respons
           salesNumber(data.monthly_revenue ?? data.estimated_monthly_value, Number(row.monthly_revenue)), salesNumber(data.total_value ?? data.estimated_total_value, Number(row.total_value)),
           Math.min(100, Math.round(salesNumber(data.probability, Number(row.probability)))), salesDate(data.next_follow_up), salesDate(data.contract_end ?? data.contract_expiration_date),
           salesDate(data.last_contact), JSON.stringify(data), now, match[1]).run();
+      if (row.entity_type === "lead" && stage === "Not Now") await cancelPausedLeadFollowUps(env, match[1], now);
       await audit(env, actor, "record_updated", String(row.entity_type), match[1], { changed_fields: Object.keys(patch) });
       if (typeof data.contact_source_url === "string" && /^https:\/\//i.test(data.contact_source_url) && data.contact_source_url !== prev.contact_source_url) await env.DB.prepare("INSERT INTO sales_research_sources (id, record_id, source_type, title, url, fact_summary, confidence, captured_at, added_by) VALUES (?, ?, 'contact_verification', 'Contact information source', ?, 'Source supplied for the lead contact details.', 'unverified', ?, ?)")
         .bind(crypto.randomUUID(), match[1], data.contact_source_url.slice(0, 1000), now, actor.id).run();
