@@ -383,7 +383,7 @@ async function createDeliveryFailureTask(env: GmailEnv, companyId: string, recor
     .bind(key, companyId, recordId, communicationId, chicagoDay(new Date()), key, now, now).run();
 }
 
-async function syncOneMessage(env: GmailEnv, accessToken: string, messageId: string, fetchedMessage?: GmailMessage | null): Promise<{ matched: boolean; direction?: string; deleted?: boolean }> {
+export async function syncOneMessage(env: GmailEnv, accessToken: string, messageId: string, fetchedMessage?: GmailMessage | null): Promise<{ matched: boolean; direction?: string; deleted?: boolean }> {
   let message: GmailMessage | null;
   if (fetchedMessage === undefined) {
     const url = new URL(`${GMAIL_API}/messages/${encodeURIComponent(messageId)}`);
@@ -435,6 +435,14 @@ async function syncOneMessage(env: GmailEnv, accessToken: string, messageId: str
     }
   }
   if (direction === "sent" && !isDraft && link.companyId && message.threadId) {
+    // A newer outreach supersedes automatic follow-ups for the whole company, even
+    // when the recipient or Gmail thread changed. Keep manually entered tasks.
+    await env.DB.prepare(`UPDATE sales_follow_up_tasks SET status='cancelled',cancelled_at=?,updated_at=?
+      WHERE status='open' AND generated_by='gmail_sync' AND task_type='follow_up' AND company_id=?
+        AND EXISTS (SELECT 1 FROM sales_communications earlier
+          WHERE earlier.id=sales_follow_up_tasks.source_communication_id
+            AND earlier.provider='gmail' AND earlier.direction='sent' AND earlier.occurred_at<?)`)
+      .bind(now, now, link.companyId, date).run();
     const replyAt = await matchedReplyAt(env, link.companyId);
     if (replyAt) {
       await env.DB.prepare(`UPDATE sales_follow_up_tasks SET status='cancelled',cancelled_at=?,updated_at=?
@@ -451,10 +459,12 @@ async function syncOneMessage(env: GmailEnv, accessToken: string, messageId: str
     const dedupeKey = `gmail-followup:${message.id}`;
     const prior = await env.DB.prepare("SELECT id FROM sales_follow_up_tasks WHERE dedupe_key=?").bind(dedupeKey).all();
     if (!prior.results?.length) {
-      await env.DB.prepare(`UPDATE sales_follow_up_tasks SET status='cancelled',cancelled_at=?,updated_at=?
-        WHERE status='open' AND company_id=? AND (contact_id=? OR contact_id IS NULL)
-        AND source_communication_id IN (SELECT id FROM sales_communications WHERE provider='gmail' AND gmail_thread_id=?)`)
-        .bind(now, now, link.companyId, link.contactId, message.threadId).run();
+      // History can arrive out of order; never recreate an older due date after
+      // the newer sent message has already been stored.
+      const newer = await env.DB.prepare(`SELECT 1 FROM sales_communications
+        WHERE provider='gmail' AND company_id=? AND direction='sent' AND message_kind='message'
+          AND deleted_at IS NULL AND occurred_at>? LIMIT 1`).bind(link.companyId, date).all();
+      if (newer.results?.length) return { matched: true, direction, deleted: false };
       const taskId = crypto.randomUUID();
       await env.DB.prepare(`INSERT OR IGNORE INTO sales_follow_up_tasks (id,company_id,record_id,contact_id,source_communication_id,task_type,title,notes,assigned_to,due_at,status,generated_by,dedupe_key,created_by,created_at,updated_at)
         VALUES (?,?,?,?,?,'follow_up','Follow up on Gmail conversation','No reply has been recorded in this Gmail thread. Review the thread before contacting the prospect.','',?,'open','gmail_sync',?,'gmail_sync',?,?)`)

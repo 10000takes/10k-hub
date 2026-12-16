@@ -193,6 +193,41 @@ test('due unanswered contact-linked send creates one editable draft in the origi
   assert.equal(db.prepare("SELECT title FROM sales_follow_up_tasks WHERE id='followup-task'").get().title, 'Review Gmail follow-up draft');
 });
 
+test('new outreach supersedes older automatic tasks across threads, including out-of-order sync', async () => {
+  const companyId = db.prepare("SELECT company_id FROM sales_record_companies WHERE record_id='lead'").get().company_id;
+  const sent = (id, threadId, when) => ({
+    id, threadId, labelIds: ['SENT'], internalDate: String(Date.parse(when)),
+    payload: { headers: [
+      { name: 'From', value: 'partnerships@10ktakesmn.com' },
+      { name: 'To', value: 'jorgen.karlsrud@example.com' },
+      { name: 'Subject', value: 'Partnership follow-up' },
+    ] },
+  });
+  const older = sent('older-outreach', 'old-thread', '2026-12-01T16:00:00Z');
+  const newer = sent('newer-outreach', 'new-thread', '2026-12-15T16:00:00Z');
+  await gmail.syncOneMessage(env, '', older.id, older);
+  const original = db.prepare("SELECT id,status FROM sales_follow_up_tasks WHERE dedupe_key='gmail-followup:older-outreach'").get();
+  assert.equal(original.status, 'open');
+  const now = new Date().toISOString();
+  db.prepare(`INSERT INTO sales_follow_up_tasks
+    (id,company_id,record_id,title,due_at,status,generated_by,created_by,created_at,updated_at)
+    VALUES ('manual-reminder',?,'lead','Manual reminder','2026-12-04','open','manual','jack',?,?)`)
+    .run(companyId, now, now);
+  await gmail.syncOneMessage(env, '', newer.id, newer);
+  assert.equal(db.prepare('SELECT status FROM sales_follow_up_tasks WHERE id=?').get(original.id).status, 'cancelled');
+  assert.equal(db.prepare("SELECT status FROM sales_follow_up_tasks WHERE id='manual-reminder'").get().status, 'open');
+  assert.equal(db.prepare("SELECT due_at FROM sales_follow_up_tasks WHERE dedupe_key='gmail-followup:newer-outreach'").get().due_at, '2026-12-21');
+  await gmail.syncOneMessage(env, '', older.id, older);
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM sales_follow_up_tasks WHERE status='open' AND generated_by='gmail_sync'").get().n, 1);
+
+  db.prepare("DELETE FROM sales_follow_up_tasks WHERE generated_by='gmail_sync'").run();
+  db.prepare("DELETE FROM sales_communications WHERE provider='gmail'").run();
+  await gmail.syncOneMessage(env, '', newer.id, newer);
+  await gmail.syncOneMessage(env, '', older.id, older);
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM sales_follow_up_tasks WHERE status='open' AND generated_by='gmail_sync'").get().n, 1);
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM sales_follow_up_tasks WHERE dedupe_key='gmail-followup:older-outreach'").get().n, 0);
+});
+
 test('sync stores header metadata only, records drafts, deduplicates messages and cancels follow-up on reply', async () => {
   await connectMailbox();
   db.prepare(`UPDATE sales_companies SET website='https://northlandford.com' WHERE id=(SELECT company_id FROM sales_record_companies WHERE record_id='lead')`).run();
