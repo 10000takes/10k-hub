@@ -274,6 +274,20 @@ test('integration writes are audited, research sources validated, and opportunit
   assert.equal(db.prepare("SELECT COUNT(*) AS n FROM sales_audit_log WHERE action IN ('crm_research_note_added','crm_opportunity_updated')").get().n, 2);
 });
 
+test('Not Now cancels automatic follow-ups while preserving manual revisit tasks', async () => {
+  const now = new Date().toISOString();
+  const insert = db.prepare(`INSERT INTO sales_follow_up_tasks
+    (id,company_id,record_id,title,due_at,status,generated_by,created_by,created_at,updated_at)
+    VALUES (?,?,?,'Follow up','2026-12-22','open',?,'test',?,?)`);
+  insert.run('automatic', companyOne, leadId, 'gmail_sync', now, now);
+  insert.run('manual', companyOne, leadId, 'manual', now, now);
+  const update = await call(`/v1/crm/opportunities/${leadId}`, { method: 'PATCH', key: 'not-now-0001', body: { stage: 'Not Now', notes: 'Declined for now.' } });
+  assert.equal(update.response.status, 200);
+  assert.equal(db.prepare("SELECT stage FROM sales_records WHERE id=?").get(leadId).stage, 'Not Now');
+  assert.equal(db.prepare("SELECT status FROM sales_follow_up_tasks WHERE id='automatic'").get().status, 'cancelled');
+  assert.equal(db.prepare("SELECT status FROM sales_follow_up_tasks WHERE id='manual'").get().status, 'open');
+});
+
 test('standalone research notes can be read only with research:read scope', async () => {
   const note = await call('/v1/crm/research-notes', { method: 'POST', key: 'research-note-read-0001', body: { company_id: companyOne, note: 'Synthetic note for a read test.', source_url: 'https://example.com/research', title: 'Synthetic source', confidence: 'medium' } });
   assert.equal(note.response.status, 201);

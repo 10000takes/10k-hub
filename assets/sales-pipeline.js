@@ -40,6 +40,7 @@ function pipelineWork(record, data, today) {
     .filter(value => Number.isFinite(Date.parse(value))).sort((a,b)=>Date.parse(b)-Date.parse(a))[0] || '';
   const replied = Boolean(record.gmail_last_reply_at && (!last || Date.parse(record.gmail_last_reply_at) > Date.parse(last)));
   const work = { contacts, outreachRecipient, tasks, manualDate, next, last };
+  if (record.stage === 'Not Now') return { ...work, status: '', priority: 5 };
   if (replied) return { ...work, status: 'replied', priority: 0 };
   if (next && next < today) return { ...work, status: 'overdue', priority: 1 };
   if (next === today) return { ...work, status: 'today', priority: 2 };
@@ -129,6 +130,7 @@ function createSalesPipeline({ get, stages, date, name, data, stage, money, esca
   const layouts = {
     Contacted: [['name','Company'],['contact','Contact'],['last','Last Outreach'],['next','Next Follow-Up'],['priority','Status']],
     'In Discussion': [['name','Company'],['contact','Contact'],['last','Last Outreach'],['next','Next Follow-Up'],['priority','Status']],
+    'Not Now': [['name','Company'],['contact','Contact'],['last','Last Outreach'],['next','Revisit Date'],['priority','Status']],
     'Proposal Sent': [['name','Company'],['contact','Contact'],['value','Opportunity value'],['next','Next Follow-Up'],['priority','Status']],
     Closed: [['name','Company'],['contact','Contact'],['outcome','Outcome'],['value','Opportunity value']],
   };

@@ -444,6 +444,10 @@ async function syncOneMessage(env: GmailEnv, accessToken: string, messageId: str
       return { matched: true, direction, deleted: false };
     }
     if (!link.contactId) return { matched: true, direction, deleted: false };
+    const inactive = await env.DB.prepare(`SELECT 1 FROM sales_record_companies rc JOIN sales_records r ON r.id=rc.record_id
+      WHERE rc.company_id=? AND (r.entity_type='client' OR (r.entity_type='lead' AND r.stage IN ('Not Now','Closed'))) LIMIT 1`)
+      .bind(link.companyId).all();
+    if (inactive.results?.length) return { matched: true, direction, deleted: false };
     const dedupeKey = `gmail-followup:${message.id}`;
     const prior = await env.DB.prepare("SELECT id FROM sales_follow_up_tasks WHERE dedupe_key=?").bind(dedupeKey).all();
     if (!prior.results?.length) {
@@ -783,6 +787,8 @@ export async function scheduledFollowUpDrafts(env: GmailEnv): Promise<void> {
     WHERE t.status='open' AND t.generated_by='gmail_sync' AND t.due_at>=? AND t.due_at<=?
       AND c.provider='gmail' AND c.direction='sent' AND c.deleted_at IS NULL
       AND c.contact_id IS NOT NULL AND c.company_id IS NOT NULL
+      AND NOT EXISTS (SELECT 1 FROM sales_record_companies rc JOIN sales_records r ON r.id=rc.record_id
+        WHERE rc.company_id=c.company_id AND (r.entity_type='client' OR (r.entity_type='lead' AND r.stage IN ('Not Now','Closed'))))
       AND NOT EXISTS (SELECT 1 FROM sales_gmail_follow_up_drafts d WHERE d.source_communication_id=c.id)
       AND NOT EXISTS (SELECT 1 FROM sales_gmail_follow_up_drafts prior
         JOIN sales_communications earlier ON earlier.id=prior.source_communication_id
