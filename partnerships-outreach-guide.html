@@ -22,13 +22,23 @@ nav ol{display:flex;flex-wrap:wrap;gap:6px 24px;margin:16px 0 22px;padding-left:
 .copy-prompt{font:inherit;font-size:.9rem;background:#223140;color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px 12px;cursor:pointer}
 .copy-prompt:hover{border-color:var(--acc)}.copy-status{color:var(--mute);font-size:.875rem}
 .copy-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tabs{display:flex;gap:8px;margin:24px 0 8px;border-bottom:1px solid var(--line)}
+.tab{font:inherit;color:var(--mute);background:none;border:0;border-bottom:3px solid transparent;padding:10px 14px;cursor:pointer}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--acc)}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
 <main>
 <a class="back" href="index.html#partnerships">← Back to Partnerships in 10K Hub</a>
 <h1>Outreach Prompt Guide</h1>
-<p class="intro">Open the <strong>Prospecting Assistant</strong> chat in ChatGPT and use <strong>10K Hub CRM — Production</strong>. Copy one numbered prompt at a time into that same chat for each day’s batch. Aim for 10 first-touch emails to 10 distinct companies per Central calendar day.</p>
+<p class="intro">Open the <strong>Prospecting Assistant</strong> chat in ChatGPT and use <strong>10K Hub CRM — Production</strong>. Copy one prompt at a time into that same chat. Aim to research, save, and draft first-touch emails for 20 distinct qualified companies per Central calendar day. Review and send the drafts yourself. Follow-up drafts are separate from that first-touch target.</p>
+
+<div class="tabs" role="tablist" aria-label="Outreach guide sections">
+ <button class="tab" id="first-touch-tab" type="button" role="tab" aria-selected="true" aria-controls="first-touch-panel">First-touch outreach</button>
+ <button class="tab" id="follow-up-tab" type="button" role="tab" aria-selected="false" aria-controls="follow-up-panel" tabindex="-1">Follow-up messages</button>
+</div>
+<div id="first-touch-panel" role="tabpanel" aria-labelledby="first-touch-tab">
 
 <aside class="card note"><p><strong>Drafts with a blank To field:</strong> Add the address in Gmail, let Gmail save the draft, then run <a href="#verify-drafts">Prompt 4</a> before sending. The CRM requires an external recipient to link the draft.</p></aside>
 
@@ -49,7 +59,7 @@ nav ol{display:flex;flex-wrap:wrap;gap:6px 24px;margin:16px 0 22px;padding-left:
   <div class="copy-controls"><button type="button" class="copy-prompt" aria-label="Copy prompt 1" hidden>Copy prompt</button><span class="copy-status" role="status"></span></div>
  </div>
  <div class="prompt-text">
-  <p>Use <strong>10K Hub CRM — Production</strong> and confirm the environment is <code>production</code>. If CRM and Gmail history confirm today’s first-touch sends in Central time, limit the shortlist to the remaining slots out of 10. If the count is unavailable, continue with up to 10 candidates without asking for it. Keep send counts and remaining slots out of your response.</p>
+  <p>Use <strong>10K Hub CRM — Production</strong> and confirm the environment is <code>production</code>. Research up to 20 distinct companies for today’s first-touch outreach. If CRM and Gmail history confirm today’s first-touch sends in Central time, limit the shortlist to the remaining slots out of 20. If the count is unavailable, continue with up to 20 candidates without asking for it. Keep send counts and remaining slots out of your response.</p>
   <p>Research companies with Minnesota or Upper Midwest relevance, a clear fit with our sports and entertainment audience, and a specific sponsorship idea we could pitch.</p>
   <p id="check-history">As you research each candidate, check Production CRM for the company, linked contacts, saved prospect, active lead, and communication history. Check alternate brand names and website domains so each company counts once. Exclude current clients, companies we’ve already pitched, and companies with a pending draft or active conversation for the same outreach. Flag ambiguous CRM matches separately for my review.</p>
   <p>Return one ranked shortlist with each company’s official website, a short explanation of the fit, one tailored campaign idea, and links supporting your findings. Include a verified decision-maker email or official business inbox where available. Keep strong prospects with no verified address and mark them <strong>Needs recipient</strong>, with the email field empty. Return fewer companies if there aren’t enough qualified candidates. Keep this step read-only and wait for my approval before writing to CRM.</p>
@@ -62,7 +72,7 @@ nav ol{display:flex;flex-wrap:wrap;gap:6px 24px;margin:16px 0 22px;padding-left:
   <div class="copy-controls"><button type="button" class="copy-prompt" aria-label="Copy prompt 2" hidden>Copy prompt</button><span class="copy-status" role="status"></span></div>
  </div>
  <div class="prompt-text">
-  <p>I approve the 10 prospects in your final shortlist from Step 1 for saving in <strong>10K Hub CRM — Production</strong>. If you proposed fewer than 10 qualified prospects, I approve all of those instead. This is my authorization to complete the CRM entries; do not pause for another approval.</p>
+  <p>I approve the up to 20 prospects in your final shortlist from Step 1 for saving in <strong>10K Hub CRM — Production</strong>. If you proposed fewer than 20 qualified prospects, I approve all of those instead. This is my authorization to complete the CRM entries; do not pause for another approval.</p>
   <p>Finish the Production CRM checks for each company, working in smaller batches if needed. Reuse existing records and create only what’s missing. Save the sourced research and campaign idea. Link a named contact when their identity is verified, and save an email only when it’s sourced or I provide it. A missing email is <strong>Needs recipient</strong>, not a reason to skip saving a qualified prospect. Hold only companies with an unresolved duplicate, client, or prior-outreach conflict, and continue with the others. Do not change lead stages or send email.</p>
   <p>Return a table with company ID, saved prospect ID, existing lead ID if present, contact if known, and recipient status. Flag any record you couldn’t verify. Leave the batch ready for drafting. The 10K Hub board will show the prospect under <strong>Contacted</strong> once Gmail sync confirms the send.</p>
  </div>
@@ -74,7 +84,7 @@ nav ol{display:flex;flex-wrap:wrap;gap:6px 24px;margin:16px 0 22px;padding-left:
   <div class="copy-controls"><button type="button" class="copy-prompt" aria-label="Copy prompt 3" hidden>Copy prompt</button><span class="copy-status" role="status"></span></div>
  </div>
  <div class="prompt-text">
-  <p>Use the <code>partnerships@10ktakesmn.com</code> mailbox. Create one unsent Gmail draft per approved company after checking for an existing draft for the same outreach. Give each draft a distinct subject, a company-specific opening grounded in the research, a concrete partnership idea, and one clear next step. Keep the message concise.</p>
+  <p>Use the <code>partnerships@10ktakesmn.com</code> mailbox. Create one unsent Gmail draft per approved company, up to 20 distinct companies, after checking for an existing draft for the same outreach. Give each draft a distinct subject, a company-specific opening grounded in the research, a concrete partnership idea, and one clear next step. Keep the message concise.</p>
   <p>Use the verified email or official team inbox if available. If there’s no verified address, leave <strong>To</strong>, <strong>Cc</strong>, and <strong>Bcc</strong> blank and mark the draft <strong>Needs recipient</strong>. Use a greeting that works without a person’s name. If your Gmail tool can’t save a draft with a blank To field, return the subject and body so I can create it myself.</p>
   <p>Return a checklist of <strong>Ready for recipient review</strong>, <strong>Needs recipient</strong>, and any drafts you couldn’t create. Keep every message unsent.</p>
  </div>
@@ -92,7 +102,7 @@ nav ol{display:flex;flex-wrap:wrap;gap:6px 24px;margin:16px 0 22px;padding-left:
  </div>
 </section>
 
-<aside class="card note"><p><strong>Send in Gmail:</strong> Review the <strong>Ready to send</strong> drafts and click <strong>Send</strong> yourself. Count actual first-touch sends toward your daily 10.</p></aside>
+<aside class="card note"><p><strong>Send in Gmail:</strong> Review the <strong>Ready to send</strong> drafts and click <strong>Send</strong> yourself. Count actual first-touch sends toward your daily 20.</p></aside>
 
 <section class="card" id="verify-sends" aria-labelledby="verify-sends-title">
  <div class="prompt-heading">
@@ -114,8 +124,72 @@ nav ol{display:flex;flex-wrap:wrap;gap:6px 24px;margin:16px 0 22px;padding-left:
   <p>Check the Production CRM threads for this batch. Report any <strong>Gmail · received</strong> replies, open follow-ups, and due dates. For a send linked to a CRM contact, verify the automatic follow-up is due four business days after sending and that a matched reply in the same thread moves the company to In Discussion, cancels automatic prospecting follow-up tasks, and requires a manual next action. A reply alone does not prove interest; flag declines for review. If automatic follow-up drafting is enabled, identify any <strong>Gmail · draft</strong> created in the original thread, and tell me to review its wording and recipient before I send it. Flag any company-only outreach that needs a manual follow-up. Give me the next actions by company and keep this review read-only.</p>
  </div>
 </section>
+</div>
+
+<div id="follow-up-panel" role="tabpanel" aria-labelledby="follow-up-tab" hidden>
+<p class="intro">Use these prompts in the <strong>Prospecting Assistant</strong> chat. Each prompt drafts a message for your review in <code>partnerships@10ktakesmn.com</code>; you send it manually. Check the latest Gmail thread and Production CRM before drafting. A bounce or automated delivery notice is not a positive reply.</p>
+
+<section class="card" id="follow-up-first" aria-labelledby="follow-up-first-title">
+ <div class="prompt-heading"><h2 id="follow-up-first-title">First follow-up: no reply after four business days</h2><div class="copy-controls"><button type="button" class="copy-prompt" aria-label="Copy first follow-up prompt" hidden>Copy prompt</button><span class="copy-status" role="status"></span></div></div>
+ <div class="prompt-text">
+  <p>Use <strong>10K Hub CRM — Production</strong> and <code>partnerships@10ktakesmn.com</code>. Find first-touch outreach with an open follow-up task due at least four business days after the send. For each company, verify the original sent Gmail thread, recipient, most recent CRM stage, and all replies, sends, and existing drafts. Exclude companies with a real reply, active discussion, Not Now status, a delivery failure, or a follow-up already sent or drafted for this task. Do not count automated messages or bounces as interest.</p>
+  <p>Create one concise, personalized <strong>unsent reply draft in the original Gmail thread</strong> for each eligible company. Refer to the original partnership idea, add one useful reason to reconnect, and ask one easy question. Do not invent a new recipient or create a separate conversation. If the original thread cannot be verified, hold the company for my review. Return the company, original thread, draft status, and any held reason. I will review and send the drafts myself.</p>
+ </div>
+</section>
+
+<section class="card" id="follow-up-later" aria-labelledby="follow-up-later-title">
+ <div class="prompt-heading"><h2 id="follow-up-later-title">Later follow-up: still no reply</h2><div class="copy-controls"><button type="button" class="copy-prompt" aria-label="Copy later follow-up prompt" hidden>Copy prompt</button><span class="copy-status" role="status"></span></div></div>
+ <div class="prompt-text">
+  <p>Use <strong>10K Hub CRM — Production</strong> and <code>partnerships@10ktakesmn.com</code>. Review companies with a later follow-up task that is already due. Verify the full Gmail thread and CRM history before drafting. Exclude any real reply, active discussion, Not Now status, bounce, duplicate draft, or follow-up already sent for the task. Do not invent a new follow-up date.</p>
+  <p>For each eligible company, create one brief <strong>unsent reply draft in the existing thread</strong> that adds a fresh, company-specific angle without repeating the first follow-up. Make it easy for the recipient to say yes, redirect us, or decline. Hold any company whose original thread or recipient cannot be verified. Return drafts and held items for my review; do not send.</p>
+ </div>
+</section>
+
+<section class="card" id="follow-up-discussion" aria-labelledby="follow-up-discussion-title">
+ <div class="prompt-heading"><h2 id="follow-up-discussion-title">In Discussion: reply to an interested company</h2><div class="copy-controls"><button type="button" class="copy-prompt" aria-label="Copy discussion reply prompt" hidden>Copy prompt</button><span class="copy-status" role="status"></span></div></div>
+ <div class="prompt-text">
+  <p>For the company I name, read its latest human reply and relevant history in <strong>10K Hub CRM — Production</strong> and <code>partnerships@10ktakesmn.com</code>. Summarize what they asked for and any commitment we already made. Draft a concise, personalized <strong>unsent reply in the same Gmail thread</strong> that answers only what we can verify and proposes one clear next step. If pricing, deliverables, dates, or approval are unknown, flag them for me instead of inventing them. Do not send or change the CRM stage without my instruction.</p>
+ </div>
+</section>
+
+<section class="card" id="follow-up-not-now" aria-labelledby="follow-up-not-now-title">
+ <div class="prompt-heading"><h2 id="follow-up-not-now-title">Not Now: revisit only when invited or scheduled</h2><div class="copy-controls"><button type="button" class="copy-prompt" aria-label="Copy Not Now follow-up prompt" hidden>Copy prompt</button><span class="copy-status" role="status"></span></div></div>
+ <div class="prompt-text">
+  <p>For the company I name, check its <strong>Not Now</strong> reason, latest reply, and any explicit invitation or scheduled date in <strong>10K Hub CRM — Production</strong> and Gmail. Draft a new message only if the invited date has arrived or I explicitly ask to reconnect. Respect any request not to contact them. If eligible, create one considerate <strong>unsent reply draft in the existing thread</strong> acknowledging their timing and offering a relevant update. Otherwise tell me why no draft should be created. Do not send.</p>
+ </div>
+</section>
+
+<section class="card" id="follow-up-bounce" aria-labelledby="follow-up-bounce-title">
+ <div class="prompt-heading"><h2 id="follow-up-bounce-title">Delivery failed: find a valid recipient</h2><div class="copy-controls"><button type="button" class="copy-prompt" aria-label="Copy delivery failure prompt" hidden>Copy prompt</button><span class="copy-status" role="status"></span></div></div>
+ <div class="prompt-text">
+  <p>For the company I name, verify the delivery-failure notice, failed address, and original outreach in <strong>10K Hub CRM — Production</strong> and <code>partnerships@10ktakesmn.com</code>. Keep it out of In Discussion. Check official sources for a corrected decision-maker address or business inbox. If none is verified, return <strong>Needs recipient</strong> and a suggested manual follow-up task; do not guess an address.</p>
+  <p>If a replacement address is verified, prepare a concise <strong>unsent new draft</strong> to that address, explaining the original note briefly without claiming they received it. Link it to the same company and report the source for the new address. Do not send.</p>
+ </div>
+</section>
+</div>
 </main>
 <script>
+const tabs = [...document.querySelectorAll('[role="tab"]')];
+function showTab(tab) {
+  for (const item of tabs) {
+    const active = item === tab;
+    item.setAttribute('aria-selected', String(active));
+    item.tabIndex = active ? 0 : -1;
+    document.getElementById(item.getAttribute('aria-controls')).hidden = !active;
+  }
+}
+for (const tab of tabs) {
+  tab.addEventListener('click', () => showTab(tab));
+  tab.addEventListener('keydown', event => {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+    event.preventDefault();
+    const index = tabs.indexOf(tab);
+    const next = event.key === 'Home' ? tabs[0] : event.key === 'End' ? tabs[tabs.length - 1] : tabs[(index + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length];
+    showTab(next);
+    next.focus();
+  });
+}
+if (location.hash.startsWith('#follow-up-')) showTab(document.getElementById('follow-up-tab'));
 for (const button of document.querySelectorAll('.copy-prompt')) {
   const promptText = button.closest('section').querySelector('.prompt-text');
   const status = button.nextElementSibling;
