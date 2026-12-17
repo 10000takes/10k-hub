@@ -602,7 +602,7 @@ function agg(keys,S,ix,asof,friday){
  return o}
 function rate(o){return o.vE>0?o.e/o.vE*100:null}
 function weeklyText(change){
- if(change.missingCurrent)return 'Missing Friday snapshot';
+ if(change.missingCurrent)return '';
  if(!change.connected)return 'Not connected yet';
  if(change.missingConnection)return 'Partial coverage';
  if(!change.complete)return 'Needs two Friday snapshots';
@@ -638,11 +638,13 @@ function card(title,o,grouped=false){
  const aggregate=grouped||title==='All platforms'||title==='All subsidiary platforms';
  const cardStatus=change=>aggregate&&!change.complete?aggregateWeeklyText(change):weeklyCardComparison(change);
  const er=rate(o),none=o.coll?'collecting data':'not connected yet';
- const views=o.nV?'<b>'+fmt(o.v)+'</b> · <span class="'+cls(o.weeklyViews.change)+'">'+cardStatus(o.weeklyViews)+'</span>':none;
- const eng=o.nE?'<b>'+fmt(o.e)+'</b> · '+er.toFixed(2)+'% rate · <span class="'+cls(o.weeklyEngagements.change)+'">'+cardStatus(o.weeklyEngagements)+'</span>':(o.nV?'–':none);
+ const comparison=change=>{const value=cardStatus(change);return value?' · <span class="'+cls(change.change)+'">'+value+'</span>':''};
+ const views=o.nV?'<b>'+fmt(o.v)+'</b>'+comparison(o.weeklyViews):none;
+ const eng=o.nE?'<b>'+fmt(o.e)+'</b> · '+er.toFixed(2)+'% rate'+comparison(o.weeklyEngagements):(o.nV?'–':none);
  const growthText=aggregate?aggregateWeeklyText(o.weeklyFollowers):weeklyText(o.weeklyFollowers);
  const failed=!aggregate&&(monthlyFollowerError||monthlyMetricsError||monthlyFollowerSource==='cached');
- return '<div class="panel"><div class="lbl">'+title+'</div><div class="big">'+(o.hasF?fmt(o.f):'–')+'</div><div class="'+cls(o.g)+'" style="font-weight:600;margin-top:6px">'+growthText+'</div>'
+ return '<div class="panel"><div class="lbl">'+title+'</div><div class="big">'+(o.hasF?fmt(o.f):'–')+'</div>'
+  +(growthText?'<div class="'+cls(o.g)+'" style="font-weight:600;margin-top:6px">'+growthText+'</div>':'')
   +(failed?'<div class="mini">Collection failed</div>':'')
   +'<div class="kv"><span>Views, 7 days</span><span>'+views+'</span></div><div class="kv"><span>Engagement · rate</span><span>'+eng+'</span></div></div>'}
 function render(){
