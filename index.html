@@ -146,7 +146,7 @@ html.locked #gate{display:flex}
 <nav class="tabs top" role="tablist" aria-label="Sections">
 <button role="tab" id="secbtn-analytics" aria-controls="sec-analytics" aria-selected="true" data-sec="analytics">Analytics</button>
 <button role="tab" id="secbtn-partnerships" aria-controls="sec-partnerships" aria-selected="false" tabindex="-1" data-sec="partnerships">Partnerships</button>
-<button role="tab" id="secbtn-content-generation" aria-controls="sec-content-generation" aria-selected="false" tabindex="-1" data-sec="content-generation">Content Intelligence</button>
+<button role="tab" id="secbtn-content-generation" aria-controls="sec-content-generation" aria-selected="false" tabindex="-1" data-sec="content-generation" hidden>Content Intelligence</button>
 <button role="tab" id="secbtn-merchandise" aria-controls="sec-merchandise" aria-selected="false" tabindex="-1" data-sec="merchandise">Merchandise</button>
 </nav>
 
@@ -736,11 +736,14 @@ function renderGrowth(){
  s3=[{name:'All subsidiaries',color:'var(--ink)',bold:true,pts:tot(s3.map(s=>s.pts))}].concat(s3);
  [[1,s1,ann],[2,s2,null],[3,s3,null]].forEach(x=>{drawChart(x[0],x[1],x[2]);statsTable(x[0],x[1])})}
 $('sm').onchange=renderGrowth;
-const SECS=['analytics','content-generation','partnerships','merchandise'],SUBS=['main','subsidiary','partner'];
+// Archived: keep the Content Intelligence markup and code available for a future return.
+const CONTENT_INTELLIGENCE_ARCHIVED=true;
+const SECS=['analytics','partnerships','merchandise'],SUBS=['main','subsidiary','partner'];
 const SECNAME={analytics:'Analytics','content-generation':'Content Intelligence',partnerships:'Partnerships',merchandise:'Merchandise'},SUBNAME={main:'Main Account',subsidiary:'Subsidiary Accounts',partner:'Campaign Tracker'};
 let lastSub='main';
 function route(){let [sec,sub]=location.hash.slice(1).split('/');
  if(sec==='sales')sec='partnerships'; // keep earlier Sales tab links working
+ if(CONTENT_INTELLIGENCE_ARCHIVED&&sec==='content-generation')sec='analytics';
  if(sec==='monthly'){sec='analytics';sub='monthly'}
  if(SUBS.includes(sec)){sub=sec;sec='analytics'}      // old bookmarks like #subsidiary still work
  if(sub==='monthly'){sub='main';$('monthlyDetails').open=true} // keep old Monthly Performance links working
@@ -1060,7 +1063,7 @@ syncClipConnectionUI(false);
 const ciWorkspace=createContentIntelligence({get:$,escape:esc,format:fmt,date:centralToday,
  normalizeUrl:normalizeAgentUrl,postsFromCSV:setTop,setPosts:rows=>{TP=rows},renderPost:renderIndividualPost,ask:answerCIQuestion,loadClipJobs:refreshClipJobs});
 function activateContentWorkspace(){
- if(!$('sec-content-generation').hidden)ciWorkspace.activate();
+ if(!CONTENT_INTELLIGENCE_ARCHIVED&&!$('sec-content-generation').hidden)ciWorkspace.activate();
 }
 window.addEventListener('hashchange',activateContentWorkspace);
 activateContentWorkspace();
