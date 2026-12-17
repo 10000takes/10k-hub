@@ -32,6 +32,26 @@ test('Not Now stays out of reply and overdue attention statuses', () => {
   assert.equal(work.priority, 5);
 });
 
+test('newer manual outreach supersedes an old saved follow-up date without hiding open tasks', () => {
+  const northland = pipelineWork({
+    next_follow_up: '2025-12-11',
+    manual_last_contact_at: '2026-12-15T12:00:00Z',
+  }, {}, '2026-12-17');
+  assert.equal(northland.last, '2026-12-15T12:00:00Z');
+  assert.equal(northland.staleManualDate, '2025-12-11');
+  assert.equal(northland.next, '');
+  assert.equal(northland.status, 'unscheduled');
+
+  const withOpenTask = pipelineWork({
+    next_follow_up: '2025-12-11',
+    manual_last_contact_at: '2026-12-15T12:00:00Z',
+    pipeline_tasks: [{ due_at: '2026-12-16' }],
+  }, {}, '2026-12-17');
+  assert.equal(withOpenTask.next, '2026-12-16');
+  assert.equal(withOpenTask.status, 'overdue');
+  assert.equal(withOpenTask.tasks.length, 1);
+});
+
 test('filters and sorts the entire stage ahead of pagination, including missing contacts', () => {
   const rows = Array.from({ length: 301 }, (_, index) => ({
     name: 'Company '+String(index).padStart(3,'0'), stage: 'Contacted',

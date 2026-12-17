@@ -35,11 +35,12 @@ function pipelineWork(record, data, today) {
   const outreachRecipient = contacts.length ? '' : pipelineGmailRecipient(record.gmail_last_sent_recipients);
   const tasks = parsePipelineList(record.pipeline_tasks);
   const manualDate = record.next_follow_up || data.next_follow_up || '';
-  const next = [manualDate, ...tasks.map(task => task.due_at)].filter(Boolean).sort()[0] || '';
   const last = [record.last_contact || data.last_contact, record.gmail_last_sent_at, record.resend_last_sent_at, record.manual_last_contact_at]
     .filter(value => Number.isFinite(Date.parse(value))).sort((a,b)=>Date.parse(b)-Date.parse(a))[0] || '';
+  const staleManualDate = manualDate && last && manualDate < last.slice(0,10) ? manualDate : '';
+  const next = [staleManualDate ? '' : manualDate, ...tasks.map(task => task.due_at)].filter(Boolean).sort()[0] || '';
   const replied = Boolean(record.gmail_last_reply_at && (!last || Date.parse(record.gmail_last_reply_at) > Date.parse(last)));
-  const work = { contacts, outreachRecipient, tasks, manualDate, next, last };
+  const work = { contacts, outreachRecipient, tasks, manualDate: staleManualDate ? '' : manualDate, staleManualDate, next, last };
   if (record.stage === 'Not Now') return { ...work, status: '', priority: 5 };
   if (replied) return { ...work, status: 'replied', priority: 0 };
   if (next && next < today) return { ...work, status: 'overdue', priority: 1 };
@@ -237,7 +238,7 @@ function createSalesPipeline({ get, stages, date, name, data, stage, money, esca
 
   function drawDrawer(item) {
     drawerRevision = JSON.stringify(item);
-    const { record, data, name, stage, contacts, tasks, manualDate, last, next, value } = item;
+    const { record, data, name, stage, contacts, tasks, manualDate, staleManualDate, last, next, value } = item;
     const lead = record.entity_type==='lead';
     get('salesPipelineDrawerTitle').textContent = name;
     get('salesPipelineDrawerIndustry').textContent = record.industry || '';
@@ -259,6 +260,7 @@ function createSalesPipeline({ get, stages, date, name, data, stage, money, esca
       +(data.company_description?'<section><h4>Company information</h4><p>'+esc(data.company_description)+'</p></section>':'')
       +'<section><h4>Associated contacts</h4>'+contactList+'</section>'
       +'<section id="salesPipelineFollowUp" tabindex="-1"><h4>Follow-up</h4>'
+      +(staleManualDate?'<p class="sales-note">The saved follow-up date ('+esc(formatDate(staleManualDate))+') predates the latest contact. Choose a new date if another follow-up is needed.</p>':'')
       +(lead?'<form class="pipeline-task-form" id="salesPipelineManualFollow"><label><span>Lead follow-up date</span><input type="date" value="'+esc(manualDate)+'"></label><button class="alt" type="submit">Save date</button></form>':'')
       +taskList+(record.pipeline_company_id?'<form class="pipeline-entry-form" id="salesPipelineAddTask"><strong>Add follow-up task</strong><label>What needs doing?<input name="title" required maxlength="240" placeholder="Call the new contact"></label><label>Due date<input name="due_at" type="date" required></label><label>Details<textarea name="notes" maxlength="2000" rows="2" placeholder="Optional context"></textarea></label><button class="alt" type="submit">Add task</button></form>':'<p class="sales-note">Link this record to a company before adding a task.</p>')+'</section>'
       +'<section id="salesPipelineHistory" tabindex="-1"><h4>Communications</h4><div id="salesPipelineMessages" class="pipeline-messages"></div>'
