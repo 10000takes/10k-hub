@@ -32,7 +32,7 @@ nav ol{display:flex;flex-wrap:wrap;gap:6px 24px;margin:16px 0 22px;padding-left:
 <main>
 <a class="back" href="index.html#partnerships">← Back to Partnerships in 10K Hub</a>
 <h1>Outreach Prompt Guide</h1>
-<p class="intro">Open the <strong>Prospecting Assistant</strong> chat in ChatGPT and use <strong>10K Hub CRM — Production</strong>. Copy one prompt at a time into that same chat. Aim to research, save, and draft first-touch emails for 20 distinct qualified companies per Central calendar day. Review and send the drafts yourself. Follow-up drafts are separate from that first-touch target.</p>
+<p class="intro">Open the <strong>Prospecting Assistant</strong> chat in ChatGPT and use <strong>10K Hub CRM — Production</strong>. Copy Prompt 1 for the shortlist, then use Prompt 2 to approve and complete the batch. After sending, use Prompts 3 and 4 to check the results. Aim to research, save, and draft first-touch emails for 20 distinct qualified companies per Central calendar day. Review and send the drafts yourself. Follow-up drafts are separate from that first-touch target.</p>
 
 <div class="tabs" role="tablist" aria-label="Outreach guide sections">
  <button class="tab" id="first-touch-tab" type="button" role="tab" aria-selected="true" aria-controls="first-touch-panel">First-touch outreach</button>
@@ -40,14 +40,12 @@ nav ol{display:flex;flex-wrap:wrap;gap:6px 24px;margin:16px 0 22px;padding-left:
 </div>
 <div id="first-touch-panel" role="tabpanel" aria-labelledby="first-touch-tab">
 
-<aside class="card note"><p><strong>Drafts with a blank To field:</strong> Add the address in Gmail, let Gmail save the draft, then run <a href="#verify-drafts">Prompt 4</a> before sending. The CRM requires an external recipient to link the draft.</p></aside>
+<aside class="card note"><p><strong>Drafts with a blank To field:</strong> Add the address in Gmail, let Gmail save the draft, then rerun <a href="#save-leads">Prompt 2</a> for those drafts to verify their updated recipients and CRM links before sending. The CRM requires an external recipient to link the draft.</p></aside>
 
 <nav aria-label="Outreach prompts">
  <ol>
   <li><a href="#find">Find companies and check CRM</a></li>
-  <li><a href="#save-leads">Save leads</a></li>
-  <li><a href="#create-drafts">Create drafts</a></li>
-  <li><a href="#verify-drafts">Verify draft links</a></li>
+  <li><a href="#save-leads">Approve, save, draft, and verify</a></li>
   <li><a href="#verify-sends">Verify sends</a></li>
   <li><a href="#follow-up">Review follow-ups</a></li>
  </ol>
@@ -68,37 +66,15 @@ nav ol{display:flex;flex-wrap:wrap;gap:6px 24px;margin:16px 0 22px;padding-left:
 
 <section class="card" id="save-leads" aria-labelledby="save-leads-title">
  <div class="prompt-heading">
-  <h2 id="save-leads-title">2. Save approved prospects</h2>
+  <h2 id="save-leads-title">2. Approve, save, draft, and verify</h2>
   <div class="copy-controls"><button type="button" class="copy-prompt" aria-label="Copy prompt 2" hidden>Copy prompt</button><span class="copy-status" role="status"></span></div>
  </div>
  <div class="prompt-text">
-  <p>I approve the up to 20 prospects in your final shortlist from Step 1 for saving in <strong>10K Hub CRM — Production</strong>. If you proposed fewer than 20 qualified prospects, I approve all of those instead. This is my authorization to complete the CRM entries; do not pause for another approval.</p>
-  <p>Finish the Production CRM checks for each company, working in smaller batches if needed. Reuse existing records and create only what’s missing. Save the sourced research and campaign idea. Link a named contact when their identity is verified, and save an email only when it’s sourced or I provide it. A missing email is <strong>Needs recipient</strong>, not a reason to skip saving a qualified prospect. Hold only companies with an unresolved duplicate, client, or prior-outreach conflict, and continue with the others. Do not change lead stages or send email.</p>
-  <p>Return a table with company ID, saved prospect ID, existing lead ID if present, contact if known, and recipient status. Flag any record you couldn’t verify. Leave the batch ready for drafting. The 10K Hub board will show the prospect under <strong>Contacted</strong> once Gmail sync confirms the send.</p>
- </div>
-</section>
-
-<section class="card" id="create-drafts" aria-labelledby="create-drafts-title">
- <div class="prompt-heading">
-  <h2 id="create-drafts-title">3. Create one personalized Gmail draft per approved company</h2>
-  <div class="copy-controls"><button type="button" class="copy-prompt" aria-label="Copy prompt 3" hidden>Copy prompt</button><span class="copy-status" role="status"></span></div>
- </div>
- <div class="prompt-text">
-  <p>Use the <code>partnerships@10ktakesmn.com</code> mailbox. Create one unsent Gmail draft per approved company, up to 20 distinct companies, after checking for an existing draft for the same outreach. Give each draft a distinct subject, a company-specific opening grounded in the research, a concrete partnership idea, and one clear next step. Keep the message concise.</p>
-  <p>Use the verified email or official team inbox if available. If there’s no verified address, leave <strong>To</strong>, <strong>Cc</strong>, and <strong>Bcc</strong> blank and mark the draft <strong>Needs recipient</strong>. Use a greeting that works without a person’s name. If your Gmail tool can’t save a draft with a blank To field, return the subject and body so I can create it myself.</p>
-  <p>Return a checklist of <strong>Ready for recipient review</strong>, <strong>Needs recipient</strong>, and any drafts you couldn’t create. Keep every message unsent.</p>
- </div>
-</section>
-
-<section class="card" id="verify-drafts" aria-labelledby="verify-drafts-title">
- <div class="prompt-heading">
-  <h2 id="verify-drafts-title">4. Verify that the saved drafts are linked to the right companies</h2>
-  <div class="copy-controls"><button type="button" class="copy-prompt" aria-label="Copy prompt 4" hidden>Copy prompt</button><span class="copy-status" role="status"></span></div>
- </div>
- <div class="prompt-text">
-  <p>I’ve reviewed the drafts and added any missing addresses I could confirm. Find each current unsent draft in <code>partnerships@10ktakesmn.com</code> using its company and exact subject. Check the saved recipient and look up the current Gmail API message ID after any edits. Leave drafts still missing a recipient marked <strong>Needs recipient</strong>.</p>
-  <p>In Production CRM, check the communication history first. If the draft is already linked to the intended company, verify the existing entry. If it’s absent, use <code>record_gmail_draft</code> with the company ID, the Gmail message ID, and the existing lead or saved prospect ID as <code>record_id</code>. Include a contact ID only if that contact is linked to the company and their saved email matches the draft recipient. An official team inbox can be linked at the company level.</p>
-  <p>Read back the result and report <strong>Ready to send</strong>, <strong>Needs recipient</strong>, or <strong>Needs CRM review</strong> for each company. Flag any conflicting association or duplicate for me. Keep every message unsent.</p>
+  <p>I approve the up to 20 qualified companies in your final shortlist from Step 1 for saving in <strong>10K Hub CRM — Production</strong> and creating one unsent first-touch Gmail draft for each. If you proposed fewer than 20, I approve all of those instead. This authorizes the CRM entries and drafts; complete the workflow without pausing for another approval. Do not send any email or change lead stages.</p>
+  <p>Confirm the Production environment. For each approved company, finish the CRM checks for duplicate companies, contacts, prospects, leads, clients, prior outreach, and existing drafts. Work in smaller batches if needed. Reuse existing records; create only missing ones. Save the sourced research and campaign idea. Link a named contact only when their identity is verified, and save an email only when it is sourced or I provided it. Hold only unresolved duplicate, client, or prior-outreach conflicts, and continue with the other companies. A missing email is <strong>Needs recipient</strong>, not a reason to skip saving a qualified prospect.</p>
+  <p>In <code>partnerships@10ktakesmn.com</code>, create one personalized, unsent Gmail draft per approved company only if no draft already exists for that outreach. Give it a distinct subject, a company-specific opening grounded in the research, a concrete partnership idea, and one clear next step. Keep it concise. Use a verified address or official team inbox when available. Otherwise leave <strong>To</strong>, <strong>Cc</strong>, and <strong>Bcc</strong> blank, use a greeting that works without a person’s name, and mark it <strong>Needs recipient</strong>. If Gmail cannot save a draft with a blank To field, return the subject and body for me to create manually.</p>
+  <p>For every saved draft with an external recipient, find its current Gmail API message ID and verify its recipient and exact subject. Check CRM communication history before writing. If the draft is already linked to the intended company, verify that entry; otherwise use <code>record_gmail_draft</code> with the company ID, Gmail message ID, and existing lead or saved prospect ID as <code>record_id</code>. Include a contact ID only when that contact is linked to the company and its saved email matches the draft recipient. An official team inbox can be linked at the company level. Read back the association. Do not link drafts with a blank recipient or unresolved mismatch.</p>
+  <p>Return one table with company ID, prospect or lead ID, contact and recipient status, draft subject and Gmail message ID when available, and <strong>Ready to send</strong>, <strong>Needs recipient</strong>, or <strong>Needs CRM review</strong>. Flag conflicts and any draft you could not create or verify. Keep all drafts unsent. If I rerun this prompt after adding a missing address in Gmail, limit the work to the companies I name. Reuse their existing CRM records and drafts, find each edited draft’s current message ID, and verify its CRM link without creating duplicates.</p>
  </div>
 </section>
 
@@ -106,8 +82,8 @@ nav ol{display:flex;flex-wrap:wrap;gap:6px 24px;margin:16px 0 22px;padding-left:
 
 <section class="card" id="verify-sends" aria-labelledby="verify-sends-title">
  <div class="prompt-heading">
-  <h2 id="verify-sends-title">5. Verify the sent emails in CRM</h2>
-  <div class="copy-controls"><button type="button" class="copy-prompt" aria-label="Copy prompt 5" hidden>Copy prompt</button><span class="copy-status" role="status"></span></div>
+  <h2 id="verify-sends-title">3. Verify the sent emails in CRM</h2>
+  <div class="copy-controls"><button type="button" class="copy-prompt" aria-label="Copy prompt 3" hidden>Copy prompt</button><span class="copy-status" role="status"></span></div>
  </div>
  <div class="prompt-text">
   <p>I’ve manually sent the drafts I approved in Gmail. In <strong>10K Hub CRM — Production</strong>, check each company’s communication history for the matching <strong>Gmail · sent</strong> entry. Verify the recipient, subject, and company. If a message is still shown as a draft or is missing, mark it <strong>Waiting for sync</strong> so we can check again after the next scheduled run, normally about 15 minutes.</p>
@@ -117,8 +93,8 @@ nav ol{display:flex;flex-wrap:wrap;gap:6px 24px;margin:16px 0 22px;padding-left:
 
 <section class="card" id="follow-up" aria-labelledby="follow-up-title">
  <div class="prompt-heading">
-  <h2 id="follow-up-title">6. Review replies and follow-up tasks</h2>
-  <div class="copy-controls"><button type="button" class="copy-prompt" aria-label="Copy prompt 6" hidden>Copy prompt</button><span class="copy-status" role="status"></span></div>
+  <h2 id="follow-up-title">4. Review replies and follow-up tasks</h2>
+  <div class="copy-controls"><button type="button" class="copy-prompt" aria-label="Copy prompt 4" hidden>Copy prompt</button><span class="copy-status" role="status"></span></div>
  </div>
  <div class="prompt-text">
   <p>Check the Production CRM threads for this batch. Report any <strong>Gmail · received</strong> replies, open follow-ups, and due dates. For a send linked to a CRM contact, verify the automatic follow-up is due four business days after sending and that a matched reply in the same thread moves the company to In Discussion, cancels automatic prospecting follow-up tasks, and requires a manual next action. A reply alone does not prove interest; flag declines for review. If automatic follow-up drafting is enabled, identify any <strong>Gmail · draft</strong> created in the original thread, and tell me to review its wording and recipient before I send it. Flag any company-only outreach that needs a manual follow-up. Give me the next actions by company and keep this review read-only.</p>
