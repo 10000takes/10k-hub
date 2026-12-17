@@ -1,0 +1,48 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
+
+const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+const code = html.slice(html.indexOf('const fmt='), html.indexOf('function render(){'));
+const { fridayOnOrBefore, fridayChange, weeklyText, agg, card } = runInNewContext(
+  `${code}\n({ fridayOnOrBefore, fridayChange, weeklyText, agg, card })`,
+  { monthlyFollowerError: false, monthlyMetricsError: false, monthlyFollowerSource: 'current' },
+);
+const rows = (entries) => entries.map(([d, f]) => ({ d, f }));
+
+test('weekly figures stay on the same two Friday snapshots through the following Thursday', () => {
+  assert.equal(fridayOnOrBefore('2026-12-11'), '2026-12-11');
+  assert.equal(fridayOnOrBefore('2026-12-16'), '2026-12-11');
+  assert.equal(fridayOnOrBefore('2026-12-17'), '2026-12-11');
+  assert.equal(fridayOnOrBefore('2026-12-18'), '2026-12-18');
+  const S = { '10K Takes|Facebook': rows([
+    ['2026-12-04', 100], ['2026-12-11', 125], ['2026-12-16', 145],
+  ]) };
+  const ix = {
+    '10K Takes|Facebook|views_7d': rows([
+      ['2026-12-04', 400], ['2026-12-11', 500], ['2026-12-16', 900],
+    ]),
+  };
+  const key = ['10K Takes|Facebook'];
+  const friday = fridayOnOrBefore('2026-12-16');
+  assert.equal(fridayChange(key, S, ix, friday, 'followers').change, 25);
+  assert.equal(fridayChange(key, S, ix, friday, 'views_7d').percent, 25);
+  assert.equal(agg(key, S, ix, '2026-12-16', friday).f, 145, 'the current total remains daily');
+  assert.equal(agg(key, S, ix, '2026-12-16', friday).g, 25, 'the weekly gain remains on Friday');
+  assert.doesNotMatch(card('Facebook', agg(key, S, ix, '2026-12-16', friday)), /Followers collected:|Views collected:|Engagement collected:|Friday comparison:/);
+});
+
+test('missing Friday data never falls back to another day or reports a partial total', () => {
+  const S = {
+    '10K Takes|Facebook': rows([['2026-12-04', 100], ['2026-12-11', 125]]),
+    '10K Takes|Instagram': rows([['2026-12-04', 200], ['2026-12-10', 240], ['2026-12-12', 245]]),
+  };
+  const result = fridayChange(Object.keys(S), S, {}, '2026-12-11', 'followers');
+  assert.equal(result.complete, false);
+  assert.equal(result.change, null);
+  assert.equal(weeklyText(result), 'Collection failed');
+  const single = agg(['10K Takes|Instagram'], S, {}, '2026-12-12', '2026-12-11');
+  assert.match(card('Instagram', single), /Collection failed/);
+  assert.doesNotMatch(card('Instagram', single), /Followers collected:|Views collected:|Engagement collected:/);
+});
