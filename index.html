@@ -154,7 +154,7 @@ html.locked #gate{display:flex}
 <details class="analytics-section" open>
 <summary>All Accounts Combined</summary>
 <div class="analytics-section-body">
-<div class="sub" style="margin-top:14px">Latest collected totals and recent change for connected accounts. Collection dates vary by platform.<div id="collectionHealth" role="status" aria-live="polite"></div></div>
+<div class="sub" style="margin-top:14px">Latest collected totals with weekly changes measured Friday to Friday. Collection dates vary by platform.<div id="collectionHealth" role="status" aria-live="polite"></div></div>
 <section class="hero" id="netTop"></section>
 </div>
 </details>
@@ -220,7 +220,7 @@ html.locked #gate{display:flex}
 <div class="analytics-section-body">
 <div class="sub" style="margin-bottom:6px">Wild Takes, 10K Howls, State of Skol, The Underline and Captain's Patch, combined by platform.</div>
 <div class="plats" id="subCards"></div>
-<div class="sub" style="margin:14px 0 6px">By subsidiary account. Each cell: current followers and gain over the last 7 days.</div>
+<div class="sub" style="margin:14px 0 6px">By subsidiary account. Each cell shows the latest follower total and the change between the two most recent Friday snapshots.</div>
 <div class="scroll"><table id="tbl"></table></div>
 </div>
 </details>
@@ -564,78 +564,96 @@ function makeSample(){sample=true;rows=[];const end=new Date();end.setUTCHours(0
   for(let w=10;w>=0;w--){const d=new Date(end.getTime()-w*7*864e5).toISOString().slice(0,10);v+=g*(0.4+r()*1.4);rows.push({d,a:a.n,p,f:Math.round(v)})}}));}
 function series(){const m={};rows.forEach(r=>{(m[r.a+'|'+r.p]=m[r.a+'|'+r.p]||[]).push(r)});Object.values(m).forEach(a=>a.sort((x,y)=>x.d<y.d?-1:1));return m}
 function at(arr,d){let v=null;if(!arr)return v;for(const r of arr){if(r.d<=d)v=r.f;else break}return v}
-function snapshotGrowth(key,S){const a=(S[key]||[]).slice().sort((x,y)=>x.d.localeCompare(y.d));return a.length>=2?{g:a[a.length-1].f-a[a.length-2].f,hasGrowth:true}:{g:0,hasGrowth:false}}
-function snapshotGrowthTotal(keys,S){const changes=keys.map(k=>snapshotGrowth(k,S));return{g:changes.reduce((n,x)=>n+x.g,0),hasGrowth:changes.length>0&&changes.every(x=>x.hasGrowth)}}
+function fridayOnOrBefore(day){return ad(day,-((new Date(pd(day)).getUTCDay()+2)%7))}
+function exactSnapshot(list,day){return list?.find(row=>row.d===day)?.f??null}
+function fridayChange(keys,S,ix,friday,metric){
+ const previous=ad(friday,-7),result={current:0,previous:0,covered:0,missingCurrent:0,missingPrevious:0,connected:0,missingConnection:0,friday,priorFriday:previous};
+ keys.forEach(key=>{
+  const list=metric==='followers'?S[key]:ix[key+'|'+metric];
+  if(!list?.length){result.missingConnection++;return}
+  result.connected++;
+  const current=exactSnapshot(list,friday),prior=exactSnapshot(list,previous);
+  if(current==null)result.missingCurrent++;
+  if(prior==null)result.missingPrevious++;
+  if(current!=null&&prior!=null){result.current+=current;result.previous+=prior;result.covered++}
+ });
+ result.complete=result.covered===keys.length&&keys.length>0;
+ result.change=result.complete?result.current-result.previous:null;
+ result.percent=result.complete?pc(result.current,result.previous):null;
+ return result;
+}
 const pc=(n,o)=>o>0?(n-o)/o*100:null;
 const pct=n=>n==null?'':(n>0?'+':n<0?'−':'')+Math.abs(n).toFixed(1)+'%';
 const pts2=n=>(n>=0?'+':'−')+Math.abs(n).toFixed(2)+' pts';
 function mIndex(){const ix={};MET.forEach(r=>{const k=r.a+'|'+r.p+'|'+r.m;(ix[k]=ix[k]||[]).push({d:r.d,f:r.v})});Object.values(ix).forEach(a=>a.sort((x,y)=>x.d<y.d?-1:1));return ix}
-function agg(keys,S,ix,asof){
- const o={f:0,hasF:false,g:0,gb:0,g2:0,v:0,pv:0,nV:0,nPV:0,e:0,vE:0,pe:0,pvE:0,nE:0,nPE:0,coll:false,fd:[],vd:[],ed:[]};
- keys.forEach(k=>{const a=S[k],c=at(a,asof),p1=at(a,ad(asof,-7)),p2=at(a,ad(asof,-14));
-  if(c!=null){o.f+=c;o.hasF=true;o.fd.push(a.filter(r=>r.d<=asof).slice(-1)[0].d)}
-  if(c!=null&&p1!=null){o.g+=c-p1;o.gb+=p1}
-  if(p1!=null&&p2!=null)o.g2+=p1-p2;
+function agg(keys,S,ix,asof,friday){
+ const o={f:0,hasF:false,v:0,nV:0,e:0,vE:0,nE:0,coll:false};
+ keys.forEach(k=>{const a=S[k],c=at(a,asof);
+  if(c!=null){o.f+=c;o.hasF=true}
   const V=ix[k+'|views_7d'],E=ix[k+'|engagements_7d'];
-  if(V&&V.length){const d=V[V.length-1].d,v=at(V,d),v1=at(V,ad(d,-7));o.v+=v;o.nV++;o.vd.push(d);if(v1!=null){o.pv+=v1;o.nPV++}
-   if(E&&E.length){const e=at(E,d),e1=at(E,ad(d,-7));if(e!=null){o.e+=e;o.vE+=v;o.nE++;o.ed.push(E.filter(r=>r.d<=d).slice(-1)[0].d);} if(e1!=null&&v1!=null){o.pe+=e1;o.pvE+=v1;o.nPE++}}}
+  if(V&&V.length){const d=V[V.length-1].d,v=at(V,d);o.v+=v;o.nV++;
+   if(E&&E.length){const e=at(E,d);if(e!=null){o.e+=e;o.vE+=v;o.nE++}}}
   else if(ix[k+'|views_total'])o.coll=true});
+ o.weeklyFollowers=fridayChange(keys,S,ix,friday,'followers');
+ o.weeklyViews=fridayChange(keys,S,ix,friday,'views_7d');
+ o.weeklyEngagements=fridayChange(keys,S,ix,friday,'engagements_7d');
+ o.g=o.weeklyFollowers.change;
+ o.gb=o.weeklyFollowers.previous;
  return o}
-function vChg(o){return o.nV&&o.nPV===o.nV?pc(o.v,o.pv):null}
 function rate(o){return o.vE>0?o.e/o.vE*100:null}
-function rate1(o){return o.nE&&o.nPE===o.nE&&o.pvE>0?o.pe/o.pvE*100:null}
-function collectionDateLabel(dates){
- const unique=[...new Set(dates)].sort();
- return unique.length?(unique.length===1?unique[0]:unique[0]+' to '+unique[unique.length-1]):'not collected';
+function weeklyText(change){
+ if(change.missingCurrent)return 'Collection failed';
+ if(!change.connected)return 'Not connected yet';
+ if(change.missingConnection)return 'Partial coverage';
+ if(!change.complete)return 'Needs two Friday snapshots';
+ return sg(change.change);
 }
+function weeklyComparison(change){
+ if(!change.complete)return weeklyText(change);
+ return change.percent==null?sg(change.change)+' vs prior Friday':pct(change.percent)+' vs prior Friday';
+}
+function fridayPeriod(change){return change.priorFriday+' to '+change.friday}
 function centralToday(){return new Intl.DateTimeFormat('en-CA',{timeZone:'America/Chicago',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}
 function renderCollectionHealth(S,ix){
- const today=centralToday(),cut=ad(today,-1),items=[];
+ const today=centralToday(),cut=ad(today,-1),fridayCut=fridayOnOrBefore(cut),items=[];
  AC.forEach(a=>a.p.forEach(p=>{const key=a.n+'|'+p;
   const last=list=>list&&list.length?list[list.length-1].d:'';
   const f=last(S[key]),v=last(ix[key+'|views_7d']),e=last(ix[key+'|engagements_7d']);
   if(!f&&!v&&!e)return;
-  const stale=[f,v,e].some(d=>d&&d<cut),missing=!f||!v||!e;
+  const stale=(f&&f<(p==='X/Twitter'&&a.n!=='10K Takes'?fridayCut:cut))
+    ||(v&&v<(p==='X/Twitter'?fridayCut:cut))||(e&&e<(p==='X/Twitter'?fridayCut:cut)),missing=!f||!v||!e;
   items.push({a:a.n,p,f,v,e,stale,missing});
  }));
  const stale=items.filter(x=>x.stale).length;
- $('collectionHealth').innerHTML='<p class="'+(stale?'down':'')+'">'+(stale?'Attention: '+stale+' account/platform combination(s) include data older than yesterday. Totals include older snapshots.':'Collection dates are shown below; these totals are snapshots, not live app counts.')+'</p><details><summary>Collection dates by account and platform</summary><table><thead><tr><th>Account / platform</th><th>Followers</th><th>7-day views</th><th>7-day engagement</th><th>Status</th></tr></thead><tbody>'+items.map(x=>'<tr><td>'+x.a+' / '+x.p+'</td><td>'+(x.f||'Not collected')+'</td><td>'+(x.v||'Not collected')+'</td><td>'+(x.e||'Not collected')+'</td><td>'+(x.stale?'Stale':x.missing?'Partial coverage':'Recent snapshot')+'</td></tr>').join('')+'</tbody></table></details>';
+ $('collectionHealth').innerHTML='<p class="'+(stale?'down':'')+'">'+(stale?'Attention: '+stale+' account/platform combination(s) are behind their expected collection day. Totals may include older snapshots.':'Collection dates are shown below; these totals are snapshots, not live app counts.')+'</p><details><summary>Collection dates by account and platform</summary><table><thead><tr><th>Account / platform</th><th>Followers</th><th>7-day views</th><th>7-day engagement</th><th>Status</th></tr></thead><tbody>'+items.map(x=>'<tr><td>'+x.a+' / '+x.p+'</td><td>'+(x.f||'Not collected')+'</td><td>'+(x.v||'Not collected')+'</td><td>'+(x.e||'Not collected')+'</td><td>'+(x.stale?'Stale':x.missing?'Partial coverage':'Recent snapshot')+'</td></tr>').join('')+'</tbody></table></details>';
 }
 function card(title,o){
- const vc=vChg(o),er=rate(o),er1=rate1(o),none=o.coll?'collecting data':'not connected yet';
- const views=o.nV?'<b>'+fmt(o.v)+'</b>'+(vc==null?'':' <span class="'+cls(vc)+'">'+pct(vc)+'</span>'):none;
- const eng=o.nE?'<b>'+fmt(o.e)+'</b> · '+er.toFixed(2)+'%'+(er1!=null?' <span class="'+cls(er-er1)+'">'+pts2(er-er1)+'</span>':''):(o.nV?'–':none);
- const growthText=o.growthLabel?(o.hasGrowth===false?'Needs another X snapshot':sg(o.g)+o.growthLabel):sg(o.g)+' this week';
+ const er=rate(o),none=o.coll?'collecting data':'not connected yet';
+ const views=o.nV?'<b>'+fmt(o.v)+'</b> · <span class="'+cls(o.weeklyViews.change)+'">'+weeklyComparison(o.weeklyViews)+'</span>':none;
+ const eng=o.nE?'<b>'+fmt(o.e)+'</b> · '+er.toFixed(2)+'% rate · <span class="'+cls(o.weeklyEngagements.change)+'">'+weeklyComparison(o.weeklyEngagements)+'</span>':(o.nV?'–':none);
+ const growthText=o.weeklyFollowers.complete?weeklyText(o.weeklyFollowers)+' Friday to Friday':weeklyText(o.weeklyFollowers);
+ const failed=monthlyFollowerError||monthlyMetricsError||monthlyFollowerSource==='cached'||o.weeklyFollowers.missingCurrent||o.weeklyViews.missingCurrent||o.weeklyEngagements.missingCurrent;
  return '<div class="panel"><div class="lbl">'+title+'</div><div class="big">'+(o.hasF?fmt(o.f):'–')+'</div><div class="'+cls(o.g)+'" style="font-weight:600">'+growthText+'</div>'
-  +'<div class="mini">Followers collected: '+collectionDateLabel(o.fd)+'<br>Views collected: '+collectionDateLabel(o.vd)+'<br>Engagement collected: '+collectionDateLabel(o.ed)+'</div>'
+  +(failed?'<div class="mini">Collection failed</div>':'')
   +'<div class="kv"><span>Views, 7 days</span><span>'+views+'</span></div><div class="kv"><span>Engagement · rate</span><span>'+eng+'</span></div></div>'}
 function render(){
  const S=series(),ix=mIndex(),dates=[...new Set(rows.map(r=>r.d))].sort();
  if(!dates.length)return;
- const asof=dates[dates.length-1];
+ const asof=dates[dates.length-1],friday=fridayOnOrBefore(asof<centralToday()?asof:centralToday());
  renderCollectionHealth(S,ix);
  const mainK=AC[0].p.map(p=>AC[0].n+'|'+p),subA=AC.slice(1),subK=[];subA.forEach(a=>a.p.forEach(p=>subK.push(a.n+'|'+p)));
- const N=agg(KEYS,S,ix,asof),M=agg(mainK,S,ix,asof),B=agg(subK,S,ix,asof);
- const er=rate(N),er1=rate1(N),vc=vChg(N),dd=N.g-N.g2;
+ const N=agg(KEYS,S,ix,asof,friday),M=agg(mainK,S,ix,asof,friday),B=agg(subK,S,ix,asof,friday);
+ const er=rate(N),before=fridayChange(KEYS,S,ix,ad(friday,-7),'followers'),dd=N.g!=null&&before.change!=null?N.g-before.change:null;
  $('netTop').innerHTML=
   '<div class="panel"><div class="lbl">Total followers, all accounts</div><div class="big">'+fmt(N.f)+'</div><div class="mini">Main '+fmt(M.f)+' · Subsidiaries '+fmt(B.f)+'</div></div>'
-  +'<div class="panel"><div class="lbl">Followers gained this week</div><div class="big '+cls(N.g)+'">'+sg(N.g)+'</div><div class="mini">'+(N.gb?(N.g/N.gb*100).toFixed(2)+'% growth. ':'')+(N.g2||N.g?'Week before '+sg(N.g2)+' ('+sg(dd)+' change)':'Needs 2 weeks of history')+'</div></div>'
-  +'<div class="panel"><div class="lbl">Views, last 7 days</div><div class="big">'+(N.nV?fmt(N.v):'–')+'</div><div class="mini '+cls(vc)+'">'+(N.nV?(vc==null?'No prior week yet':pct(vc)+' vs last week'):'No data yet')+'</div></div>'
-  +'<div class="panel"><div class="lbl">Engagement, last 7 days</div><div class="big">'+(N.nE?fmt(N.e):'–')+'</div><div class="mini">'+(N.nE?'Rate '+er.toFixed(2)+'%'+(er1!=null?' ('+pts2(er-er1)+')':''):'No data yet')+'</div></div>';
- $('mainCards').innerHTML=card('All platforms',M)+AC[0].p.map(p=>{
-  const o=agg([AC[0].n+'|'+p],S,ix,asof);
-  if(p==='X/Twitter'){
-   const xRows=(S[AC[0].n+'|'+p]||[]).slice().sort((a,b)=>a.d.localeCompare(b.d));
-   if(xRows.length>=2){o.g=xRows[xRows.length-1].f-xRows[xRows.length-2].f;o.gb=xRows[xRows.length-2].f;o.f=xRows[xRows.length-1].f;o.hasF=true;o.hasGrowth=true}
-   else{o.g=0;o.hasGrowth=false}
-   o.growthLabel=' since previous X run';
-  }
-  return card(p,o)
- }).join('');
- $('subCards').innerHTML=card('All subsidiary platforms',B)+SUBP.map(p=>{const o=agg(subA.map(a=>a.n+'|'+p),S,ix,asof);if(p==='X/Twitter'){const x=snapshotGrowthTotal(subA.map(a=>a.n+'|'+p),S);o.g=x.g;o.hasGrowth=x.hasGrowth;o.growthLabel=' since previous X run'}return card(p,o)}).join('');
+  +'<div class="panel"><div class="lbl">Followers gained this week</div><div class="big '+cls(N.g)+'">'+weeklyText(N.weeklyFollowers)+'</div><div class="mini">'+fridayPeriod(N.weeklyFollowers)+(N.weeklyFollowers.complete&&N.gb>0?' · '+(N.g/N.gb*100).toFixed(2)+'% growth':'')+(dd!=null?' · Week before '+sg(before.change)+' ('+sg(dd)+' change)':'')+'</div></div>'
+  +'<div class="panel"><div class="lbl">Views, last 7 days</div><div class="big">'+(N.nV?fmt(N.v):'–')+'</div><div class="mini '+cls(N.weeklyViews.change)+'">'+weeklyComparison(N.weeklyViews)+' · '+fridayPeriod(N.weeklyViews)+'</div></div>'
+  +'<div class="panel"><div class="lbl">Engagement, last 7 days</div><div class="big">'+(N.nE?fmt(N.e):'–')+'</div><div class="mini '+cls(N.weeklyEngagements.change)+'">'+(N.nE?'Rate '+er.toFixed(2)+'% · ':'')+weeklyComparison(N.weeklyEngagements)+' · '+fridayPeriod(N.weeklyEngagements)+'</div></div>';
+ $('mainCards').innerHTML=card('All platforms',M)+AC[0].p.map(p=>card(p,agg([AC[0].n+'|'+p],S,ix,asof,friday))).join('');
+ $('subCards').innerHTML=card('All subsidiary platforms',B)+SUBP.map(p=>card(p,agg(subA.map(a=>a.n+'|'+p),S,ix,asof,friday))).join('');
  let h='<tr><th>Account</th>'+SUBP.map(p=>'<th>'+p+'</th>').join('')+'<th>Total</th></tr>';
- subA.forEach(a=>{const t=agg(a.p.map(p=>a.n+'|'+p),S,ix,asof),x=snapshotGrowth(a.n+'|X/Twitter',S);h+='<tr><td>'+a.n+'</td>'+SUBP.map(p=>{const c=agg([a.n+'|'+p],S,ix,asof),g=p==='X/Twitter'?x.g:c.g,hasGrowth=p==='X/Twitter'?x.hasGrowth:c.hasF;return '<td>'+(c.hasF?fmt(c.f):'–')+'<small class="'+cls(g)+'">'+(hasGrowth?sg(g):'–')+'</small></td>'}).join('')+'<td><b>'+fmt(t.f)+'</b><small class="'+cls(t.g)+'">'+sg(t.g)+'</small></td></tr>'});
- h+='<tr class="tot"><td>All subsidiaries</td>'+SUBP.map(p=>{const c=agg(subA.map(a=>a.n+'|'+p),S,ix,asof),x=p==='X/Twitter'?snapshotGrowthTotal(subA.map(a=>a.n+'|'+p),S):null,g=x?x.g:c.g,hasGrowth=x?x.hasGrowth:c.hasF;return '<td>'+fmt(c.f)+'<small class="'+cls(g)+'">'+(hasGrowth?sg(g):'–')+'</small></td>'}).join('')+'<td>'+fmt(B.f)+'<small class="'+cls(B.g)+'">'+sg(B.g)+'</small></td></tr>';
+ subA.forEach(a=>{const t=agg(a.p.map(p=>a.n+'|'+p),S,ix,asof,friday);h+='<tr><td>'+a.n+'</td>'+SUBP.map(p=>{const c=agg([a.n+'|'+p],S,ix,asof,friday);return '<td>'+(c.hasF?fmt(c.f):'–')+'<small class="'+cls(c.g)+'">'+weeklyText(c.weeklyFollowers)+'</small></td>'}).join('')+'<td><b>'+fmt(t.f)+'</b><small class="'+cls(t.g)+'">'+weeklyText(t.weeklyFollowers)+'</small></td></tr>'});
+ h+='<tr class="tot"><td>All subsidiaries</td>'+SUBP.map(p=>{const c=agg(subA.map(a=>a.n+'|'+p),S,ix,asof,friday);return '<td>'+fmt(c.f)+'<small class="'+cls(c.g)+'">'+weeklyText(c.weeklyFollowers)+'</small></td>'}).join('')+'<td>'+fmt(B.f)+'<small class="'+cls(B.g)+'">'+weeklyText(B.weeklyFollowers)+'</small></td></tr>';
  $('tbl').innerHTML=h;
  renderGrowth();
  $('sampleNote').innerHTML=sample?'<b>Sample data is loaded.</b> Clear all data, then import your real numbers to replace it.':'';
@@ -1191,6 +1209,7 @@ async function loadFollowerSnapshots(){
   const imported=ingest(await response.text(),false);
   if(!imported.some(r=>r.a==='10K Takes'))throw new Error('No main-account follower snapshots');
   monthlyFollowers=imported;
+  monthlyFollowerSource='current';monthlyFollowerError=false;
   $('msg').textContent='Loaded latest data from followers.csv.';
  }catch(error){
   console.error('Could not refresh followers.csv',error);
@@ -1207,7 +1226,7 @@ async function loadMonthlyMetrics(){
   if(!response.ok)throw new Error('HTTP '+response.status);
   const names=new Set(AC.map(a=>a.n));
   MET=(await response.text()).split(/\r?\n/).slice(1).map(l=>l.split(',')).filter(c=>c.length>=5&&names.has(c[1].trim())).map(c=>({d:c[0].trim(),a:c[1].trim(),p:c[2].trim(),m:c[3].trim(),v:Number(c[4])})).filter(r=>isFinite(r.v));
-  monthlyMetricsReady=true;
+  monthlyMetricsReady=true;monthlyMetricsError=false;
  }catch(error){monthlyMetricsError=true;console.error('Could not load metrics.csv',error)}
  window.renderMonthlyPerformance?.();
  try{render()}catch(error){console.error('Could not update analytics overview',error)}
