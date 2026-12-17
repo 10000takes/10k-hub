@@ -602,7 +602,7 @@ function agg(keys,S,ix,asof,friday){
  return o}
 function rate(o){return o.vE>0?o.e/o.vE*100:null}
 function weeklyText(change){
- if(change.missingCurrent)return 'Collection failed';
+ if(change.missingCurrent)return 'Missing Friday snapshot';
  if(!change.connected)return 'Not connected yet';
  if(change.missingConnection)return 'Partial coverage';
  if(!change.complete)return 'Needs two Friday snapshots';
@@ -641,7 +641,7 @@ function card(title,o,grouped=false){
  const views=o.nV?'<b>'+fmt(o.v)+'</b> · <span class="'+cls(o.weeklyViews.change)+'">'+cardStatus(o.weeklyViews)+'</span>':none;
  const eng=o.nE?'<b>'+fmt(o.e)+'</b> · '+er.toFixed(2)+'% rate · <span class="'+cls(o.weeklyEngagements.change)+'">'+cardStatus(o.weeklyEngagements)+'</span>':(o.nV?'–':none);
  const growthText=aggregate?aggregateWeeklyText(o.weeklyFollowers):weeklyText(o.weeklyFollowers);
- const failed=!aggregate&&(monthlyFollowerError||monthlyMetricsError||monthlyFollowerSource==='cached'||o.weeklyFollowers.missingCurrent||o.weeklyViews.missingCurrent||o.weeklyEngagements.missingCurrent);
+ const failed=!aggregate&&(monthlyFollowerError||monthlyMetricsError||monthlyFollowerSource==='cached');
  return '<div class="panel"><div class="lbl">'+title+'</div><div class="big">'+(o.hasF?fmt(o.f):'–')+'</div><div class="'+cls(o.g)+'" style="font-weight:600;margin-top:6px">'+growthText+'</div>'
   +(failed?'<div class="mini">Collection failed</div>':'')
   +'<div class="kv"><span>Views, 7 days</span><span>'+views+'</span></div><div class="kv"><span>Engagement · rate</span><span>'+eng+'</span></div></div>'}

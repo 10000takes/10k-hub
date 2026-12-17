@@ -45,9 +45,10 @@ test('missing Friday data never falls back to another day or reports a partial t
   const result = fridayChange(Object.keys(S), S, {}, '2026-12-11', 'followers');
   assert.equal(result.complete, false);
   assert.equal(result.change, null);
-  assert.equal(weeklyText(result), 'Collection failed');
+  assert.equal(weeklyText(result), 'Missing Friday snapshot');
   const single = agg(['10K Takes|Instagram'], S, {}, '2026-12-12', '2026-12-11');
-  assert.match(card('Instagram', single), /Collection failed/);
+  assert.match(card('Instagram', single), /Missing Friday snapshot/);
+  assert.doesNotMatch(card('Instagram', single), /Collection failed/);
   assert.doesNotMatch(card('Instagram', single), /Followers collected:|Views collected:|Engagement collected:/);
   const allPlatforms = card('All platforms', agg(Object.keys(S), S, {}, '2026-12-12', '2026-12-11'));
   assert.doesNotMatch(allPlatforms, /Collection failed/);
@@ -69,5 +70,19 @@ test('subsidiary groups show partial coverage when one account lacks its Friday 
   assert.equal(aggregateWeeklyText(grouped.weeklyFollowers), 'Partial coverage');
   assert.match(card('Instagram', grouped, true), /Partial coverage/);
   assert.doesNotMatch(card('Instagram', grouped, true), /Collection failed/);
-  assert.match(card('10K Howls Instagram', agg(['10K Howls|Instagram'], S, {}, '2026-12-11', '2026-12-11')), /Collection failed/);
+  assert.match(card('10K Howls Instagram', agg(['10K Howls|Instagram'], S, {}, '2026-12-11', '2026-12-11')), /Missing Friday snapshot/);
+});
+
+test('main X keeps its Friday follower gain without calling later metric captures failures', () => {
+  const key = '10K Takes|X/Twitter';
+  const S = { [key]: rows([['2026-12-04', 46408], ['2026-12-11', 46541], ['2026-12-16', 46685]]) };
+  const ix = {
+    [`${key}|views_7d`]: rows([['2026-12-04', 794351], ['2026-12-12', 823121]]),
+    [`${key}|engagements_7d`]: rows([['2026-12-04', 14507], ['2026-12-12', 9519]]),
+  };
+  const xCard = card('X/Twitter', agg([key], S, ix, '2026-12-16', '2026-12-11'));
+  assert.match(xCard, /font-weight:600;margin-top:6px">\+133<\/div>/);
+  assert.match(xCard, /823,121/);
+  assert.match(xCard, /Missing Friday snapshot/);
+  assert.doesNotMatch(xCard, /Collection failed/);
 });
