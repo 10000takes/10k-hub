@@ -45,9 +45,9 @@ test('missing Friday data never falls back to another day or reports a partial t
   const result = fridayChange(Object.keys(S), S, {}, '2026-12-11', 'followers');
   assert.equal(result.complete, false);
   assert.equal(result.change, null);
-  assert.equal(weeklyText(result), 'Missing Friday snapshot');
+  assert.equal(weeklyText(result), '');
   const single = agg(['10K Takes|Instagram'], S, {}, '2026-12-12', '2026-12-11');
-  assert.match(card('Instagram', single), /Missing Friday snapshot/);
+  assert.doesNotMatch(card('Instagram', single), /Missing Friday snapshot/);
   assert.doesNotMatch(card('Instagram', single), /Collection failed/);
   assert.doesNotMatch(card('Instagram', single), /Followers collected:|Views collected:|Engagement collected:/);
   const allPlatforms = card('All platforms', agg(Object.keys(S), S, {}, '2026-12-12', '2026-12-11'));
@@ -70,7 +70,7 @@ test('subsidiary groups show partial coverage when one account lacks its Friday 
   assert.equal(aggregateWeeklyText(grouped.weeklyFollowers), 'Partial coverage');
   assert.match(card('Instagram', grouped, true), /Partial coverage/);
   assert.doesNotMatch(card('Instagram', grouped, true), /Collection failed/);
-  assert.match(card('10K Howls Instagram', agg(['10K Howls|Instagram'], S, {}, '2026-12-11', '2026-12-11')), /Missing Friday snapshot/);
+  assert.doesNotMatch(card('10K Howls Instagram', agg(['10K Howls|Instagram'], S, {}, '2026-12-11', '2026-12-11')), /Missing Friday snapshot/);
 });
 
 test('main X keeps its Friday follower gain without calling later metric captures failures', () => {
@@ -83,6 +83,7 @@ test('main X keeps its Friday follower gain without calling later metric capture
   const xCard = card('X/Twitter', agg([key], S, ix, '2026-12-16', '2026-12-11'));
   assert.match(xCard, /font-weight:600;margin-top:6px">\+133<\/div>/);
   assert.match(xCard, /823,121/);
-  assert.match(xCard, /Missing Friday snapshot/);
+  assert.doesNotMatch(xCard, /Missing Friday snapshot/);
+  assert.doesNotMatch(xCard, /823,121\s*·\s*<span/);
   assert.doesNotMatch(xCard, /Collection failed/);
 });
