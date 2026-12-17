@@ -5,8 +5,8 @@ import { runInNewContext } from 'node:vm';
 
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 const code = html.slice(html.indexOf('const fmt='), html.indexOf('function render(){'));
-const { fridayOnOrBefore, fridayChange, weeklyText, agg, card } = runInNewContext(
-  `${code}\n({ fridayOnOrBefore, fridayChange, weeklyText, agg, card })`,
+const { fridayOnOrBefore, fridayChange, weeklyText, aggregateWeeklyText, agg, card } = runInNewContext(
+  `${code}\n({ fridayOnOrBefore, fridayChange, weeklyText, aggregateWeeklyText, agg, card })`,
   { monthlyFollowerError: false, monthlyMetricsError: false, monthlyFollowerSource: 'current' },
 );
 const rows = (entries) => entries.map(([d, f]) => ({ d, f }));
@@ -58,4 +58,16 @@ test('a follower loss uses a signed count on the platform card', () => {
   const S = { '10K Takes|Threads': rows([['2026-12-04', 100], ['2026-12-11', 92]]) };
   const threadsCard = card('Threads', agg(['10K Takes|Threads'], S, {}, '2026-12-11', '2026-12-11'));
   assert.match(threadsCard, /font-weight:600;margin-top:6px">−8<\/div>/);
+});
+
+test('subsidiary groups show partial coverage when one account lacks its Friday snapshot', () => {
+  const S = {
+    'Wild Takes|Instagram': rows([['2026-12-04', 100], ['2026-12-11', 110]]),
+    '10K Howls|Instagram': rows([['2026-12-04', 200], ['2026-12-10', 205]]),
+  };
+  const grouped = agg(Object.keys(S), S, {}, '2026-12-11', '2026-12-11');
+  assert.equal(aggregateWeeklyText(grouped.weeklyFollowers), 'Partial coverage');
+  assert.match(card('Instagram', grouped, true), /Partial coverage/);
+  assert.doesNotMatch(card('Instagram', grouped, true), /Collection failed/);
+  assert.match(card('10K Howls Instagram', agg(['10K Howls|Instagram'], S, {}, '2026-12-11', '2026-12-11')), /Collection failed/);
 });
