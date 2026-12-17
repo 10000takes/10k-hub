@@ -637,7 +637,7 @@ function card(title,o){
  const er=rate(o),none=o.coll?'collecting data':'not connected yet';
  const views=o.nV?'<b>'+fmt(o.v)+'</b> · <span class="'+cls(o.weeklyViews.change)+'">'+cardStatus(o.weeklyViews)+'</span>':none;
  const eng=o.nE?'<b>'+fmt(o.e)+'</b> · '+er.toFixed(2)+'% rate · <span class="'+cls(o.weeklyEngagements.change)+'">'+cardStatus(o.weeklyEngagements)+'</span>':(o.nV?'–':none);
- const growthText=cardStatus(o.weeklyFollowers);
+ const growthText=aggregate&&o.weeklyFollowers.missingCurrent?'Partial coverage':weeklyText(o.weeklyFollowers);
  const failed=!aggregate&&(monthlyFollowerError||monthlyMetricsError||monthlyFollowerSource==='cached'||o.weeklyFollowers.missingCurrent||o.weeklyViews.missingCurrent||o.weeklyEngagements.missingCurrent);
  return '<div class="panel"><div class="lbl">'+title+'</div><div class="big">'+(o.hasF?fmt(o.f):'–')+'</div><div class="'+cls(o.g)+'" style="font-weight:600;margin-top:6px">'+growthText+'</div>'
   +(failed?'<div class="mini">Collection failed</div>':'')
@@ -649,12 +649,13 @@ function render(){
  renderCollectionHealth(S,ix);
  const mainK=AC[0].p.map(p=>AC[0].n+'|'+p),subA=AC.slice(1),subK=[];subA.forEach(a=>a.p.forEach(p=>subK.push(a.n+'|'+p)));
  const N=agg(KEYS,S,ix,asof,friday),M=agg(mainK,S,ix,asof,friday),B=agg(subK,S,ix,asof,friday);
- const er=rate(N),before=fridayChange(KEYS,S,ix,ad(friday,-7),'followers'),dd=N.g!=null&&before.change!=null?N.g-before.change:null;
+ const er=rate(N),before=fridayChange(mainK,S,ix,ad(friday,-7),'followers'),dd=M.g!=null&&before.change!=null?M.g-before.change:null;
+ const heroComparison=change=>change.complete?weeklyCardComparison(change)+' · ':'';
  $('netTop').innerHTML=
   '<div class="panel"><div class="lbl">Total followers, all accounts</div><div class="big">'+fmt(N.f)+'</div><div class="mini">Main '+fmt(M.f)+' · Subsidiaries '+fmt(B.f)+'</div></div>'
-  +'<div class="panel"><div class="lbl">Followers gained this week</div><div class="big '+cls(N.g)+'">'+weeklyText(N.weeklyFollowers)+'</div><div class="mini">'+fridayPeriod(N.weeklyFollowers)+(N.weeklyFollowers.complete&&N.gb>0?' · '+(N.g/N.gb*100).toFixed(2)+'% growth':'')+(dd!=null?' · Week before '+sg(before.change)+' ('+sg(dd)+' change)':'')+'</div></div>'
-  +'<div class="panel"><div class="lbl">Views, last 7 days</div><div class="big">'+(N.nV?fmt(N.v):'–')+'</div><div class="mini '+cls(N.weeklyViews.change)+'">'+weeklyComparison(N.weeklyViews)+' · '+fridayPeriod(N.weeklyViews)+'</div></div>'
-  +'<div class="panel"><div class="lbl">Engagement, last 7 days</div><div class="big">'+(N.nE?fmt(N.e):'–')+'</div><div class="mini '+cls(N.weeklyEngagements.change)+'">'+(N.nE?'Rate '+er.toFixed(2)+'% · ':'')+weeklyComparison(N.weeklyEngagements)+' · '+fridayPeriod(N.weeklyEngagements)+'</div></div>';
+  +'<div class="panel"><div class="lbl">Main account followers gained this week</div><div class="big '+cls(M.g)+'">'+weeklyText(M.weeklyFollowers)+'</div><div class="mini">'+fridayPeriod(M.weeklyFollowers)+(M.weeklyFollowers.complete&&M.gb>0?' · '+(M.g/M.gb*100).toFixed(2)+'% growth':'')+(dd!=null?' · Week before '+sg(before.change)+' ('+sg(dd)+' change)':'')+'</div></div>'
+  +'<div class="panel"><div class="lbl">Views, last 7 days</div><div class="big">'+(N.nV?fmt(N.v):'–')+'</div><div class="mini '+cls(N.weeklyViews.change)+'">'+(N.nV?heroComparison(N.weeklyViews)+fridayPeriod(N.weeklyViews):'Collection failed')+'</div></div>'
+  +'<div class="panel"><div class="lbl">Engagement, last 7 days</div><div class="big">'+(N.nE?fmt(N.e):'–')+'</div><div class="mini '+cls(N.weeklyEngagements.change)+'">'+(N.nE?'Rate '+er.toFixed(2)+'% · '+heroComparison(N.weeklyEngagements)+fridayPeriod(N.weeklyEngagements):'Collection failed')+'</div></div>';
  $('mainCards').innerHTML=card('All platforms',M)+AC[0].p.map(p=>card(p,agg([AC[0].n+'|'+p],S,ix,asof,friday))).join('');
  $('subCards').innerHTML=card('All subsidiary platforms',B)+SUBP.map(p=>card(p,agg(subA.map(a=>a.n+'|'+p),S,ix,asof,friday))).join('');
  let h='<tr><th>Account</th>'+SUBP.map(p=>'<th>'+p+'</th>').join('')+'<th>Total</th></tr>';
