@@ -33,6 +33,7 @@ test('weekly figures stay on the same two Friday snapshots through the following
   const facebookCard = card('Facebook', agg(key, S, ix, '2026-12-16', friday));
   assert.doesNotMatch(facebookCard, /Followers collected:|Views collected:|Engagement collected:|Friday comparison:|Friday to Friday|vs prior Friday/);
   assert.match(facebookCard, /font-weight:600;margin-top:6px/);
+  assert.match(facebookCard, /font-weight:600;margin-top:6px">\+25<\/div>/, 'follower change is a count');
   assert.match(facebookCard, /\+25\.0%/);
 });
 
@@ -51,4 +52,10 @@ test('missing Friday data never falls back to another day or reports a partial t
   const allPlatforms = card('All platforms', agg(Object.keys(S), S, {}, '2026-12-12', '2026-12-11'));
   assert.doesNotMatch(allPlatforms, /Collection failed/);
   assert.match(allPlatforms, /Partial coverage/);
+});
+
+test('a follower loss uses a signed count on the platform card', () => {
+  const S = { '10K Takes|Threads': rows([['2026-12-04', 100], ['2026-12-11', 92]]) };
+  const threadsCard = card('Threads', agg(['10K Takes|Threads'], S, {}, '2026-12-11', '2026-12-11'));
+  assert.match(threadsCard, /font-weight:600;margin-top:6px">−8<\/div>/);
 });
