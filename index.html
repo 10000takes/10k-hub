@@ -608,6 +608,9 @@ function weeklyText(change){
  if(!change.complete)return 'Needs two Friday snapshots';
  return sg(change.change);
 }
+function aggregateWeeklyText(change){
+ return !change.complete&&change.covered>0?'Partial coverage':weeklyText(change);
+}
 function weeklyComparison(change){
  if(!change.complete)return weeklyText(change);
  return change.percent==null?sg(change.change)+' vs prior Friday':pct(change.percent)+' vs prior Friday';
@@ -631,13 +634,13 @@ function renderCollectionHealth(S,ix){
  const stale=items.filter(x=>x.stale).length;
  $('collectionHealth').innerHTML='<p class="'+(stale?'down':'')+'">'+(stale?'Attention: '+stale+' account/platform combination(s) are behind their expected collection day. Totals may include older snapshots.':'Collection dates are shown below; these totals are snapshots, not live app counts.')+'</p><details><summary>Collection dates by account and platform</summary><table><thead><tr><th>Account / platform</th><th>Followers</th><th>7-day views</th><th>7-day engagement</th><th>Status</th></tr></thead><tbody>'+items.map(x=>'<tr><td>'+x.a+' / '+x.p+'</td><td>'+(x.f||'Not collected')+'</td><td>'+(x.v||'Not collected')+'</td><td>'+(x.e||'Not collected')+'</td><td>'+(x.stale?'Stale':x.missing?'Partial coverage':'Recent snapshot')+'</td></tr>').join('')+'</tbody></table></details>';
 }
-function card(title,o){
- const aggregate=title==='All platforms'||title==='All subsidiary platforms';
- const cardStatus=change=>aggregate&&change.missingCurrent?'Partial coverage':weeklyCardComparison(change);
+function card(title,o,grouped=false){
+ const aggregate=grouped||title==='All platforms'||title==='All subsidiary platforms';
+ const cardStatus=change=>aggregate&&!change.complete?aggregateWeeklyText(change):weeklyCardComparison(change);
  const er=rate(o),none=o.coll?'collecting data':'not connected yet';
  const views=o.nV?'<b>'+fmt(o.v)+'</b> · <span class="'+cls(o.weeklyViews.change)+'">'+cardStatus(o.weeklyViews)+'</span>':none;
  const eng=o.nE?'<b>'+fmt(o.e)+'</b> · '+er.toFixed(2)+'% rate · <span class="'+cls(o.weeklyEngagements.change)+'">'+cardStatus(o.weeklyEngagements)+'</span>':(o.nV?'–':none);
- const growthText=aggregate&&o.weeklyFollowers.missingCurrent?'Partial coverage':weeklyText(o.weeklyFollowers);
+ const growthText=aggregate?aggregateWeeklyText(o.weeklyFollowers):weeklyText(o.weeklyFollowers);
  const failed=!aggregate&&(monthlyFollowerError||monthlyMetricsError||monthlyFollowerSource==='cached'||o.weeklyFollowers.missingCurrent||o.weeklyViews.missingCurrent||o.weeklyEngagements.missingCurrent);
  return '<div class="panel"><div class="lbl">'+title+'</div><div class="big">'+(o.hasF?fmt(o.f):'–')+'</div><div class="'+cls(o.g)+'" style="font-weight:600;margin-top:6px">'+growthText+'</div>'
   +(failed?'<div class="mini">Collection failed</div>':'')
@@ -657,10 +660,10 @@ function render(){
   +'<div class="panel"><div class="lbl">Views, last 7 days</div><div class="big">'+(N.nV?fmt(N.v):'–')+'</div><div class="mini '+cls(N.weeklyViews.change)+'">'+(N.nV?heroComparison(N.weeklyViews)+fridayPeriod(N.weeklyViews):'Collection failed')+'</div></div>'
   +'<div class="panel"><div class="lbl">Engagement, last 7 days</div><div class="big">'+(N.nE?fmt(N.e):'–')+'</div><div class="mini '+cls(N.weeklyEngagements.change)+'">'+(N.nE?'Rate '+er.toFixed(2)+'% · '+heroComparison(N.weeklyEngagements)+fridayPeriod(N.weeklyEngagements):'Collection failed')+'</div></div>';
  $('mainCards').innerHTML=card('All platforms',M)+AC[0].p.map(p=>card(p,agg([AC[0].n+'|'+p],S,ix,asof,friday))).join('');
- $('subCards').innerHTML=card('All subsidiary platforms',B)+SUBP.map(p=>card(p,agg(subA.map(a=>a.n+'|'+p),S,ix,asof,friday))).join('');
+ $('subCards').innerHTML=card('All subsidiary platforms',B)+SUBP.map(p=>card(p,agg(subA.map(a=>a.n+'|'+p),S,ix,asof,friday),true)).join('');
  let h='<tr><th>Account</th>'+SUBP.map(p=>'<th>'+p+'</th>').join('')+'<th>Total</th></tr>';
- subA.forEach(a=>{const t=agg(a.p.map(p=>a.n+'|'+p),S,ix,asof,friday);h+='<tr><td>'+a.n+'</td>'+SUBP.map(p=>{const c=agg([a.n+'|'+p],S,ix,asof,friday);return '<td>'+(c.hasF?fmt(c.f):'–')+'<small class="'+cls(c.g)+'">'+weeklyText(c.weeklyFollowers)+'</small></td>'}).join('')+'<td><b>'+fmt(t.f)+'</b><small class="'+cls(t.g)+'">'+weeklyText(t.weeklyFollowers)+'</small></td></tr>'});
- h+='<tr class="tot"><td>All subsidiaries</td>'+SUBP.map(p=>{const c=agg(subA.map(a=>a.n+'|'+p),S,ix,asof,friday);return '<td>'+fmt(c.f)+'<small class="'+cls(c.g)+'">'+weeklyText(c.weeklyFollowers)+'</small></td>'}).join('')+'<td>'+fmt(B.f)+'<small class="'+cls(B.g)+'">'+weeklyText(B.weeklyFollowers)+'</small></td></tr>';
+ subA.forEach(a=>{const t=agg(a.p.map(p=>a.n+'|'+p),S,ix,asof,friday);h+='<tr><td>'+a.n+'</td>'+SUBP.map(p=>{const c=agg([a.n+'|'+p],S,ix,asof,friday);return '<td>'+(c.hasF?fmt(c.f):'–')+'<small class="'+cls(c.g)+'">'+weeklyText(c.weeklyFollowers)+'</small></td>'}).join('')+'<td><b>'+fmt(t.f)+'</b><small class="'+cls(t.g)+'">'+aggregateWeeklyText(t.weeklyFollowers)+'</small></td></tr>'});
+ h+='<tr class="tot"><td>All subsidiaries</td>'+SUBP.map(p=>{const c=agg(subA.map(a=>a.n+'|'+p),S,ix,asof,friday);return '<td>'+fmt(c.f)+'<small class="'+cls(c.g)+'">'+aggregateWeeklyText(c.weeklyFollowers)+'</small></td>'}).join('')+'<td>'+fmt(B.f)+'<small class="'+cls(B.g)+'">'+aggregateWeeklyText(B.weeklyFollowers)+'</small></td></tr>';
  $('tbl').innerHTML=h;
  renderGrowth();
  $('sampleNote').innerHTML=sample?'<b>Sample data is loaded.</b> Clear all data, then import your real numbers to replace it.':'';
