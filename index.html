@@ -146,7 +146,7 @@ html.locked #gate{display:flex}
 <nav class="tabs top" role="tablist" aria-label="Sections">
 <button role="tab" id="secbtn-analytics" aria-controls="sec-analytics" aria-selected="true" data-sec="analytics">Analytics</button>
 <button role="tab" id="secbtn-partnerships" aria-controls="sec-partnerships" aria-selected="false" tabindex="-1" data-sec="partnerships">Partnerships</button>
-<button role="tab" id="secbtn-content-generation" aria-controls="sec-content-generation" aria-selected="false" tabindex="-1" data-sec="content-generation">Content Intelligence</button>
+<button role="tab" id="secbtn-content-generation" aria-controls="sec-content-generation" aria-selected="false" tabindex="-1" data-sec="content-generation" hidden>Content Intelligence</button>
 <button role="tab" id="secbtn-merchandise" aria-controls="sec-merchandise" aria-selected="false" tabindex="-1" data-sec="merchandise">Merchandise</button>
 </nav>
 
@@ -612,6 +612,10 @@ function weeklyComparison(change){
  if(!change.complete)return weeklyText(change);
  return change.percent==null?sg(change.change)+' vs prior Friday':pct(change.percent)+' vs prior Friday';
 }
+function weeklyCardComparison(change){
+ if(!change.complete)return weeklyText(change);
+ return change.percent==null?sg(change.change):pct(change.percent);
+}
 function fridayPeriod(change){return change.priorFriday+' to '+change.friday}
 function centralToday(){return new Intl.DateTimeFormat('en-CA',{timeZone:'America/Chicago',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}
 function renderCollectionHealth(S,ix){
@@ -628,12 +632,14 @@ function renderCollectionHealth(S,ix){
  $('collectionHealth').innerHTML='<p class="'+(stale?'down':'')+'">'+(stale?'Attention: '+stale+' account/platform combination(s) are behind their expected collection day. Totals may include older snapshots.':'Collection dates are shown below; these totals are snapshots, not live app counts.')+'</p><details><summary>Collection dates by account and platform</summary><table><thead><tr><th>Account / platform</th><th>Followers</th><th>7-day views</th><th>7-day engagement</th><th>Status</th></tr></thead><tbody>'+items.map(x=>'<tr><td>'+x.a+' / '+x.p+'</td><td>'+(x.f||'Not collected')+'</td><td>'+(x.v||'Not collected')+'</td><td>'+(x.e||'Not collected')+'</td><td>'+(x.stale?'Stale':x.missing?'Partial coverage':'Recent snapshot')+'</td></tr>').join('')+'</tbody></table></details>';
 }
 function card(title,o){
+ const aggregate=title==='All platforms'||title==='All subsidiary platforms';
+ const cardStatus=change=>aggregate&&change.missingCurrent?'Partial coverage':weeklyCardComparison(change);
  const er=rate(o),none=o.coll?'collecting data':'not connected yet';
- const views=o.nV?'<b>'+fmt(o.v)+'</b> · <span class="'+cls(o.weeklyViews.change)+'">'+weeklyComparison(o.weeklyViews)+'</span>':none;
- const eng=o.nE?'<b>'+fmt(o.e)+'</b> · '+er.toFixed(2)+'% rate · <span class="'+cls(o.weeklyEngagements.change)+'">'+weeklyComparison(o.weeklyEngagements)+'</span>':(o.nV?'–':none);
- const growthText=o.weeklyFollowers.complete?weeklyText(o.weeklyFollowers)+' Friday to Friday':weeklyText(o.weeklyFollowers);
- const failed=monthlyFollowerError||monthlyMetricsError||monthlyFollowerSource==='cached'||o.weeklyFollowers.missingCurrent||o.weeklyViews.missingCurrent||o.weeklyEngagements.missingCurrent;
- return '<div class="panel"><div class="lbl">'+title+'</div><div class="big">'+(o.hasF?fmt(o.f):'–')+'</div><div class="'+cls(o.g)+'" style="font-weight:600">'+growthText+'</div>'
+ const views=o.nV?'<b>'+fmt(o.v)+'</b> · <span class="'+cls(o.weeklyViews.change)+'">'+cardStatus(o.weeklyViews)+'</span>':none;
+ const eng=o.nE?'<b>'+fmt(o.e)+'</b> · '+er.toFixed(2)+'% rate · <span class="'+cls(o.weeklyEngagements.change)+'">'+cardStatus(o.weeklyEngagements)+'</span>':(o.nV?'–':none);
+ const growthText=cardStatus(o.weeklyFollowers);
+ const failed=!aggregate&&(monthlyFollowerError||monthlyMetricsError||monthlyFollowerSource==='cached'||o.weeklyFollowers.missingCurrent||o.weeklyViews.missingCurrent||o.weeklyEngagements.missingCurrent);
+ return '<div class="panel"><div class="lbl">'+title+'</div><div class="big">'+(o.hasF?fmt(o.f):'–')+'</div><div class="'+cls(o.g)+'" style="font-weight:600;margin-top:6px">'+growthText+'</div>'
   +(failed?'<div class="mini">Collection failed</div>':'')
   +'<div class="kv"><span>Views, 7 days</span><span>'+views+'</span></div><div class="kv"><span>Engagement · rate</span><span>'+eng+'</span></div></div>'}
 function render(){
@@ -736,11 +742,14 @@ function renderGrowth(){
  s3=[{name:'All subsidiaries',color:'var(--ink)',bold:true,pts:tot(s3.map(s=>s.pts))}].concat(s3);
  [[1,s1,ann],[2,s2,null],[3,s3,null]].forEach(x=>{drawChart(x[0],x[1],x[2]);statsTable(x[0],x[1])})}
 $('sm').onchange=renderGrowth;
-const SECS=['analytics','content-generation','partnerships','merchandise'],SUBS=['main','subsidiary','partner'];
+// Archived: keep the Content Intelligence markup and code available for a future return.
+const CONTENT_INTELLIGENCE_ARCHIVED=true;
+const SECS=['analytics','partnerships','merchandise'],SUBS=['main','subsidiary','partner'];
 const SECNAME={analytics:'Analytics','content-generation':'Content Intelligence',partnerships:'Partnerships',merchandise:'Merchandise'},SUBNAME={main:'Main Account',subsidiary:'Subsidiary Accounts',partner:'Campaign Tracker'};
 let lastSub='main';
 function route(){let [sec,sub]=location.hash.slice(1).split('/');
  if(sec==='sales')sec='partnerships'; // keep earlier Sales tab links working
+ if(CONTENT_INTELLIGENCE_ARCHIVED&&sec==='content-generation')sec='analytics';
  if(sec==='monthly'){sec='analytics';sub='monthly'}
  if(SUBS.includes(sec)){sub=sec;sec='analytics'}      // old bookmarks like #subsidiary still work
  if(sub==='monthly'){sub='main';$('monthlyDetails').open=true} // keep old Monthly Performance links working
@@ -1060,7 +1069,7 @@ syncClipConnectionUI(false);
 const ciWorkspace=createContentIntelligence({get:$,escape:esc,format:fmt,date:centralToday,
  normalizeUrl:normalizeAgentUrl,postsFromCSV:setTop,setPosts:rows=>{TP=rows},renderPost:renderIndividualPost,ask:answerCIQuestion,loadClipJobs:refreshClipJobs});
 function activateContentWorkspace(){
- if(!$('sec-content-generation').hidden)ciWorkspace.activate();
+ if(!CONTENT_INTELLIGENCE_ARCHIVED&&!$('sec-content-generation').hidden)ciWorkspace.activate();
 }
 window.addEventListener('hashchange',activateContentWorkspace);
 activateContentWorkspace();

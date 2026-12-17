@@ -16,6 +16,7 @@ interface R2Bucket {
 interface Env {
   DB: D1Database;
   CLIP_FILES: R2Bucket;
+  CONTENT_INTELLIGENCE_ARCHIVED?: string;
   AGENT_TOKEN?: string;
   CLIP_STRATEGIST_TOKEN?: string;
   R2_ACCOUNT_ID?: string;
@@ -654,6 +655,9 @@ async function publicRecommendations(request: Request, env: Env): Promise<Respon
 
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
+    if (env.CONTENT_INTELLIGENCE_ARCHIVED === "true") {
+      return json({ error: "Content Intelligence is archived" }, 410);
+    }
     const url = new URL(request.url);
     if (request.method === "GET" && url.pathname === "/health") return json({ ok: true });
     const isClipRoute = url.pathname === "/v1/clip-jobs" || url.pathname === "/v1/clip-jobs/next" || /^\/v1\/clip-jobs\/[0-9a-f-]+(?:\/(?:complete|results|fail))?$/i.test(url.pathname);
