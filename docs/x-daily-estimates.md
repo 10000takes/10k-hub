@@ -10,7 +10,7 @@ The estimates cover the **interval between captures**, not midnight-to-midnight 
 
 1. Confirm that the X developer app behind `X_BEARER_TOKEN` is attached to a Project and that its read endpoint works. Confirm a credit balance and set a spending limit in the X Developer Console. The scheduled collector adds one capped post read each day; X may charge for it.
 2. Deploy the code to `main`. In GitHub, open **Settings → Secrets and variables → Actions → Variables**. Create repository variable `X_DAILY_ESTIMATES_ENABLED` with value `true`. Leave it absent or set it to `false` to keep collection off.
-3. Run **Actions → Collect main X followers daily → Run workflow** once. Confirm its `Collect capped X post-counter estimates` step succeeds and `x_post_snapshots.csv` contains the baseline. The dashboard correctly shows no estimates yet.
+3. Run **Actions → Collect X followers daily → Run workflow** once. Confirm its `Collect capped X post-counter estimates` step succeeds and `x_post_snapshots.csv` contains the baseline. The dashboard correctly shows no estimates yet.
 4. After the next Central-date run, confirm `x_daily_estimates.csv` has one dated interval and Monthly Performance shows it under **X post activity estimates**. Check the coverage notes before using the numbers.
 
-Turning the repository variable off stops new API reads by this collector. Existing estimates remain visible. The normal follower count and older rolling X metrics jobs are separate.
+Turning the repository variable off stops new post-counter reads by this collector. Existing estimates remain visible. Daily follower counts for all six X accounts continue; the weekly rolling X metrics job is separate.

@@ -1,4 +1,4 @@
-name: Collect main X followers daily
+name: Collect X followers daily
 
 on:
   schedule:
@@ -15,7 +15,7 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  collect-main-x:
+  collect-x-followers:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
@@ -24,10 +24,12 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Collect 10K Takes follower count only
+      - name: Collect follower counts for all six X accounts
+        id: followers
+        continue-on-error: true
         env:
           X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}
-        run: python collect_x.py --main-account-only
+        run: python collect_x.py
 
       - name: Collect capped X post-counter estimates
         if: vars.X_DAILY_ESTIMATES_ENABLED == 'true'
@@ -36,7 +38,8 @@ jobs:
           X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}
         run: python collect_x_daily_estimates.py
 
-      - name: Save main-account snapshot
+      - name: Save all-account follower snapshots
+        if: always()
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -46,12 +49,19 @@ jobs:
           if git diff --cached --quiet; then
             echo "No follower-count change to save."
           else
-            git commit -m "Save daily main X follower snapshot $(TZ=America/Chicago date +%F)"
+            git commit -m "Save daily X follower snapshots $(TZ=America/Chicago date +%F)"
             git pull --rebase --autostash
             git push
           fi
 
       - name: Refresh dashboard data
+        if: always()
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh api -X POST "repos/${{ github.repository }}/pages/builds" || true
+
+      - name: Report incomplete follower collection
+        if: always() && steps.followers.outcome != 'success'
+        run: |
+          echo "::error::X follower collection was incomplete. Any successful account snapshots were saved; inspect the collector step."
+          exit 1
