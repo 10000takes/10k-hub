@@ -1,4 +1,4 @@
-name: Collect X data (weekly, Thursdays 6 AM Central)
+name: Collect X metrics (weekly, Thursdays 6 AM Central)
  
 on:
   schedule:
@@ -34,14 +34,7 @@ jobs:
         with:
           python-version: "3.12"
  
-      - name: Collect X/Twitter followers (all accounts)
-        if: steps.gate.outputs.run == 'true'
-        continue-on-error: true
-        env:
-          X_BEARER_TOKEN: ${{ secrets.X_BEARER_TOKEN }}
-        run: python collect_x.py
- 
-      - name: Collect X/Twitter views and engagement (all accounts)
+      - name: Collect X/Twitter views and engagement (main account)
         if: steps.gate.outputs.run == 'true'
         continue-on-error: true
         env:
@@ -53,9 +46,8 @@ jobs:
         run: |
           git config user.name "follower-bot"
           git config user.email "follower-bot@users.noreply.github.com"
-          git add followers.csv
           [ -f metrics.csv ] && git add metrics.csv || true
-          git diff --staged --quiet || git commit -m "X snapshot $(TZ=America/Chicago date +%F)"
+          git diff --staged --quiet || git commit -m "X metrics snapshot $(TZ=America/Chicago date +%F)"
           git pull --rebase --autostash
           git push
  

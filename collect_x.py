@@ -73,7 +73,7 @@ def save_rows(new_rows):
 def main():
     parser = argparse.ArgumentParser(description="Collect X follower counts.")
     parser.add_argument("--main-account-only", action="store_true",
-                         help="Collect 10K Takes only; subsidiaries remain on the weekly run.")
+                         help="Collect 10K Takes only; the default collects all six accounts.")
     args = parser.parse_args()
     token = os.environ.get("X_BEARER_TOKEN", "").strip()
     if not token:
