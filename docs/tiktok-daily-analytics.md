@@ -4,7 +4,7 @@ The current TikTok Display API collector saves follower counts and rolling count
 
 ## Current status
 
-The existing app shown in TikTok for Developers is a **sandbox Display API app**. TikTok rejected its production application because the stated use was personal or internal. That app and its `TIKTOK_CLIENT_KEY` / `TIKTOK_REFRESH_TOKEN_*` credentials cannot unlock Accounts Insights. Do not submit an inaccurate public-product description to bypass that review. The separate TikTok for Business Accounts API application is still awaiting approval; the date-based collector stays disabled until TikTok grants production `user.insights` access and the account owner authorizes `@10ktakes`.
+The existing app shown in TikTok for Developers is a **sandbox Display API app**. TikTok rejected its production application because the stated use was personal or internal. That app and its `TIKTOK_CLIENT_KEY` / `TIKTOK_REFRESH_TOKEN_*` credentials cannot unlock Accounts Insights. Do not submit an inaccurate public-product description to bypass that review. Submission of a separate TikTok for Business Accounts API application has **not been confirmed**. The date-based collector stays disabled until TikTok grants production `user.insights` access and the account owner authorizes `@10ktakes`.
 
 ## Access to request
 
