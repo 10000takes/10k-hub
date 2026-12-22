@@ -1,0 +1,49 @@
+name: Refresh Threads access tokens
+
+on:
+  schedule:
+    - cron: "17 7 * * 1"
+      timezone: "America/Chicago"
+  workflow_dispatch:
+    inputs:
+      check_only:
+        description: Verify all six tokens and GitHub access without rotating them
+        type: boolean
+        required: true
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: collect-data
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: github.event_name == 'workflow_dispatch' || vars.THREADS_AUTO_REFRESH_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Verify identities and renew Threads tokens
+        env:
+          GH_TOKEN: ${{ secrets.THREADS_SECRET_ROTATION_TOKEN }}
+          THREADS_ACCESS_TOKEN_10K_TAKES: ${{ secrets.THREADS_ACCESS_TOKEN_10K_TAKES }}
+          THREADS_ACCESS_TOKEN_WILD_TAKES: ${{ secrets.THREADS_ACCESS_TOKEN_WILD_TAKES }}
+          THREADS_ACCESS_TOKEN_10K_HOWLS: ${{ secrets.THREADS_ACCESS_TOKEN_10K_HOWLS }}
+          THREADS_ACCESS_TOKEN_STATE_OF_SKOL: ${{ secrets.THREADS_ACCESS_TOKEN_STATE_OF_SKOL }}
+          THREADS_ACCESS_TOKEN_THE_UNDERLINE: ${{ secrets.THREADS_ACCESS_TOKEN_THE_UNDERLINE }}
+          THREADS_ACCESS_TOKEN_CAPTAINS_PATCH: ${{ secrets.THREADS_ACCESS_TOKEN_CAPTAINS_PATCH }}
+        run: |
+          if [[ "${{ github.event_name }}" == "workflow_dispatch" && "${{ inputs.check_only }}" == "true" ]]; then
+            python3 scripts/refresh_threads_tokens.py --check-only
+          else
+            python3 scripts/refresh_threads_tokens.py
+          fi
