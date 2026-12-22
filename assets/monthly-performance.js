@@ -64,7 +64,7 @@ const platformBadge=p=>{const colors=['#2f6fb3','#c8553d','#7b4fb0','#b7791f','#
 const current=()=>monthOf(todayCentral());
 const cmpHTML=(v,p,m)=>{if(m===current())return'<small>MTD · no full-month comparison</small>';const n=mom(v,p);return'<small class="'+(n>0?'up':n<0?'down':'')+'">'+(n==null?'N/A':(n>0?'+':'')+n.toFixed(1)+'%')+' vs prior month</small>'};
 const monthly=m=>model.totals[m];
-function readSelection(){try{const u=new URL(root.location.href),raw=u.searchParams.get('months');if(raw){const valid=raw.split(',').filter(m=>model.months.includes(m));if(valid.length)return[...new Set(valid)].sort()}}catch(e){}const complete=model.months.filter(m=>m<current());return complete.slice(-3)}
+function readSelection(){try{const u=new URL(root.location.href),raw=u.searchParams.get('months');if(raw){const valid=raw.split(',').filter(m=>model.months.includes(m));if(valid.length)return[...new Set(valid)].sort()}}catch(e){}const thisMonth=current();return model.months.includes(thisMonth)?[thisMonth]:model.months.slice(-1)}
 function persist(){try{const u=new URL(root.location.href);u.searchParams.set('months',selected.join(','));root.history.replaceState(null,'',u)}catch(e){}}
 function buttons(){const groups={};for(const m of model.months)(groups[m.slice(0,4)]??=[]).push(m);return Object.entries(groups).reverse().map(([year,months])=>'<fieldset><legend>'+year+'</legend>'+months.map(m=>'<label><input type="checkbox" data-month="'+m+'"'+(selected.includes(m)?' checked':'')+'>'+esc(longMonth(m))+(m===current()?' · MTD':'')+'</label>').join('')+'</fieldset>').join('')}
 function valueCell(v,quality){return v==null?'<span title="'+esc(quality)+'">—</span>':'<span title="'+esc(quality)+'">'+number(v)+'</span>'}
