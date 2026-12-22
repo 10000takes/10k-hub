@@ -565,6 +565,7 @@ function makeSample(){sample=true;rows=[];const end=new Date();end.setUTCHours(0
 function series(){const m={};rows.forEach(r=>{(m[r.a+'|'+r.p]=m[r.a+'|'+r.p]||[]).push(r)});Object.values(m).forEach(a=>a.sort((x,y)=>x.d<y.d?-1:1));return m}
 function at(arr,d){let v=null;if(!arr)return v;for(const r of arr){if(r.d<=d)v=r.f;else break}return v}
 function fridayOnOrBefore(day){return ad(day,-((new Date(pd(day)).getUTCDay()+2)%7))}
+function thursdayOnOrBefore(day){return ad(day,-((new Date(pd(day)).getUTCDay()+3)%7))}
 function exactSnapshot(list,day){return list?.find(row=>row.d===day)?.f??null}
 function fridayChange(keys,S,ix,friday,metric){
  const previous=ad(friday,-7),result={current:0,previous:0,covered:0,missingCurrent:0,missingPrevious:0,connected:0,missingConnection:0,friday,priorFriday:previous};
@@ -622,13 +623,13 @@ function weeklyCardComparison(change){
 function fridayPeriod(change){return change.priorFriday+' to '+change.friday}
 function centralToday(){return new Intl.DateTimeFormat('en-CA',{timeZone:'America/Chicago',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}
 function renderCollectionHealth(S,ix){
- const today=centralToday(),cut=ad(today,-1),fridayCut=fridayOnOrBefore(cut),items=[];
+ const today=centralToday(),cut=ad(today,-1),thursdayCut=thursdayOnOrBefore(cut),items=[];
  AC.forEach(a=>a.p.forEach(p=>{const key=a.n+'|'+p;
   const last=list=>list&&list.length?list[list.length-1].d:'';
   const f=last(S[key]),v=last(ix[key+'|views_7d']),e=last(ix[key+'|engagements_7d']);
   if(!f&&!v&&!e)return;
-  const stale=(f&&f<(p==='X/Twitter'&&a.n!=='10K Takes'?fridayCut:cut))
-    ||(v&&v<(p==='X/Twitter'?fridayCut:cut))||(e&&e<(p==='X/Twitter'?fridayCut:cut)),missing=!f||!v||!e;
+  const stale=(f&&f<cut)
+    ||(v&&v<(p==='X/Twitter'?thursdayCut:cut))||(e&&e<(p==='X/Twitter'?thursdayCut:cut)),missing=!f||!v||!e;
   items.push({a:a.n,p,f,v,e,stale,missing});
  }));
  const stale=items.filter(x=>x.stale).length;
