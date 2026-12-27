@@ -258,13 +258,13 @@ html.locked #gate{display:flex}
 <label>Campaign<select id="pCamp"></select></label>
 <button class="alt" id="pSample">Preview with sample data</button>
 </div>
-<div class="sub">Client choices come from records created in Partnerships. Connect to Partnerships in this browser to load the client list; use the Campaign field below to choose an existing campaign or enter a new one.</div>
+<div class="sub">Tracker filters use clients and campaigns in saved posts. To add a post, connect to Partnerships in this browser and choose a client from its records; use the Campaign field below to choose an existing campaign or enter a new one.</div>
 <div class="panel soon" id="pEmpty" hidden><div class="big">No campaign posts yet</div><div class="sub" style="margin-top:8px">Add posts below, then paste the lines into posts.csv. Or preview the layout with sample data.</div></div>
 <div id="pBody">
 <div class="plats" id="pCards"></div>
 <div class="sub" id="pAsOf"></div>
 <hr class="section-divider" aria-hidden="true">
-<details class="analytics-subsection"><summary>Campaign Performance</summary><div class="analytics-subsection-body"><p class="sub">Platform totals and post-level results in one view.</p><div class="scroll"><table id="pPerformance"></table></div><div id="pCampaignBox" hidden><h3 class="gh">By Campaign</h3><div class="scroll"><table id="pCampaignTable"></table></div></div></div></details>
+<details class="analytics-subsection"><summary>Campaign Performance</summary><div class="analytics-subsection-body"><p class="sub">Platform totals and post-level results in one view.</p><div class="row prow"><label>Client<select id="pPerformanceClient" aria-label="Filter campaign performance by client"></select></label><label>Campaign<select id="pPerformanceCampaign" aria-label="Filter campaign performance by campaign"></select></label></div><p class="sub" id="pPerformanceEmpty" hidden>No posts match these filters.</p><div class="scroll"><table id="pPerformance"></table></div><div id="pCampaignBox" hidden><h3 class="gh">By Campaign</h3><div class="scroll"><table id="pCampaignTable"></table></div></div></div></details>
  </div>
 <hr class="section-divider" aria-hidden="true">
 <details class="analytics-subsection"><summary>Add a Post</summary><div class="analytics-subsection-body">
@@ -772,7 +772,7 @@ SUBS.forEach((x,i)=>{const b=$('tabbtn-'+x);b.onclick=()=>{location.hash='analyt
 window.addEventListener('hashchange',route);
 route();
 load();render();
-let PO=[],PM=[],PMX={},PDEMO=false,LOGO='',PSEL={m:'',c:'',k:'*'},REPORT_ACTIVE_KEY='',REPORT_CONTEXT='',ANALYTICS_CLIENTS=[];
+let PO=[],PM=[],PMX={},PDEMO=false,LOGO='',PSEL={m:'',c:'',k:'*'},PPERF={c:'*',k:'*'},REPORT_ACTIVE_KEY='',REPORT_CONTEXT='',ANALYTICS_CLIENTS=[];
 const REPORT_SNAPSHOT_PREFIX='tk_partner_report_snapshot_v1:';
 const PALIAS={x:'X/Twitter',twitter:'X/Twitter','x/twitter':'X/Twitter',youtube:'YouTube',instagram:'Instagram',tiktok:'TikTok',threads:'Threads',facebook:'Facebook'};
 const ENG=['likes','comments','shares','reposts','saves'];
@@ -801,7 +801,7 @@ function postStat(p,cut){const g=m=>{const a=PMX[p.key+'|'+m];return a?at(a,cut)
 function pAgg(list,month){const cut=latestMetricsDate(),o={n:list.length,wait:0,vN:0,eN:0,v:0,e:0,vE:0,eR:0,fee:0,asof:''};
  list.forEach(p=>{const s=postStat(p,cut);o.fee+=p.fee;if(s.asof>o.asof)o.asof=s.asof;if(s.v==null)o.wait++;else{o.v+=s.v;o.vN++}if(s.e!=null){o.e+=s.e;o.eN++;if(s.v!=null){o.vE+=s.v;o.eR+=s.e}}});
  o.er=o.vE>0?o.eR/o.vE*100:null;o.cpm=o.fee>0&&o.v>0?o.fee/o.v*1000:null;return o}
-const pMatch=p=>(PSEL.c==='*'||p.client===PSEL.c)&&(PSEL.k==='*'||p.campaign===PSEL.k);
+const pMatch=p=>(PSEL.c==='*'||p.client===PSEL.c)&&(PSEL.k==='*'||(p.campaign||'(no campaign)')===PSEL.k);
 const pSel=()=>PO.filter(p=>(PSEL.m==='all'||p.month===PSEL.m)&&pMatch(p));
 const pPrev=()=>PSEL.m==='all'?[]:PO.filter(p=>p.month===prevMonth(PSEL.m)&&pMatch(p));
 const reportSnapshotKey=(month=PSEL.m,client=PSEL.c,campaign=PSEL.k)=>REPORT_SNAPSHOT_PREFIX+encodeURIComponent(JSON.stringify([month,client,campaign]));
@@ -832,13 +832,29 @@ function pTopHTML(list,month){const cut=latestMetricsDate();return list.map(p=>(
 function pPerformanceHTML(list,month){const cut=latestMetricsDate(),groups={};list.forEach(p=>{(groups[p.platform]=groups[p.platform]||[]).push({p,s:postStat(p,cut)})});
  const platforms=Object.entries(groups).map(([name,items])=>[name,items,pAgg(items.map(x=>x.p),month)]).sort((a,b)=>b[2].v-a[2].v);
  return '<thead><tr><th>Platform</th><th>Date</th><th>Campaign</th><th>Post Title</th><th>Post Type</th><th>Views</th><th>Engagements</th><th>Rate</th><th>Entry</th><th>Post</th></tr></thead><tbody>'+platforms.map(([name,items,total])=>'<tr class="platform-total"><td>'+esc(name)+'</td><td colspan="4">'+total.n+' post'+(total.n===1?'':'s')+'</td><td>'+(total.vN?fmt(total.v):'–')+'</td><td>'+(total.eN?fmt(total.e):'–')+'</td><td>'+(total.er==null?'–':total.er.toFixed(2)+'%')+'</td><td></td><td></td></tr>'+items.slice().sort((a,b)=>(b.s.v||0)-(a.s.v||0)).map(({p,s})=>'<tr><td></td><td>'+esc(p.posted)+'</td><td>'+esc(p.campaign)+'</td><td>'+esc(p.postTitle||'–')+'</td><td>'+esc(p.postType||'Other')+'</td><td>'+(s.v==null?'–':fmt(s.v)+(s.manual?'*':''))+'</td><td>'+(s.e==null?'–':fmt(s.e)+(s.manual?'*':''))+'</td><td>'+(s.v>0&&s.e!=null?(s.e/s.v*100).toFixed(2)+'%':'–')+'</td><td>'+pMetricEntry(p,s)+'</td><td>'+postLinkCell(p)+'</td></tr>').join('')).join('')+'</tbody>'}
+function renderPerformanceFilters(){
+ const available=pSel(),clients=[...new Set(available.map(p=>p.client))].sort((a,b)=>a.localeCompare(b));
+ if(PPERF.c!=='*'&&!clients.includes(PPERF.c))PPERF.c='*';
+ $('pPerformanceClient').innerHTML='<option value="*">All clients</option>'+clients.map(c=>'<option value="'+esc(c)+'">'+esc(c)+'</option>').join('');
+ $('pPerformanceClient').value=PPERF.c;
+ const campaigns=[...new Set(available.filter(p=>PPERF.c==='*'||p.client===PPERF.c).map(p=>p.campaign||'(no campaign)'))].sort((a,b)=>a.localeCompare(b));
+ if(PPERF.k!=='*'&&!campaigns.includes(PPERF.k))PPERF.k='*';
+ $('pPerformanceCampaign').innerHTML='<option value="*">All campaigns</option>'+campaigns.map(k=>'<option value="'+esc(k)+'">'+esc(k)+'</option>').join('');
+ $('pPerformanceCampaign').value=PPERF.k;
+ const shown=available.filter(p=>(PPERF.c==='*'||p.client===PPERF.c)&&(PPERF.k==='*'||(p.campaign||'(no campaign)')===PPERF.k));
+ $('pPerformanceEmpty').hidden=!!shown.length;
+ $('pPerformance').className='performance-table';
+ $('pPerformance').innerHTML=shown.length?pPerformanceHTML(shown,PSEL.m):'';
+ $('pCampaignBox').hidden=new Set(shown.map(p=>p.campaign||'(no campaign)')).size<2;
+ $('pCampaignTable').innerHTML=shown.length?pCampHTML(shown,PSEL.m):'';
+}
 function renderPartner(){
  const months=[...new Set(PO.map(p=>p.month))].sort().reverse();
  $('pDemo').hidden=!PDEMO;
  if(!months.length)months.push(todayS().slice(0,7));
  if(PSEL.m!=='all'&&!months.includes(PSEL.m))PSEL.m=months[0];
  $('pMonth').innerHTML=months.map(m=>'<option value="'+m+'"'+(m===PSEL.m?' selected':'')+'>'+monthName(m)+'</option>').join('')+'<option value="all"'+(PSEL.m==='all'?' selected':'')+'>All months</option>';
- const cl=ANALYTICS_CLIENTS.map(c=>c.name).sort((a,b)=>a.localeCompare(b));if(PSEL.c!=='*'&&!cl.includes(PSEL.c))PSEL.c='*';
+ const cl=[...new Set(PO.map(p=>p.client))].sort((a,b)=>a.localeCompare(b));if(PSEL.c!=='*'&&!cl.includes(PSEL.c))PSEL.c='*';
  $('pClient').innerHTML='<option value="*"'+(PSEL.c==='*'?' selected':'')+'>All clients</option>'+cl.map(c=>'<option value="'+esc(c)+'"'+(c===PSEL.c?' selected':'')+'>'+esc(c)+'</option>').join('');
  const ca=[...new Set(PO.filter(p=>(PSEL.m==='all'||p.month===PSEL.m)&&(PSEL.c==='*'||p.client===PSEL.c)).map(p=>p.campaign||'(no campaign)'))].sort();if(PSEL.k!=='*'&&!ca.includes(PSEL.k))PSEL.k='*';
  $('pCamp').innerHTML='<option value="*"'+(PSEL.k==='*'?' selected':'')+'>All campaigns</option>'+ca.map(k=>'<option value="'+esc(k)+'"'+(k===PSEL.k?' selected':'')+'>'+esc(k)+'</option>').join('');
@@ -846,7 +862,8 @@ function renderPartner(){
  const reportContext=JSON.stringify([PSEL.m,PSEL.c,PSEL.k]);if(reportContext!==REPORT_CONTEXT){LOGO='';$('pLogo').value='';$('pExecOverride').value='';REPORT_CONTEXT=reportContext}
  const list=pSel(),A=pAgg(list,PSEL.m),pl=pPrev(),P=pl.length?pAgg(pl,prevMonth(PSEL.m)):null;
  $('pEmpty').hidden=!!list.length;$('pEmpty').innerHTML='<div class="big">'+(PO.length?'No campaign posts for this selection':'No campaign posts yet')+'</div><div class="sub" style="margin-top:8px">'+(PO.length?'Choose a different client, campaign, or month, or add posts below.':'Create the client in Partnerships, then select it below. You can enter a new campaign name here.')+'</div>';$('pBody').hidden=!list.length;
- if(list.length){$('pCards').innerHTML=pCardsHTML(A,P);$('pAsOf').textContent=A.asof?'Performance metrics reflect the latest collected snapshot: '+A.asof+'.':'No collected performance metrics yet for these posts.';$('pPerformance').className='performance-table';$('pPerformance').innerHTML=pPerformanceHTML(list,PSEL.m);$('pCampaignBox').hidden=new Set(list.map(p=>p.campaign)).size<2;$('pCampaignTable').innerHTML=pCampHTML(list,PSEL.m)}
+ if(list.length){$('pCards').innerHTML=pCardsHTML(A,P);$('pAsOf').textContent=A.asof?'Performance metrics reflect the latest collected snapshot: '+A.asof+'.':'No collected performance metrics yet for these posts.'}
+ renderPerformanceFilters();
  renderReportPlatforms();REPORT_ACTIVE_KEY='';$('reportPreview').innerHTML='';$('printRoot').innerHTML='';$('pReportWarnings').innerHTML='';$('pReportFreshness').textContent='';$('pReport').disabled=true}
 const DEFS='YouTube: views are video views; engagements are likes and comments. X: views are post impressions; engagements are likes, replies, reposts, quotes and bookmarks. Instagram: total views, likes, comments and interactions use Meta totals when available; shares, reposts and saves are also collected for detail. Facebook: campaign views use the Page post media-view metric; interactions add the Page-reported reactions, comments and shares. TikTok: views are video views; engagements are likes, comments and shares. Threads: engagements are likes, replies, reposts and quotes. Figures marked * were entered by hand. Engagement rate is engagements divided by views. Platforms count views differently, so compare results within a platform rather than across platforms.';
 function reportAssetKey(p){return p.postTitle&&p.postTitle.trim()?'title:'+p.postTitle.trim().toLocaleLowerCase():'url:'+p.key}
@@ -900,6 +917,8 @@ $('aCopy').onclick=()=>{const t=$('aOut');t.select();navigator.clipboard&&naviga
 $('pMonth').onchange=e=>{PSEL.m=e.target.value;PSEL.k='*';renderPartner()};
 $('pClient').onchange=e=>{PSEL.c=e.target.value;PSEL.k='*';renderPartner()};
 $('pCamp').onchange=e=>{PSEL.k=e.target.value;renderPartner()};
+$('pPerformanceClient').onchange=e=>{PPERF.c=e.target.value;PPERF.k='*';renderPerformanceFilters()};
+$('pPerformanceCampaign').onchange=e=>{PPERF.k=e.target.value;renderPerformanceFilters()};
 $('pSample').onclick=()=>{PDEMO=true;sampleData();PSEL={m:'',c:'*',k:'*'};renderPartner()};
 $('pSampleOff').onclick=e=>{e.preventDefault();PDEMO=false;PO=[];setPM([]);loadPartner()};
 $('pLogo').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{LOGO=r.result;if(REPORT_ACTIVE_KEY)buildReportPreview(false)};r.readAsDataURL(f)};
