@@ -170,6 +170,18 @@ jobs:
           YT_ANALYTICS_REFRESH_TOKEN: ${{ secrets.YT_ANALYTICS_REFRESH_TOKEN }}
         run: python collect_youtube_daily_analytics.py
 
+      - name: Collect TikTok finalized daily analytics
+        id: collector_tiktok_daily
+        if: ${{ vars.TIKTOK_ACCOUNTS_ANALYTICS_ENABLED == 'true' }}
+        continue-on-error: true
+        env:
+          TIKTOK_ACCOUNTS_CLIENT_ID: ${{ secrets.TIKTOK_ACCOUNTS_CLIENT_ID }}
+          TIKTOK_ACCOUNTS_CLIENT_SECRET: ${{ secrets.TIKTOK_ACCOUNTS_CLIENT_SECRET }}
+          TIKTOK_ACCOUNTS_REFRESH_TOKEN: ${{ secrets.TIKTOK_ACCOUNTS_REFRESH_TOKEN }}
+          TIKTOK_ACCOUNTS_BUSINESS_ID: ${{ secrets.TIKTOK_ACCOUNTS_BUSINESS_ID }}
+          TIKTOK_ACCOUNTS_SECRET_ROTATION_TOKEN: ${{ secrets.TIKTOK_ACCOUNTS_SECRET_ROTATION_TOKEN }}
+        run: python collect_tiktok_daily_analytics.py
+
       - name: Save results
         if: always()
         run: |
