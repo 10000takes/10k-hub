@@ -30,6 +30,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import date, datetime, timedelta, timezone
+from scripts.tiktok_display_token_rotation import require_rotation_writer, save_rotated_token
 
 ACCOUNTS = {
     "10K Takes": "TIKTOK_REFRESH_TOKEN_10K_TAKES",
@@ -69,6 +70,15 @@ def refresh(key, secret, refresh_token):
     if "access_token" not in data:
         raise RuntimeError("Token refresh failed: {}".format(json.dumps(data)[:300]))
     return data
+
+
+def check_token_lifetime(data):
+    lifetime = data.get("expires_in")
+    if not isinstance(lifetime, int) or lifetime < 300:
+        raise RuntimeError("TikTok access token lifetime is missing or too short; retry authorization")
+    refresh_lifetime = data.get("refresh_expires_in")
+    if isinstance(refresh_lifetime, int) and refresh_lifetime < 30 * 86400:
+        print("::warning::TikTok Display API authorization expires in fewer than 30 days; reauthorize this account")
 
 
 def followers(access_token):
@@ -133,10 +143,10 @@ def save_metric_rows(new_rows):
 def campaign_post_rows(access_token, account):
     """Numbers for TikTok sponsored posts (posts.csv) belonging to this account."""
     try:
-        from campaign_common import read_posts, metric_rows
+        from campaign_common import automatic_posts, read_posts, metric_rows
     except ImportError:
         return []
-    posts = read_posts(platform="TikTok", account=account)
+    posts = automatic_posts(read_posts(platform="TikTok", account=account))
     if not posts:
         return []
     wanted = {}
@@ -246,6 +256,7 @@ def main():
             record_collection("TikTok", time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "failed",
                               error="TikTok client credentials are not configured")
         sys.exit("Set TIKTOK_CLIENT_KEY and TIKTOK_CLIENT_SECRET first.")
+    repository, writer = require_rotation_writer()
     if "--top-posts-only" in sys.argv:
         token = os.environ.get("TIKTOK_REFRESH_TOKEN_10K_TAKES", "").strip()
         if not token:
@@ -257,6 +268,8 @@ def main():
         started_at = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
         try:
             tok = refresh(key, secret, token)
+            save_rotated_token("TIKTOK_REFRESH_TOKEN_10K_TAKES", token, tok, repository, writer)
+            check_token_lifetime(tok)
             rows = top_post_rows(tok["access_token"])
             from campaign_common import save_top_posts
             save_top_posts("TikTok", rows)
@@ -265,8 +278,6 @@ def main():
         except RuntimeError as error:
             record_collection("TikTok", started_at, "failed", error=error)
             raise
-        if tok.get("refresh_token") and tok["refresh_token"] != token:
-            print("::warning::TikTok returned a rotated refresh token; update TIKTOK_REFRESH_TOKEN_10K_TAKES if TikTok later reports an auth failure.")
         return
     today, new_rows, metric_rows, failed = date.today().isoformat(), [], [], []
     post_rows_all = []
@@ -277,6 +288,8 @@ def main():
             continue
         try:
             tok = refresh(key, secret, token)
+            save_rotated_token(var, token, tok, repository, writer)
+            check_token_lifetime(tok)
             count, name = followers(tok["access_token"])
         except RuntimeError as e:
             failed.append(account)
@@ -303,10 +316,6 @@ def main():
             post_rows_all += campaign_post_rows(tok["access_token"], account)
         except RuntimeError as e:
             print("::warning::{} sponsored posts: {}".format(account, e))
-        new_token = tok.get("refresh_token")
-        if new_token and new_token != token:
-            print("::warning::TikTok issued a NEW refresh token for {}. Update the {} secret "
-                  "with the new value before the old one stops working.".format(account, var))
     if post_rows_all:
         try:
             from campaign_common import save_post_metrics

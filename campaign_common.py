@@ -54,6 +54,11 @@ def read_posts(platform=None, account=None, max_age_days=35):
     return out
 
 
+def automatic_posts(posts):
+    """Manual entries already carry their own metrics and need no API lookup."""
+    return [post for post in posts if post.get("manual_entry", "").casefold() not in ("true", "1", "yes")]
+
+
 def save_post_metrics(new_rows):
     """Merge [date,url,metric,value] rows into post_metrics.csv (same key replaces)."""
     rows = []
