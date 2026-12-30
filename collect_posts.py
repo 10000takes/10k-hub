@@ -27,6 +27,14 @@ GRAPH = "v26.0"
 RATE_LIMIT_RETRIES = 3
 
 
+class PartialCollectionError(RuntimeError):
+    """A platform failed after collecting some rows that should still be saved."""
+
+    def __init__(self, message, rows):
+        super().__init__(message)
+        self.rows = rows
+
+
 def fetch(url, headers=None, secrets=()):
     for attempt in range(RATE_LIMIT_RETRIES + 1):
         req = urllib.request.Request(url, headers=headers or {})
@@ -37,19 +45,35 @@ def fetch(url, headers=None, secrets=()):
             body = e.read().decode("utf-8", "replace")[:250]
             for s in secrets:
                 body = body.replace(s, "***")
-            if e.code == 429 and attempt < RATE_LIMIT_RETRIES:
+            if e.code in (429, 500, 502, 503, 504) and attempt < RATE_LIMIT_RETRIES:
                 retry_after = e.headers.get("Retry-After") if e.headers else None
                 try:
-                    delay = max(1, int(retry_after)) if retry_after else 5 * (2 ** attempt)
+                    delay = min(60, max(1, int(retry_after))) if retry_after else 5 * (2 ** attempt)
                 except ValueError:
                     delay = 5 * (2 ** attempt)
-                print("::warning::API rate limit (HTTP 429); retry {}/{} in {} seconds.".format(
-                    attempt + 1, RATE_LIMIT_RETRIES, delay))
+                print("::warning::API HTTP {}; retry {}/{} in {} seconds.".format(
+                    e.code, attempt + 1, RATE_LIMIT_RETRIES, delay))
                 time.sleep(delay)
                 continue
             raise RuntimeError("HTTP {}: {}".format(e.code, body))
+        except TimeoutError:
+            if attempt < RATE_LIMIT_RETRIES:
+                delay = 2 ** (attempt + 1)
+                print("::warning::API request timed out; retry {}/{} in {} seconds.".format(
+                    attempt + 1, RATE_LIMIT_RETRIES, delay))
+                time.sleep(delay)
+                continue
+            raise RuntimeError("API request timed out after {} attempts".format(
+                RATE_LIMIT_RETRIES + 1)) from None
         except urllib.error.URLError as e:
-            raise RuntimeError("unreachable: {}".format(e.reason))
+            if attempt < RATE_LIMIT_RETRIES:
+                delay = 2 ** (attempt + 1)
+                print("::warning::API connection failed; retry {}/{} in {} seconds.".format(
+                    attempt + 1, RATE_LIMIT_RETRIES, delay))
+                time.sleep(delay)
+                continue
+            raise RuntimeError("API could not be reached after {} attempts".format(
+                RATE_LIMIT_RETRIES + 1)) from None
 
 
 def insight_value(data):
@@ -142,7 +166,7 @@ def ig_context(account):
 
 
 def instagram(posts):
-    rows = []
+    rows, failed_accounts = [], []
     for account in sorted({p.get("account", "") for p in posts}):
         mine = [p for p in posts if p.get("account", "") == account]
         try:
@@ -164,6 +188,7 @@ def instagram(posts):
                     break
         except RuntimeError as e:
             print("::warning::Instagram {}: {}".format(account or "(no account)", e))
+            failed_accounts.append(account or "(no account)")
             continue
         for p in mine:
             m = re.search(r"/(?:p|reel|reels|tv)/([A-Za-z0-9_-]+)", p["url"])
@@ -198,6 +223,9 @@ def instagram(posts):
             print("Instagram campaign metrics {}: {}".format(
                 p["url"], ", ".join("{}={}".format(k, v) for k, v in sorted(vals.items())) or "none returned"))
             rows += metric_rows(p["key"], vals)
+    if failed_accounts:
+        raise PartialCollectionError("Instagram account(s) incomplete: {}".format(
+            ", ".join(failed_accounts)), rows)
     return rows
 
 
@@ -388,6 +416,12 @@ def main():
             continue
         try:
             rows = fn(posts)
+        except PartialCollectionError as e:
+            all_rows += e.rows
+            failed.append(platform)
+            print("::error::{}: {} ({} collected numbers preserved)".format(
+                platform, e, len(e.rows)))
+            continue
         except RuntimeError as e:
             failed.append(platform)
             print("::error::{}: {}".format(platform, e))
