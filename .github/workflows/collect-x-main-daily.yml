@@ -40,19 +40,7 @@ jobs:
 
       - name: Save all-account follower snapshots
         if: always()
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add followers.csv
-          if [ -f x_post_snapshots.csv ]; then git add x_post_snapshots.csv; fi
-          if [ -f x_daily_estimates.csv ]; then git add x_daily_estimates.csv; fi
-          if git diff --cached --quiet; then
-            echo "No follower-count change to save."
-          else
-            git commit -m "Save daily X follower snapshots $(TZ=America/Chicago date +%F)"
-            git pull --rebase --autostash
-            git push
-          fi
+        run: python scripts/publish_x_snapshots.py
 
       - name: Refresh dashboard data
         if: always()
