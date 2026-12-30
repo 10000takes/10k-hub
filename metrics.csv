@@ -4630,7 +4630,7 @@ date,account,platform,metric,value
 2026-12-23,10K Takes,Facebook,engagements_7d,97069
 2026-12-23,10K Takes,Facebook,engagements_daily,5907
 2026-12-23,10K Takes,Facebook,views_7d,1791315
-2026-12-23,10K Takes,Facebook,views_daily,108411
+2026-12-23,10K Takes,Facebook,views_daily,108414
 2026-12-23,10K Takes,Instagram,engagements_7d,25215
 2026-12-23,10K Takes,Instagram,engagements_daily,2364
 2026-12-23,10K Takes,Instagram,views_7d,492604
@@ -4691,7 +4691,7 @@ date,account,platform,metric,value
 2026-12-24,10K Takes,Facebook,engagements_7d,87129
 2026-12-24,10K Takes,Facebook,engagements_daily,1843
 2026-12-24,10K Takes,Facebook,views_7d,1538579
-2026-12-24,10K Takes,Facebook,views_daily,41789
+2026-12-24,10K Takes,Facebook,views_daily,41791
 2026-12-24,10K Takes,Instagram,engagements_7d,25206
 2026-12-24,10K Takes,Instagram,engagements_daily,832
 2026-12-24,10K Takes,Instagram,views_7d,511745
@@ -4754,11 +4754,11 @@ date,account,platform,metric,value
 2026-12-25,10K Takes,Facebook,engagements_7d,85873
 2026-12-25,10K Takes,Facebook,engagements_daily,8009
 2026-12-25,10K Takes,Facebook,views_7d,1512964
-2026-12-25,10K Takes,Facebook,views_daily,106752
+2026-12-25,10K Takes,Facebook,views_daily,106755
 2026-12-25,10K Takes,Instagram,engagements_7d,22881
 2026-12-25,10K Takes,Instagram,engagements_daily,7071
 2026-12-25,10K Takes,Instagram,views_7d,477822
-2026-12-25,10K Takes,Instagram,views_daily,186439
+2026-12-25,10K Takes,Instagram,views_daily,186440
 2026-12-25,10K Takes,Threads,engagements_7d,180
 2026-12-25,10K Takes,Threads,engagements_daily,44
 2026-12-25,10K Takes,Threads,views_7d,14706
@@ -4815,7 +4815,7 @@ date,account,platform,metric,value
 2026-12-26,10K Takes,Facebook,engagements_7d,85389
 2026-12-26,10K Takes,Facebook,engagements_daily,10077
 2026-12-26,10K Takes,Facebook,views_7d,1479263
-2026-12-26,10K Takes,Facebook,views_daily,207879
+2026-12-26,10K Takes,Facebook,views_daily,207881
 2026-12-26,10K Takes,Instagram,engagements_7d,28525
 2026-12-26,10K Takes,Instagram,engagements_daily,6583
 2026-12-26,10K Takes,Instagram,views_7d,635829
@@ -4876,7 +4876,7 @@ date,account,platform,metric,value
 2026-12-27,10K Takes,Facebook,engagements_7d,62140
 2026-12-27,10K Takes,Facebook,engagements_daily,12177
 2026-12-27,10K Takes,Facebook,views_7d,1173975
-2026-12-27,10K Takes,Facebook,views_daily,251223
+2026-12-27,10K Takes,Facebook,views_daily,251227
 2026-12-27,10K Takes,Instagram,engagements_7d,29837
 2026-12-27,10K Takes,Instagram,engagements_daily,6075
 2026-12-27,10K Takes,Instagram,views_7d,662375
@@ -4888,8 +4888,11 @@ date,account,platform,metric,value
 2026-12-27,10K Takes,TikTok,engagements_7d,7042
 2026-12-27,10K Takes,TikTok,views_7d,87339
 2026-12-27,10K Takes,YouTube,engagements_7d,0
+2026-12-27,10K Takes,YouTube,engagements_daily,110
 2026-12-27,10K Takes,YouTube,engagements_total,14466
+2026-12-27,10K Takes,YouTube,followers_gained_daily,2
 2026-12-27,10K Takes,YouTube,views_7d,30179
+2026-12-27,10K Takes,YouTube,views_daily,5584
 2026-12-27,10K Takes,YouTube,views_total,9243949
 2026-12-27,Captain's Patch,Facebook,engagements_7d,0
 2026-12-27,Captain's Patch,Facebook,views_7d,0
@@ -4934,11 +4937,11 @@ date,account,platform,metric,value
 2026-12-28,10K Takes,Facebook,engagements_7d,59145
 2026-12-28,10K Takes,Facebook,engagements_daily,7184
 2026-12-28,10K Takes,Facebook,views_7d,1100134
-2026-12-28,10K Takes,Facebook,views_daily,138321
+2026-12-28,10K Takes,Facebook,views_daily,138335
 2026-12-28,10K Takes,Instagram,engagements_7d,28931
 2026-12-28,10K Takes,Instagram,engagements_daily,3399
 2026-12-28,10K Takes,Instagram,views_7d,683838
-2026-12-28,10K Takes,Instagram,views_daily,83131
+2026-12-28,10K Takes,Instagram,views_daily,83133
 2026-12-28,10K Takes,Threads,engagements_7d,133
 2026-12-28,10K Takes,Threads,engagements_daily,43
 2026-12-28,10K Takes,Threads,views_7d,12910
@@ -4990,11 +4993,17 @@ date,account,platform,metric,value
 2026-12-29,10K Howls,TikTok,engagements_7d,0
 2026-12-29,10K Howls,TikTok,views_7d,0
 2026-12-29,10K Takes,Facebook,engagements_7d,55683
+2026-12-29,10K Takes,Facebook,engagements_daily,4170
 2026-12-29,10K Takes,Facebook,views_7d,1051563
+2026-12-29,10K Takes,Facebook,views_daily,82750
 2026-12-29,10K Takes,Instagram,engagements_7d,26879
+2026-12-29,10K Takes,Instagram,engagements_daily,1939
 2026-12-29,10K Takes,Instagram,views_7d,650420
+2026-12-29,10K Takes,Instagram,views_daily,48211
 2026-12-29,10K Takes,Threads,engagements_7d,144
+2026-12-29,10K Takes,Threads,engagements_daily,22
 2026-12-29,10K Takes,Threads,views_7d,12563
+2026-12-29,10K Takes,Threads,views_daily,29
 2026-12-29,10K Takes,TikTok,engagements_7d,8048
 2026-12-29,10K Takes,TikTok,views_7d,94276
 2026-12-29,10K Takes,YouTube,engagements_7d,0
@@ -5033,3 +5042,55 @@ date,account,platform,metric,value
 2026-12-29,Wild Takes,Threads,views_7d,1188
 2026-12-29,Wild Takes,TikTok,engagements_7d,0
 2026-12-29,Wild Takes,TikTok,views_7d,0
+2026-12-30,10K Howls,Facebook,engagements_7d,7
+2026-12-30,10K Howls,Facebook,views_7d,35
+2026-12-30,10K Howls,Instagram,engagements_7d,7455
+2026-12-30,10K Howls,Instagram,views_7d,78145
+2026-12-30,10K Howls,Threads,engagements_7d,20
+2026-12-30,10K Howls,Threads,views_7d,279
+2026-12-30,10K Howls,TikTok,engagements_7d,0
+2026-12-30,10K Howls,TikTok,views_7d,0
+2026-12-30,10K Takes,Facebook,engagements_7d,49367
+2026-12-30,10K Takes,Facebook,views_7d,937153
+2026-12-30,10K Takes,Instagram,engagements_7d,26097
+2026-12-30,10K Takes,Instagram,views_7d,624120
+2026-12-30,10K Takes,Threads,engagements_7d,150
+2026-12-30,10K Takes,Threads,views_7d,6326
+2026-12-30,10K Takes,TikTok,engagements_7d,8132
+2026-12-30,10K Takes,TikTok,views_7d,96617
+2026-12-30,10K Takes,YouTube,engagements_7d,0
+2026-12-30,10K Takes,YouTube,engagements_total,14575
+2026-12-30,10K Takes,YouTube,views_7d,27429
+2026-12-30,10K Takes,YouTube,views_total,9261255
+2026-12-30,Captain's Patch,Facebook,engagements_7d,1
+2026-12-30,Captain's Patch,Facebook,views_7d,129
+2026-12-30,Captain's Patch,Instagram,engagements_7d,126
+2026-12-30,Captain's Patch,Instagram,views_7d,9292
+2026-12-30,Captain's Patch,Threads,engagements_7d,0
+2026-12-30,Captain's Patch,Threads,views_7d,0
+2026-12-30,Captain's Patch,TikTok,engagements_7d,0
+2026-12-30,Captain's Patch,TikTok,views_7d,0
+2026-12-30,State of Skol,Facebook,engagements_7d,1460
+2026-12-30,State of Skol,Facebook,views_7d,21483
+2026-12-30,State of Skol,Instagram,engagements_7d,1156
+2026-12-30,State of Skol,Instagram,views_7d,23568
+2026-12-30,State of Skol,Threads,engagements_7d,3
+2026-12-30,State of Skol,Threads,views_7d,100
+2026-12-30,State of Skol,TikTok,engagements_7d,0
+2026-12-30,State of Skol,TikTok,views_7d,0
+2026-12-30,The Underline,Facebook,engagements_7d,0
+2026-12-30,The Underline,Facebook,views_7d,10
+2026-12-30,The Underline,Instagram,engagements_7d,0
+2026-12-30,The Underline,Instagram,views_7d,49
+2026-12-30,The Underline,Threads,engagements_7d,0
+2026-12-30,The Underline,Threads,views_7d,1
+2026-12-30,The Underline,TikTok,engagements_7d,0
+2026-12-30,The Underline,TikTok,views_7d,0
+2026-12-30,Wild Takes,Facebook,engagements_7d,805
+2026-12-30,Wild Takes,Facebook,views_7d,40830
+2026-12-30,Wild Takes,Instagram,engagements_7d,2612
+2026-12-30,Wild Takes,Instagram,views_7d,73422
+2026-12-30,Wild Takes,Threads,engagements_7d,30
+2026-12-30,Wild Takes,Threads,views_7d,1159
+2026-12-30,Wild Takes,TikTok,engagements_7d,0
+2026-12-30,Wild Takes,TikTok,views_7d,0
