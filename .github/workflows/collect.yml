@@ -20,7 +20,7 @@ permissions:
   pages: write           # needed to save followers.csv back to the repo
 
 concurrency:
-  group: collect-data
+  group: tiktok-display-refresh
   cancel-in-progress: false
 
 jobs:
@@ -109,6 +109,7 @@ jobs:
         env:
           TIKTOK_CLIENT_KEY: ${{ secrets.TIKTOK_CLIENT_KEY }}
           TIKTOK_CLIENT_SECRET: ${{ secrets.TIKTOK_CLIENT_SECRET }}
+          TIKTOK_DISPLAY_SECRET_ROTATION_TOKEN: ${{ secrets.THREADS_SECRET_ROTATION_TOKEN }}
           TIKTOK_REFRESH_TOKEN_10K_TAKES: ${{ secrets.TIKTOK_REFRESH_TOKEN_10K_TAKES }}
           TIKTOK_REFRESH_TOKEN_WILD_TAKES: ${{ secrets.TIKTOK_REFRESH_TOKEN_WILD_TAKES }}
           TIKTOK_REFRESH_TOKEN_10K_HOWLS: ${{ secrets.TIKTOK_REFRESH_TOKEN_10K_HOWLS }}

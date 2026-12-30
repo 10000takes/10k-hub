@@ -20,7 +20,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
-SCOPES = "user.info.basic,user.info.stats"
+SCOPES = "user.info.basic,user.info.stats,video.list"
 
 
 def env(name):
@@ -57,6 +57,8 @@ def main():
     print("Granted scopes:", data.get("scope"))
     if "user.info.stats" not in (data.get("scope") or ""):
         print("WARNING: user.info.stats was not granted, so follower counts will not work.")
+    if "video.list" not in (data.get("scope") or ""):
+        print("WARNING: video.list was not granted, so recent video and sponsored post metrics will not work.")
     print("\nREFRESH TOKEN (save as a GitHub secret, never share it):\n")
     print(data["refresh_token"])
 

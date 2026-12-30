@@ -21,7 +21,7 @@ import time
 from datetime import datetime, timedelta, timezone
 from urllib.parse import parse_qs, urlparse
 
-from campaign_common import env_name, metric_rows, read_posts, save_post_metrics
+from campaign_common import automatic_posts, env_name, metric_rows, read_posts, save_post_metrics
 
 GRAPH = "v26.0"
 RATE_LIMIT_RETRIES = 3
@@ -411,7 +411,7 @@ JOBS = [("YouTube", youtube), ("X/Twitter", x_posts), ("Instagram", instagram),
 def main():
     all_rows, failed = [], []
     for platform, fn in JOBS:
-        posts = read_posts(platform=platform)
+        posts = automatic_posts(read_posts(platform=platform))
         if not posts:
             continue
         try:

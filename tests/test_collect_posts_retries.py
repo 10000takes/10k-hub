@@ -3,9 +3,15 @@ import unittest
 from unittest.mock import patch
 
 import collect_posts
+from campaign_common import automatic_posts
 
 
 class SponsoredPostRetryTests(unittest.TestCase):
+    def test_manual_post_is_not_sent_to_automatic_collector(self):
+        posts = [{"url": "manual", "manual_entry": "true"},
+                 {"url": "automatic", "manual_entry": "false"}]
+        self.assertEqual(automatic_posts(posts), [posts[1]])
+
     @patch("collect_posts.time.sleep")
     @patch("collect_posts.urllib.request.urlopen")
     def test_timeout_retries_and_returns_response(self, urlopen, sleep):
