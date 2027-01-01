@@ -1,0 +1,319 @@
+{
+  "report_date": "2027-01-01",
+  "generated_at": "2027-01-01T15:31:01.584557-06:00",
+  "window": {
+    "start": "2026-12-25",
+    "end_exclusive": "2027-01-01",
+    "previous_start": "2026-12-18",
+    "previous_end_exclusive": "2026-12-25"
+  },
+  "follower_window": {
+    "start": "2026-12-24",
+    "end": "2026-12-31"
+  },
+  "main_followers": {
+    "platforms": {
+      "Facebook": {
+        "gained": 511,
+        "coverage": 1,
+        "expected": 1
+      },
+      "Instagram": {
+        "gained": 45,
+        "coverage": 1,
+        "expected": 1
+      },
+      "TikTok": {
+        "gained": 137,
+        "coverage": 1,
+        "expected": 1
+      },
+      "Threads": {
+        "gained": 0,
+        "coverage": 1,
+        "expected": 1
+      },
+      "X/Twitter": {
+        "gained": 73,
+        "coverage": 1,
+        "expected": 1
+      },
+      "YouTube": {
+        "gained": 20,
+        "coverage": 1,
+        "expected": 1
+      }
+    },
+    "total": 786,
+    "partial_total": 786,
+    "complete": true,
+    "observed_pairs": 6,
+    "expected_pairs": 6
+  },
+  "subsidiary_followers": {
+    "platforms": {
+      "Facebook": {
+        "gained": 54,
+        "coverage": 5,
+        "expected": 5
+      },
+      "Instagram": {
+        "gained": 12,
+        "coverage": 5,
+        "expected": 5
+      },
+      "TikTok": {
+        "gained": 0,
+        "coverage": 5,
+        "expected": 5
+      },
+      "Threads": {
+        "gained": 29,
+        "coverage": 5,
+        "expected": 5
+      },
+      "X/Twitter": {
+        "gained": 15,
+        "coverage": 5,
+        "expected": 5
+      }
+    },
+    "total": 110,
+    "partial_total": 110,
+    "complete": true,
+    "observed_pairs": 25,
+    "expected_pairs": 25
+  },
+  "subsidiaries_by_account": [
+    {
+      "account": "Wild Takes",
+      "platforms": {
+        "Facebook": 14,
+        "Instagram": 11,
+        "TikTok": 1,
+        "Threads": 26,
+        "X/Twitter": 13
+      },
+      "total": 65,
+      "partial_total": 65,
+      "coverage": 5,
+      "expected": 5,
+      "complete": true
+    },
+    {
+      "account": "10K Howls",
+      "platforms": {
+        "Facebook": 0,
+        "Instagram": 7,
+        "TikTok": 0,
+        "Threads": 1,
+        "X/Twitter": 2
+      },
+      "total": 10,
+      "partial_total": 10,
+      "coverage": 5,
+      "expected": 5,
+      "complete": true
+    },
+    {
+      "account": "State of Skol",
+      "platforms": {
+        "Facebook": 40,
+        "Instagram": 6,
+        "TikTok": -1,
+        "Threads": 1,
+        "X/Twitter": 1
+      },
+      "total": 47,
+      "partial_total": 47,
+      "coverage": 5,
+      "expected": 5,
+      "complete": true
+    },
+    {
+      "account": "The Underline",
+      "platforms": {
+        "Facebook": 0,
+        "Instagram": -1,
+        "TikTok": 0,
+        "Threads": 0,
+        "X/Twitter": -1
+      },
+      "total": -2,
+      "partial_total": -2,
+      "coverage": 5,
+      "expected": 5,
+      "complete": true
+    },
+    {
+      "account": "Captain's Patch",
+      "platforms": {
+        "Facebook": 0,
+        "Instagram": -11,
+        "TikTok": 0,
+        "Threads": 1,
+        "X/Twitter": 0
+      },
+      "total": -10,
+      "partial_total": -10,
+      "coverage": 5,
+      "expected": 5,
+      "complete": true
+    }
+  ],
+  "latest_x_followers": {
+    "10K Howls": {
+      "followers": 2427,
+      "date": "2027-01-01"
+    },
+    "10K Takes": {
+      "followers": 46907,
+      "date": "2027-01-01"
+    },
+    "Captain's Patch": {
+      "followers": 3172,
+      "date": "2027-01-01"
+    },
+    "State of Skol": {
+      "followers": 2221,
+      "date": "2027-01-01"
+    },
+    "The Underline": {
+      "followers": 634,
+      "date": "2027-01-01"
+    },
+    "Wild Takes": {
+      "followers": 8564,
+      "date": "2027-01-01"
+    }
+  },
+  "impressions": {
+    "platforms": [
+      {
+        "platform": "Facebook",
+        "measure": "views",
+        "current": 1032209,
+        "previous": 1512964,
+        "current_date": "2027-01-01",
+        "previous_date": "2026-12-25",
+        "change": -480755,
+        "change_pct": "-31.8%"
+      },
+      {
+        "platform": "Instagram",
+        "measure": "views",
+        "current": 537214,
+        "previous": 477822,
+        "current_date": "2027-01-01",
+        "previous_date": "2026-12-25",
+        "change": 59392,
+        "change_pct": "+12.4%"
+      },
+      {
+        "platform": "TikTok",
+        "measure": "views",
+        "current": 286888,
+        "previous": 60522,
+        "current_date": "2027-01-01",
+        "previous_date": "2026-12-25",
+        "change": 226366,
+        "change_pct": "+374.0%"
+      },
+      {
+        "platform": "Threads",
+        "measure": "views",
+        "current": 5251,
+        "previous": 14706,
+        "current_date": "2027-01-01",
+        "previous_date": "2026-12-25",
+        "change": -9455,
+        "change_pct": "-64.3%"
+      },
+      {
+        "platform": "X/Twitter",
+        "measure": "impressions",
+        "current": 1943579,
+        "previous": 677426,
+        "current_date": "2026-12-31",
+        "previous_date": "2026-12-24",
+        "change": 1266153,
+        "change_pct": "+186.9%"
+      },
+      {
+        "platform": "YouTube",
+        "measure": "views",
+        "current": 33217,
+        "previous": 26575,
+        "current_date": "2027-01-01",
+        "previous_date": "2026-12-25",
+        "change": 6642,
+        "change_pct": "+25.0%"
+      }
+    ],
+    "current_total": 3838358,
+    "previous_total": 2770015,
+    "comparable_current_total": 3838358,
+    "comparable_previous_total": 2770015,
+    "change": 1068343,
+    "change_pct": "+38.6%",
+    "coverage": 6,
+    "expected_platforms": 6,
+    "current_dates": [
+      "2026-12-31",
+      "2027-01-01"
+    ],
+    "missing_platforms": []
+  },
+  "top_posts": [
+    {
+      "platform": "Instagram",
+      "url": "https://instagram.com/reel/DhYMYHvqB4W",
+      "title": "We defended Quinn Hughes after alleged “standoffish” attitude to fans… Search “10K Takes” on YouTube or wherever you get your podcasts fo...",
+      "format": "Reel",
+      "published": "Dec 25",
+      "captured": "2027-01-01",
+      "exposure": 225049,
+      "measure": "views"
+    },
+    {
+      "platform": "TikTok",
+      "url": "https://tiktok.com/@10ktakes/video/7725307219348081933",
+      "title": "Kevin O'Connell calls the plays like... #minnesotavikings #nfl #nflmemes",
+      "format": "Video",
+      "published": "Dec 30",
+      "captured": "2027-01-01",
+      "exposure": 191948,
+      "measure": "views"
+    },
+    {
+      "platform": "Facebook",
+      "url": "https://facebook.com/reel/3270307696491963",
+      "title": "Another night of being a Minnesota Vikings fan... #minnesotavikings #skol #nfl #nflmemes",
+      "format": "Video",
+      "published": "Dec 26",
+      "captured": "2027-01-01",
+      "exposure": 152871,
+      "measure": "views"
+    },
+    {
+      "platform": "Facebook",
+      "url": "https://facebook.com/reel/1840813143701149",
+      "title": "This guy already got the Minnesota Wild Stanley Cup Champions tattoo : Quinn Reding #minnesotawild #nhl",
+      "format": "Video",
+      "published": "Dec 30",
+      "captured": "2027-01-01",
+      "exposure": 82255,
+      "measure": "views"
+    },
+    {
+      "platform": "Facebook",
+      "url": "https://facebook.com/reel/2591781087982951",
+      "title": "Kirko hits a Griddy for the Vikings first touchdown! Jason Harmon great camera work fella #minnesotavikings #skol #nfl",
+      "format": "Video",
+      "published": "Dec 26",
+      "captured": "2027-01-01",
+      "exposure": 74637,
+      "measure": "views"
+    }
+  ]
+}
